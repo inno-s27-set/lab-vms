@@ -7,8 +7,29 @@ Windows, macOS, or Linux through Node.js. The guest runs NixOS with systemd,
 Docker Engine and Docker Compose. Students connect desktop VS Code through
 Remote-SSH and use a minimal web application through local HTTP.
 
-This document is a plan only. Implementation, dependency installation, builds,
-guest launches, and publication are outside this documentation task.
+This is the design brief for the implementation requested subsequently.
+Prototype source now lives in `nix-config`; see the implementation status below.
+Committing, pushing, and publishing remain separate actions.
+
+## Implementation status — 2026-11-29
+
+- Added an isolated lab host, independently pinned NixOS build, and bundle/root
+  package outputs. Existing emulator and personal host source was preserved.
+- Added persistent-storage checks, Docker/OCI adaptation, SSH provisioning,
+  a Node launcher, the four-service Compose example, and student/maintainer docs.
+- NixOS assertions and complete system/bundle derivation evaluation pass.
+  Six launcher tests, four application tests, Compose validation and Python
+  lock checks pass.
+- The exact standard OpenObserve OSS ARM64 image runs in a separate Unkernel
+  base-guest probe: health, ingestion and search succeed. The sparse data seed
+  also grows to 16 GiB and preserves a marker across clean base-guest restarts.
+- Full image builds are blocked by sandbox access to the Nix daemon socket.
+  Full NixOS/Docker/VS Code integration, full-stack restart, the 8 GB target,
+  and real Windows/macOS tests remain pending. No student bundle is accepted
+  or published yet.
+
+See [build instructions](nix-config/lab/maintainer/README.md) and
+[detailed validation evidence and remaining gates](nix-config/lab/VALIDATION.md).
 
 ## Agreed scope
 
