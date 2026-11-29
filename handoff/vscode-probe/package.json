@@ -5,5 +5,5 @@
   "engines": {"vscode": "^1.100.0"},
   "extensionKind": ["ui"],
   "main": "./extension.cjs",
-  "activationEvents": ["onStartupFinished"]
+  "activationEvents": ["*"]
 }

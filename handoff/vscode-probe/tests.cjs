@@ -7,6 +7,15 @@ exports.run = async () => {
   const report = process.env.UNKERNEL_LAB_VSCODE_REPORT || '/tmp/unkernel-lab-vscode/result.json';
   const observations = {};
   const started = Date.now();
+  const within = (operation, label, milliseconds = 60_000) => {
+    let timer;
+    return Promise.race([
+      operation,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`${label} timed out after ${milliseconds}ms`)), milliseconds);
+      }),
+    ]).finally(() => clearTimeout(timer));
+  };
   const save = extra => {
     fs.writeFileSync(report + '.tmp', JSON.stringify({startedAt: new Date(started).toISOString(),
       seconds: (Date.now() - started) / 1000,
@@ -24,20 +33,23 @@ exports.run = async () => {
     const source = vscode.Uri.joinPath(root, 'app/main.py');
     // A UI extension's test runner can start before the remote provider connects.
     // Require remote file access before exercising editor operations.
-    for (let attempt = 0; ; attempt++) {
+    const filesystemDeadline = Date.now() + 180_000;
+    for (;;) {
       try {
-        await vscode.workspace.fs.stat(source);
+        await within(vscode.workspace.fs.stat(source), 'Remote filesystem stat', 10_000);
         break;
       } catch (error) {
-        if (attempt >= 90) throw error;
+        if (Date.now() >= filesystemDeadline) throw error;
         save({stage: 'waiting-for-remote-filesystem', lastError: String(error)});
         await delay(2000);
       }
     }
     observations.filesystemReadySeconds = (Date.now() - started) / 1000;
-    const document = await vscode.workspace.openTextDocument(source);
+    save({stage: 'remote-filesystem-ready'});
+    const document = await within(vscode.workspace.openTextDocument(source), 'Open remote source');
     assert.equal(document.languageId, 'python');
-    await vscode.window.showTextDocument(document);
+    save({stage: 'remote-document-opened'});
+    await within(vscode.window.showTextDocument(document), 'Show remote document');
     const marker = '# actual VS Code Remote-SSH edit probe';
     if (process.env.UNKERNEL_LAB_VSCODE_RECONNECT) {
       assert.ok(document.getText().includes(marker));
@@ -45,15 +57,15 @@ exports.run = async () => {
     } else {
       const edit = new vscode.WorkspaceEdit();
       edit.insert(source, new vscode.Position(document.lineCount, 0), '\n' + marker + '\n');
-      assert.equal(await vscode.workspace.applyEdit(edit), true);
-      assert.equal(await document.save(), true);
+      assert.equal(await within(vscode.workspace.applyEdit(edit), 'Apply remote edit'), true);
+      assert.equal(await within(document.save(), 'Save remote edit'), true);
     }
-    const saved = Buffer.from(await vscode.workspace.fs.readFile(source)).toString();
+    const saved = Buffer.from(await within(vscode.workspace.fs.readFile(source), 'Read saved source')).toString();
     assert.ok(saved.includes(marker));
     observations.edit = true;
     save({stage: 'remote-edit-saved'});
     const output = vscode.Uri.joinPath(root, '.editor-terminal-probe');
-    await vscode.workspace.fs.delete(output).catch(error => {
+    await within(vscode.workspace.fs.delete(output), 'Remove previous terminal marker').catch(error => {
       if (error.code !== 'FileNotFound') throw error;
     });
     const terminal = vscode.window.createTerminal({name: 'Unkernel acceptance'});
@@ -64,13 +76,14 @@ exports.run = async () => {
       + 'assert all(row["State"] == "running" for row in rows), rows; '
       + 'print("editor-terminal-ok", platform.machine(), "compose-ok")';
     terminal.sendText("python3 -c '" + terminalCheck + "' > /home/student/lab/.editor-terminal-probe", true);
-    for (let attempt = 0; ; attempt++) {
+    const terminalDeadline = Date.now() + 90_000;
+    for (;;) {
       try {
-        const text = Buffer.from(await vscode.workspace.fs.readFile(output)).toString();
+        const text = Buffer.from(await within(vscode.workspace.fs.readFile(output), 'Read terminal marker', 10_000)).toString();
         assert.equal(text.trim(), 'editor-terminal-ok aarch64 compose-ok');
         break;
       } catch (error) {
-        if (attempt >= 90) throw error;
+        if (Date.now() >= terminalDeadline) throw error;
         await delay(1000);
       }
     }
@@ -81,5 +94,9 @@ exports.run = async () => {
   } catch (error) {
     save({passed: false, stage: 'failed', error: String(error.stack || error)});
     throw error;
+  } finally {
+    if (process.env.UNKERNEL_LAB_VSCODE_CLOSE === '1') {
+      await vscode.commands.executeCommand('workbench.action.closeWindow');
+    }
   }
 };

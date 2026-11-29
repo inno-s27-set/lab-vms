@@ -1,7 +1,54 @@
 # Lab integration handoff
 
-Updated 2026-11-29, approximately 17:51 UTC / 20:51 Moscow time.
+Updated 2026-11-29, approximately 18:15 UTC / 21:15 Moscow time.
 Read with `plan.md` and `nix-config/lab/VALIDATION.md` after compaction.
+
+## Latest continuation: extension provisioning and editor diagnosis
+
+- User resumed the plan, suggested `nix-vscode-extensions`, then asked whether
+  Nix extension packaging is necessary. Normal VS Code Marketplace installation
+  into **SSH: unkernel-lab** is the intended student path. Nix packaging is
+  optional for pinning/prepackaging; neither extension repository was integrated.
+  Guest runtime libraries and ARM64 native compatibility remain necessary.
+- Added student instructions, `.vscode/extensions.json` recommendations for
+  Python/Pylance, and a default interpreter at `${workspaceFolder}/.venv`.
+  New files are not yet rebuilt into an image. They were copied to this test
+  project only; provisioning intentionally preserves existing projects.
+- Moved the test editor environment from `lab/app/.venv` to `lab/.venv` so
+  Uvicorn's recursive reload scan excludes its 454 Python files. Two project
+  Python files remain. The reload parent used 0.28 CPU-seconds over 10.01 s
+  afterward; no matching before sample establishes causality for the timeout.
+  Refreshed all 17 packages offline using `uv sync --reinstall` to repair script
+  shebangs after relocation; `uvicorn` now points into `/home/student/lab/.venv`.
+- Without desktop editor startup, native `pydantic_core` imported in 4.87 s,
+  `psycopg` reached 39.05 s, and FastAPI/HTTPX completed at 78.14 s total.
+  These are actual guest imports, not editor language-server acceptance.
+- Both resumed VS Code attempts still hit the fixed 60-second remote
+  extension-host ready-message deadline. First: `result-resume.json` absent.
+  Normal-window attempt: `/tmp/unkernel-lab-vscode/result-normal-window.json`
+  stopped at `remote-workspace`, with no successful assertions. The editor
+  process exited 0 despite the failure; do not interpret that as success.
+  Logs are under `user-data/logs/20261129T210230` and `20261129T211028`.
+  The guest login shell separately took 5.105 s. Python is registered remotely;
+  Pylance is still only a temporary installation directory.
+- The probe can now optionally activate in a normal development window and
+  write a report before full startup. Its operations/polling have deadlines;
+  extra stage markers were added after the latest run and remain unvalidated.
+  It still does not test Python language-server features. See `handoff/README.md`.
+- Six merged Nix checks still pass; helper syntax, JSON and diff checks pass.
+  Final guest check: all four services running, app/PostgreSQL healthy, no failed
+  systemd units. Populated readiness this continuation: 45.2 s and 72.3 s.
+  The earlier 45.2 s run halted cleanly with peak launcher RSS 1,829,158,912 bytes.
+- Latest launcher: exec session **36617**, PID **2459059**, log
+  `/tmp/unkernel-lab-launcher-editor-retry.log`. **Clean halt confirmed at
+  18:15:08 UTC, exit 0; both ext4 devices unmounted. No test guest is running.**
+  Last-run metrics: `clean: true`, peak launcher RSS 1,799,348,224 bytes.
+  The isolated editor exited.
+  Source checkpoint in `nix-config`: `5ce74c7`; this parent checkpoint records
+  that pointer, documentation and probe refinements. No push or publication
+  occurred. Preserve the unrelated `unkernel` gitlink change. Continue by diagnosing the remote
+  extension-host handshake; packaging Python through Nix is not an established
+  solution. Capacity/platform/SMP gates are unchanged.
 
 ## Scope and authorization
 
@@ -15,7 +62,7 @@ Parent commits: `01f525e` (integration checkpoint), `6e6b6e9` (helpers).
 Final-image restart validation is committed in `nix-config` as `0bbadf1`.
 This parent checkpoint records that pointer, the updated handoff and editor-probe
 refinements; those probe refinements still require an actual editor run.
-User explicitly deferred further VS Code work to the next session.
+The earlier session deferred VS Code work; it was resumed as recorded above.
 Architecture: host Node → Unkernel → NixOS/systemd → guest Docker/Compose →
 Caddy, PostgreSQL, FastAPI, OpenObserve. Host Docker is not required.
 Preserve existing Unkernel modifications and data images. All tests use

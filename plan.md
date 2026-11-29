@@ -49,6 +49,12 @@ Committing, pushing, and publishing remain separate actions.
   VS Code integration, the 8 GB target,
   and real Windows/macOS tests remain pending. No student bundle is accepted
   or published yet.
+- Added normal Marketplace extension instructions, Python/Pylance
+  recommendations and an editor interpreter setting. The guest's locked ARM64
+  Python environment passes native imports (78.14 s in one run). Keep that
+  environment at the project root so the app's reload watcher does not scan its
+  packages. These source additions are not yet in a rebuilt bundle; the latest
+  desktop retry still encounters the remote extension-host startup deadline.
 
 See [build instructions](nix-config/lab/maintainer/README.md) and
 [detailed validation evidence and remaining gates](nix-config/lab/VALIDATION.md).
