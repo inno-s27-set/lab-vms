@@ -2,6 +2,8 @@
 
 Updated 2026-11-29, approximately 20:00 UTC / 23:00 Moscow time.
 Read with `plan.md` and `nix-config/lab/VALIDATION.md` after compaction.
+`plan.md` now carries only the remaining work; the completed implementation
+status and the original design brief were moved into this file.
 
 ## Executive state
 
@@ -169,43 +171,22 @@ below.
    This is test infrastructure, not the student path (Ctrl+C in the launcher).
    Wait for `Guest powered off; disk writes flushed.` and launcher exit 0.
 
-## Next steps, in priority order
+## Open work
 
-1. **Fresh-instance first connection.** Boot an empty instance with the latest
-   VS Code/Remote-SSH and document/validate the real student path: default
-   settings versus legacy mode, the 15 s server-start retry, the 60 s
-   extension-host warning, and how long the first server install really takes.
-   Decide whether the lab README must require
-   `remote.SSH.useExecServer=false` + `localServerDownload=always`, or whether
-   to add a guest helper that pre-starts an installed server version on later
-   launcher runs.
-2. **Python/Pylance tooling.** Install Python and Pylance into the remote
-   window through Marketplace in the isolated profile; verify imports,
-   completion/go-to-definition and interpreter selection with
-   `/home/student/lab/.venv`. The probe remains primitive/terminal-focused.
-3. **SMP.** Copy the launcher, change `cpus: 1` to `2`, update the copied
-   `checksums.json`, reboot the retained disk, confirm `nproc`, rerun the
-   container/DNS/NAT/build and Compose checks, then retest editor startup.
-   Decide whether two CPUs remove the deadline; the plan allows two CPUs only
-   after SMP integration passes.
-4. **Capacity and platforms.** Measure complete cold/cached startup, stack
-   build time, total host memory including desktop VS Code and a browser, and
-   test a real 8 GB laptop plus Windows/macOS. The 8 GB target remains
-   unproven; peak launcher RSS alone is not the answer.
-5. **Rebuild the bundle** with the accumulated source additions (editor
-   extension recommendations, interpreter setting, README/validation docs) and
-   rerun boot/readiness. The ARM build needs a temporary static-QEMU binfmt
-   helper; the previous `/tmp/unkernel-lab-build-arm.sh` and extracted
-   nixpkgs were lost with `/tmp` and must be recreated (pinned source hash is
-   in `nix-config/lib/lab-build.nix`; the Nix daemon itself is reachable).
-6. Update `VALIDATION.md`, the lab README, this handoff and local checkpoints
-   as results become available. Do not push or publish.
+The remaining tasks and their acceptance criteria now live only in
+[`plan.md`](plan.md): fresh-instance student Remote-SSH path with Marketplace
+Python/Pylance, two-CPU SMP validation, capacity and Windows/macOS checks,
+bundle rebuild with the accumulated source additions, and the resulting
+record/checkpoint updates. Use the reproduction recipe above to retest the
+editor path, and keep `VALIDATION.md`, the lab README and this handoff current
+as results arrive. Do not push or publish.
 
 ## Working tree and authorization
 
 - The user authorized file edits, builds, local tests and local checkpoint
   commits earlier; do not push or publish. The latest user instruction was to
-  update `plan.md` with progress and the continuation plan.
+  move completed progress into this handoff and leave only the remaining work
+  in `plan.md`.
 - Checkpoints created this session: `nix-config` `7416c28` (desktop editor and
   restart evidence) and the parent commit carrying this handoff
   (`docs(lab): checkpoint desktop editor pass and continuation plan`). Both are
@@ -217,3 +198,207 @@ below.
   checkpoint without reviewing its owner's intent.
 - The 8 GB capacity, real Windows/macOS, SMP and a fresh-disk first
   connection remain open. Do not infer acceptance from these Linux results.
+
+## Historical implementation status (moved from plan.md, 2026-11-29)
+
+- Added an isolated lab host, independently pinned NixOS build, and
+  bundle/root package outputs. Existing emulator and personal host source was
+  preserved.
+- Added persistent-storage checks, Docker/OCI adaptation, SSH provisioning, a
+  Node launcher, the four-service Compose example, and student/maintainer docs.
+- NixOS assertions and complete system/bundle derivation evaluation pass. Six
+  merged-configuration checks, six launcher tests, four application tests,
+  Compose validation and Python lock checks pass.
+- Corrected inherited boot configuration: disabled the personal emulator
+  session in the lab and replaced its unconditional Nix registration script
+  with the lab's persistent, guarded registration. Boot readiness passes; the
+  existing browser emulator module is unchanged.
+- The exact standard OpenObserve OSS ARM64 image runs in a separate Unkernel
+  base-guest probe: health, ingestion and search succeed. The sparse data seed
+  also grows to 16 GiB and preserves a marker across clean base-guest restarts.
+- Nix daemon access now works through approved execution outside the sandbox.
+  The first build reported an ARM64/x86_64 platform mismatch. A static QEMU
+  interpreter from the pinned source now runs through a temporary ARM64 binfmt
+  handler, authorized through the host authentication dialog. Custom ARM64
+  derivations and the full image/bundle build completed successfully. The
+  helper removed its temporary handler. Full NixOS boot, service readiness and
+  clean shutdown pass. The real launcher works in a path with spaces, SSH
+  student access passes, and concurrent-disk/occupied-port attempts fail
+  safely.
+- ARM64 containers, bridge/NAT, service DNS, published ports and image builds
+  pass in the full guest. Embedded BuildKit required the same crun adapter as
+  normal containers; this is now configured and checked. OpenObserve's real
+  container passes health, ingest and search on persistent ext4 storage.
+- Full Compose startup, real PostgreSQL create/list, application event
+  delivery, logging outage/recovery and independent Caddy/app restarts pass.
+  Corrected an overly short health probe and moved HTTP client setup out of
+  the event deadline. The final image boots and preserves the full stack
+  through an image update and another clean restart, including edited source
+  and guarded Nix registration contents/mtime. Populated launcher startup
+  takes 60.9–62.5 s; one run's launcher peak RSS was about 2.01 GiB, excluding
+  desktop applications.
+- Added normal Marketplace extension instructions, Python/Pylance
+  recommendations and an editor interpreter setting. The guest's locked ARM64
+  Python environment passes native imports (78.14 s in one run). Keep that
+  environment at the project root so the app's reload watcher does not scan its
+  packages. These source additions were not yet in a rebuilt bundle at the
+  time.
+- Later on 2026-11-29, a real desktop Remote-SSH session passed against the
+  final image (see the evidence above): VS Code 1.148.0 edited and saved the
+  remote project, ran `docker compose ps`, and reconnected after a clean
+  restart. The client's fixed 60 s remote-extension-host deadline, the legacy
+  installer's 15 s server-start wait and the slow exec-server download were
+  diagnosed; the passing run used legacy mode, local server download, a
+  pre-installed ARM64 server and a pre-started guest server. A fresh-disk first
+  connection and Marketplace Python/Pylance installation were not yet
+  validated.
+- Host environment note: this session's command sandbox has a private,
+  ephemeral `/tmp` and a read-only home, so test artifacts moved to the
+  untracked `.scratch/` workspace. The final bundle is protected by a GC root;
+  a full `nix-collect-garbage` freed 17.7 GiB on the nearly full root
+  filesystem.
+
+## Reference: original design brief (moved from plan.md)
+
+The brief the implementation started from, kept for provenance. Remaining work
+is tracked in [`plan.md`](plan.md); its References section applies to both
+files.
+
+### Agreed scope
+
+- Students may install Node.js, VS Code, and the Remote-SSH extension.
+- Minimum host: a laptop with 8 GB RAM.
+- Containers run inside the student's Unkernel guest.
+- The example includes Caddy, PostgreSQL, a uv-based FastAPI application, and
+  single-node OpenObserve OSS.
+- OpenPanel is excluded from the initial prototype.
+- Caddy serves local HTTP; no domains, certificates, or host trust-store changes.
+- Compose files use ordinary bridge networking, service-name DNS, bind mounts,
+  and named volumes. Students should not need Unkernel-specific Compose edits.
+- Projects, Docker images, database contents, and guest SSH identity persist
+  across clean shutdowns and restarts.
+- Keep projects on the guest's Linux filesystem and edit through Remote-SSH.
+
+### Proposed student experience
+
+1. Download and extract a prepared lab bundle, then install its pinned Node
+   dependency as documented. Students do not build NixOS or install host Docker.
+2. Run one Node launcher. It boots the guest, attaches the persistent data disk,
+   establishes local port forwards, and reports readiness.
+3. Connect VS Code to a documented SSH host on `127.0.0.1:2222` and open the
+   example project in the student's guest home directory.
+4. Run `docker compose up --build -d` from the VS Code terminal.
+5. Open `http://127.0.0.1:8080` for the application and
+   `http://127.0.0.1:5080` for OpenObserve.
+6. Edit the application, create records in PostgreSQL, and inspect example
+   application logs in OpenObserve.
+7. Shut down through the launcher. Restarting restores the same project and data.
+
+The initial launcher forwards only guest SSH, Caddy HTTP, and OpenObserve HTTP.
+PostgreSQL is accessible to the application through the Compose network.
+
+### Existing foundations and constraints
+
+Several of these are now resolved; see the historical status above.
+
+- `nix-config/hosts/emulator/unkernel.nix` already supplies NixOS stage-2 boot
+  compatibility and systemd integration. Repository notes record successful
+  boots before a subsequent rename; the renamed configuration needs a fresh
+  build and boot verification.
+- `nix-config/pkgs/emulator.nix` pins an older runtime,
+  `0.2.0-261124-c08e977`.
+- Upstream PR #59 added Docker IPv4 bridge networking, NAT, and related
+  netfilter support. It is included in the inspected published runtime
+  `0.2.0-261128-df6d726`. Pin and verify a release containing that fix.
+- The existing Debian Docker integration uses a `crun` wrapper to accommodate
+  missing device-cgroup BPF and I/O-controller functionality. Bridge support
+  does not remove the need to investigate these runtime requirements on NixOS.
+- Docker storage must use a suitable filesystem outside the guest root's
+  overlay. Plan an explicit Docker data directory on the persistent ext4 disk.
+- Guest programs are ARM64 regardless of the student's physical CPU. Verify
+  the exact images, Python dependencies, and native extensions on that guest.
+- The default lowered WebAssembly kernel has a 4 GiB linear-memory ceiling.
+  Start with a 3 GiB guest and measure total host memory, including Node, JIT,
+  VS Code, and the browser. This is a provisional allocation, not a verified
+  capacity claim for an 8 GB laptop.
+- Unkernel emulates user-space CPU instructions. Startup, dependency installs,
+  builds, and database queries need measurements with the actual example.
+- The existing local Unkernel handoff describes a different, lightweight NixOS
+  userspace image without systemd. Do not use it as evidence for the proposed
+  full NixOS lab boot.
+
+### Implementation sequence
+
+Items 1–6 are complete and evidenced above; documentation item 7 continues as
+remaining work in `plan.md`.
+
+1. Establish a reproducible lab build (isolated lab host, pinned runtime and
+   image inputs, bundle with runtime/kernel/root image, maintainer ARM build
+   docs, student launcher path).
+2. Boot systemd with networking and persistent storage (stage 2 as PID 1,
+   guest IPv4 via Unkernel's direct Node socket backend, Nix store database,
+   persistent ext4 data image, persisted home/SSH keys/Docker data, Docker
+   bound to the data mount, clean shutdown and repeatable restart).
+3. Integrate Docker Engine and Compose (systemd-managed Docker, student socket
+   access, ported Debian runtime adaptations, bridge networking/DNS/NAT/port
+   publishing, data root on ext4, tested resource settings, an ARM64 container,
+   service-name communication, an outbound pull/build and published ports).
+4. Add SSH and desktop VS Code access (OpenSSH plus ARM64 VS Code Server
+   libraries, per-instance student key injected through the control transport,
+   per-guest host keys on the data disk, loopback-only forwards with 2222 to
+   guest SSH, separate SSH config/known-hosts, a validated real Remote-SSH
+   session).
+5. Create the minimal Compose example (Caddy HTTP reverse proxy, uv-based
+   FastAPI with lockfile and health/create/list endpoints, PostgreSQL with named
+   volume and health check, pinned OSS ARM64 OpenObserve, bounded non-fatal
+   event delivery, instance-local credentials in an ignored env file, log
+   rotation and memory budgets, portable Compose file).
+6. Package the cross-platform Node launcher (pinned Unkernel dependency, no POSIX
+   shell requirement, bundle-relative paths including spaces, writable data
+   outside immutable assets, concurrency and port checks, CPU count only after
+   SMP passes, readiness after systemd/storage/Docker/SSH, Ctrl+C shutdown with
+   explicit forced fallback, fresh-instance workflow separate from persistent
+   disks).
+7. Document and distribute (student and maintainer instructions, packaged
+   runtime/image with checksums and licenses, measured startup/memory/disk and
+   tested hosts; artifacts prepared locally, publishing authorized separately).
+
+### Validation and acceptance criteria (original list)
+
+The open subset is tracked in `plan.md`.
+
+1. A clean build produces the lab bundle without personal secrets or local
+   `vendor` dependencies.
+2. The guest reports NixOS, systemd is PID 1, and required services are active.
+   Investigate failed units rather than suppressing them for readiness.
+3. Docker Compose starts all four services with ordinary bridge networking and
+   service-name resolution, without guest-specific edits to the example.
+4. Caddy forwards local HTTP to FastAPI. Creating and listing a record succeeds
+   through `http://127.0.0.1:8080`.
+5. The application event is ingested and searchable in OpenObserve through
+   `http://127.0.0.1:5080`.
+6. Desktop VS Code connects over SSH, edits the project, and runs Compose from
+   its terminal. An SSH command alone is not sufficient evidence for this check.
+7. A clean guest shutdown and restart preserve source edits, database records,
+   OpenObserve data, Docker images, and SSH identity.
+8. Stopping one service leaves unrelated services usable, and normal Compose
+   restart operations recover it without resetting volumes.
+9. Measure cold startup, cached startup, image build time, steady-state and peak
+   total host memory. The guest, VS Code, and browser must remain usable on an
+   8 GB laptop; adjust the prototype if that target is missed.
+10. Verify Linux locally and perform real Windows and macOS checks before
+    describing the bundle as validated across all three platforms. Record
+    unavailable host tests explicitly.
+
+### Decision gates (original list)
+
+- Test OpenObserve's exact ARM64 image early. If CPU instructions or kernel
+  features prevent startup, report the failing requirement before expanding
+  the implementation.
+- If the stack cannot fit the default kernel's memory range, investigate a
+  supported memory64 build and its actual kernel limits. Do not assume that
+  increasing a launcher setting is sufficient.
+- If measured memory or CPU performance misses the 8 GB laptop target, present
+  the measurements and options before changing the agreed workload or runtime.
+- Preserve the existing Unkernel source changes and persistent data images.
+  Use separate prototype artifacts and test disks.
