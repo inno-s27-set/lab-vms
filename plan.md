@@ -55,10 +55,57 @@ Committing, pushing, and publishing remain separate actions.
   environment at the project root so the app's reload watcher does not scan its
   packages. These source additions are not yet in a rebuilt bundle; the latest
   desktop retry still encounters the remote extension-host startup deadline.
+- Later on 2026-11-29, a real desktop Remote-SSH session passed against the
+  final image. VS Code 1.148.0 (commit `661626d0`) with Remote-SSH 0.128.0
+  edited and saved `/home/student/lab/app/main.py`, ran `docker compose ps`
+  with all four services running in its integrated terminal, and reconnected
+  after a clean guest shutdown/restart. Probe reports record `passed: true`;
+  remote filesystem ready after 92.3 s (first) and 91.3 s (reconnect), complete
+  after 210.2 s and 199.0 s.
+- The client's fixed 60 s remote-extension-host ready deadline is exceeded on
+  this emulated guest; the window recovers by reconnecting and the assertions
+  then pass. The legacy server installer's 15 s start wait also expires before
+  the ARM64 server listens, so a first resolve can report "The VS Code Server
+  failed to start"; the extension's next resolve finds the running server.
+  Default exec-server mode downloads the full ~232 MiB server inside the guest
+  after resolve and missed the deadline on the slow guest network. The passing
+  run used `remote.SSH.useExecServer=false`,
+  `remote.SSH.localServerDownload=always`, a pre-installed 1.148.0
+  `server-linux-arm64`, and a pre-started guest server. A fresh-disk first
+  connection and Marketplace Python/Pylance installation are not yet validated.
+- Populated-disk restart readiness was 70.6 s and the clean halt exited 0. The
+  restart preserved PostgreSQL record id 1, a searchable OpenObserve
+  `record.created` event, both source edits, Docker images and all four
+  services. Peak launcher RSS was 1.71 GiB in the restart run (3.33 GiB in the
+  longer earlier run); these exclude desktop VS Code and the browser and do not
+  establish the 8 GB target. Guest `/data` used 2.1 GiB; the host data image
+  allocated 3.6 GiB.
+- Host environment note: this session's command sandbox has a private,
+  ephemeral `/tmp` and a read-only home, so test artifacts moved to the
+  untracked `.scratch/` workspace. The final bundle is protected by a GC root;
+  a full `nix-collect-garbage` freed 17.7 GiB on the nearly full root
+  filesystem.
 
 See [build instructions](nix-config/lab/maintainer/README.md) and
 [detailed validation evidence and remaining gates](nix-config/lab/VALIDATION.md).
 For continuation details, see [the progress handoff](progress.md).
+
+## Continuation plan — next session
+
+1. Validate the normal student path on a fresh instance: default Remote-SSH
+   settings, Marketplace Python/Pylance, first-connection retries and the time
+   a real first server install takes. Then decide whether to require legacy
+   mode in the student README or add a guest helper that pre-starts an
+   installed server.
+2. Run two-CPU SMP validation and retest editor startup; use two CPUs only if
+   the integration checks pass, otherwise record the measured tradeoff.
+3. Complete capacity measurement (cold/cached startup, build time, total host
+   memory with desktop VS Code and a browser, a real 8 GB laptop) and perform
+   actual Windows/macOS checks.
+4. Rebuild the bundle with the accumulated source additions (extension
+   recommendations, interpreter setting, docs) and rerun boot/readiness.
+5. Record results in [validation evidence](nix-config/lab/VALIDATION.md) and
+   this handoff; create local checkpoints only. No push or publication.
 
 ## Agreed scope
 
