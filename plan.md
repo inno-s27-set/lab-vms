@@ -18,18 +18,38 @@ Committing, pushing, and publishing remain separate actions.
 - Added persistent-storage checks, Docker/OCI adaptation, SSH provisioning,
   a Node launcher, the four-service Compose example, and student/maintainer docs.
 - NixOS assertions and complete system/bundle derivation evaluation pass.
-  Six launcher tests, four application tests, Compose validation and Python
-  lock checks pass.
+  Six merged-configuration checks, six launcher tests, four application tests,
+  Compose validation and Python lock checks pass.
+- Corrected inherited boot configuration: disabled the personal emulator
+  session in the lab and replaced its unconditional Nix registration script
+  with the lab's persistent, guarded registration. Boot readiness passes;
+  the existing browser emulator module is unchanged.
 - The exact standard OpenObserve OSS ARM64 image runs in a separate Unkernel
   base-guest probe: health, ingestion and search succeed. The sparse data seed
   also grows to 16 GiB and preserves a marker across clean base-guest restarts.
-- Full image builds are blocked by sandbox access to the Nix daemon socket.
-  Full NixOS/Docker/VS Code integration, full-stack restart, the 8 GB target,
+- Nix daemon access now works through approved execution outside the sandbox.
+  The first build reported an ARM64/x86_64 platform mismatch. A static QEMU
+  interpreter from the pinned source now runs through a temporary ARM64 binfmt
+  handler, authorized through the host authentication dialog. Custom ARM64
+  derivations and the full image/bundle build completed successfully. The helper
+  removed its temporary handler. Full NixOS boot, service readiness and clean
+  shutdown pass. The real launcher works in a path with spaces, SSH student
+  access passes, and concurrent-disk/occupied-port attempts fail safely.
+- ARM64 containers, bridge/NAT, service DNS, published ports and image builds
+  pass in the full guest. Embedded BuildKit required the same crun adapter as
+  normal containers; this is now configured and checked. OpenObserve's real
+  container passes health, ingest and search on persistent ext4 storage.
+- Full Compose startup, real PostgreSQL create/list, application event delivery,
+  logging outage/recovery and independent Caddy/app restarts pass. Corrected
+  an overly short health probe and moved HTTP client setup out of the event
+  deadline. The final image rebuild succeeded; its boot check remains.
+  VS Code integration, full-stack restart, the 8 GB target,
   and real Windows/macOS tests remain pending. No student bundle is accepted
   or published yet.
 
 See [build instructions](nix-config/lab/maintainer/README.md) and
 [detailed validation evidence and remaining gates](nix-config/lab/VALIDATION.md).
+For continuation details, see [the progress handoff](progress.md).
 
 ## Agreed scope
 
