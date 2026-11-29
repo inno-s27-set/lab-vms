@@ -1,12 +1,21 @@
 # Lab integration handoff
 
-Updated 2026-11-30 Moscow / 2026-11-29 ~22:00 UTC.
+Updated 2026-11-30 Moscow / 2026-11-29 ~22:23 UTC.
 Read [the current continuation procedure](handoff.md), `plan.md` and
 `nix-config/lab/VALIDATION.md` first. The detailed earlier session record below
 is historical; the current state here and in `handoff.md` supersedes it.
 
 ## Executive state
 
+- **Go runtime experiment passes stack and persistence checks; stopped.** At the user's
+  request, `go-unkernel` `9dbf044` ran the existing lab image on a new dedicated
+  disk: provisioned readiness 20.291 s, fresh Compose build/pulls and HTTP
+  health 210.459 s. Real database/event/outage/service-recovery checks pass;
+  both shutdowns are clean. Cached readiness is 22.099 s, application health
+  43.097 s; records/events/images/source/Nix registration and SSH identity
+  survive. Final poweroff completed at 22:22:35 UTC, exit 0.
+  This is an experimental one-CPU runtime, not a change to the two-CPU student
+  launcher. See the experiment section below and `handoff/go-unkernel/`.
 - **No test guest is running.** The primary fresh-instance launcher received
   normal SIGINT, powered off cleanly, exited 0, flushed disks and released its
   lock at 21:59:02 UTC. `last-run.json` has `clean: true`, duration 2749.992 s,
@@ -45,6 +54,65 @@ is historical; the current state here and in `handoff.md` supersedes it.
 - No bundle is accepted or published. The current bundle predates later
   README/validation edits. Remaining work is only in `plan.md`.
 
+## Go runtime experiment — 2026-11-30 Moscow / Nov 29 UTC
+
+The user explicitly requested trying `adrianliechti/go-unkernel` and permitted
+editing that repository if necessary. Their clone is the root `go-unkernel`
+submodule at `9dbf0440bcf699a2609bb5c070e976868c987286`; no runtime source edits
+were necessary. An extra clone created before that clarification remains at
+`.scratch/go-unkernel/` and was not used for these builds.
+
+Conditions: Linux x86_64, Intel i7-1165G7, 31.0 GiB host RAM, Go 1.27.3,
+native translation enabled, one guest CPU, 3 GiB guest memory, full disk
+flushes. The read-only root is the existing `k2ydn227…` bundle's ARM64 image.
+The Go and npm kernel binaries are identical: SHA-256
+`820bc1d4e6d38f09b4e258de42278f5e02d3bb4ab694961163f8dffc9e4e9f12`.
+The new sparse 16 GiB experiment disk uses the Go bundle's embedded data
+template, rather than the lab's 64 MiB seed. No retained lab disk was opened.
+
+| Observation | Evidence / limit |
+| --- | --- |
+| Minimal ARM64 guest | `hello from Linux 7.3.4+ aarch64`, poweroff, exit 0; process duration 0.410 s, peak RSS 165,760 KiB. Excludes compilation |
+| Upstream guest tests | `TestKernelPoweroff`, `TestCancelGuest`, `TestGuestNetwork` pass. Networking requires host socket access; its sandbox-denied attempt is not a runtime failure |
+| NixOS smoke | PID 1 systemd, system state `running`, no failed units, `/data` = ext4 `/dev/wdb`, Docker `aarch64 overlay2 /data/lab/docker`, clean shutdown; total 17.568 s, peak process RSS 1,055,468 KiB |
+| Fresh provisioned readiness | `lab-provision`, `lab-ready`, authenticated SSH and one-CPU/ARM64/Docker assertions pass; marker at 20.291 s from process start |
+| Fresh Compose and HTTP | Unchanged four services and pins, crun adapter including BuildKit; pulls/build/startup and application health marker at 210.459 s (190.168 s after readiness). Host 8080 `/health` and 5080 `/healthz` both return HTTP 200 |
+| Application integration | `handoff/lab-stack-check.py` exits 0: create/list, searchable application event, logging outage preserving database success, delivery warning, recovery, independent Caddy/app restarts and saved persistence baseline |
+| First clean stop | Guest systemd poweroff, kernel `reboot: Power down`, nil runtime error and process exit 0. Complete run 333.827 s; peak Go-process RSS 3,176,692 KiB (3.03 GiB), excluding desktop editor/browser and other host processes |
+| Cached restart and persistence | Same disk, no rebuild of the existing app image: readiness 22.099 s; all-four Compose startup and HTTP health 43.097 s. `lab-stack-check.py --restart-check` exits 0, preserving records, events, image IDs, source hash and Nix registration contents/mtime. The host-key helper accepts the same pinned SSH identity. No failed systemd units |
+| Final clean stop | Kernel poweroff, nil runtime error, saved probe exit 0, ownership guard and lock released; 96.004 s complete run, peak Go-process RSS 1,890,504 KiB (1.80 GiB). Guest stopped at 22:22:35 UTC. gvproxy logs listener-closed errors as its host forwards close during teardown; these occur after successful poweroff, not as guest service failures |
+
+Raw evidence: `.scratch/go-experiment/{nixos-third,nixos-stack}.{log,json}`,
+`nixos-restart.{log,json}`, `stack-check.log` and `restart-check.log`.
+Completed `report.json` has `passed: true`, per-observation assertions and
+SHA-256 hashes for the fresh run, integration, restart and persistence logs;
+both runner exits and released disk locks were checked before writing it.
+Dedicated populated disk:
+`.scratch/go-experiment/instance/stack.ext4`; generated credentials and SSH
+config live under `provisioning/`. Keep these private and out of git. The
+repeatable source probe and reproduction steps are in
+[`handoff/go-unkernel/README.md`](handoff/go-unkernel/README.md).
+
+Go's host has no vsock device; `kwbox tty serve` intentionally sleeps without
+one. Its active systemd service does not demonstrate control transport support.
+The experimental boot wrapper injects a temporary unit under `/run/systemd/system`
+to provision/run checks and request shutdown, then executes NixOS's original
+`/sbin/init`. Host access uses the Go network's loopback forwards. This bypasses
+the Node SDK's exec/PTY API, so the student launcher cannot simply swap imports.
+
+Two earlier probe mistakes are preserved failures: injecting a real
+`/etc/systemd/system` directory blocked NixOS's generated symlink and froze
+systemd; then the pre-NixOS wrapper lacked busybox-qualified commands. The
+corrected wrapper uses `/run/systemd/system` and the base initramfs busybox.
+Separate failed disks `instance/data.ext4` and `instance/nixos2.ext4` remain
+retained; neither was reused for the successful smoke/stack runs.
+
+These timings are observations on this host, not a controlled Node/Go speedup
+measurement: CPU count, data seed, control transport and network path differ.
+Desktop Remote-SSH/Python tooling, total-host memory, 8 GB usability,
+Windows/macOS and cgroup enforcement have not been tested with Go. The agreed
+student runtime and all acceptance gates in `plan.md` remain unchanged.
+
 ## Current artifacts and evidence
 
 | Path | Current meaning |
@@ -76,10 +144,10 @@ the current handoff, records, sampler/probe and source gitlink. The external
 Unkernel pointer change and user `.vscode/` / `TODO.md` files are excluded.
 Nothing was pushed or published.
 
-The user asked to stop and hand off after these results. Do not restart work
-until a later session is asked to continue. User-created `.vscode/` and `TODO.md`
-are unrelated and preserved; the latter suggests investigating go-unkernel,
-which was not tested and does not authorize silently changing runtime.
+The earlier session ended at the user's request. The later request authorized
+the isolated Go runtime experiment above; it does not authorize adopting that
+runtime for the student bundle. User-created `.vscode/` and `TODO.md` are
+preserved.
 
 ## Why the previous `/tmp` state is gone and where test state lives now
 

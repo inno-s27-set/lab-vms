@@ -1,0 +1,6 @@
+#!/bin/sh
+set -e
+/run/kw-lower/bin/busybox mkdir -p /run/systemd/system/multi-user.target.d
+/run/kw-lower/bin/busybox cp /run/kw-lower/go-probe.service /run/systemd/system/go-probe.service
+printf '[Unit]\nWants=go-probe.service\n' > /run/systemd/system/multi-user.target.d/go-probe.conf
+exec /sbin/init

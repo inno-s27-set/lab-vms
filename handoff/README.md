@@ -16,6 +16,7 @@ the student bundle. Current evidence and active-instance details are in
 | `vscode-probe/` | Actual desktop Remote-SSH editing/terminal test extension. Warm-server SMP/Compose/reconnect and fresh default first-connection checks pass. Loaded Python/Compose checks remain pending. Reports are atomic and carry `startedAt`; filesystem operations and polling have deadlines |
 | `lab-memory-sample.mjs` | Host process-tree RSS/PSS and host available-memory sampler. Uses explicit launcher/editor/browser PIDs, deduplicates overlapping trees, and flushes each CSV sample so interruption does not discard the run |
 | `rebuild-smp-20261129.md` | Archived predecessor handoff: pinned source/QEMU paths, build-helper procedure, original rebuild and partial SMP results |
+| `go-unkernel/` | Separate-disk Go runtime experiment, preparation/host-key helpers and reproduction instructions. Existing NixOS image, fresh four-service stack and API/event/recovery checks pass; no student runtime change |
 
 Python checks run from `/home/student/lab` and read that instance's `.env`.
 The stack check creates records, restarts services and appends a source comment.
