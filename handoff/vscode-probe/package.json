@@ -1,0 +1,9 @@
+{
+  "name": "unkernel-lab-editor-probe",
+  "publisher": "lab-maintainer",
+  "version": "0.0.1",
+  "engines": {"vscode": "^1.100.0"},
+  "extensionKind": ["ui"],
+  "main": "./extension.cjs",
+  "activationEvents": ["onStartupFinished"]
+}

@@ -9,7 +9,8 @@ Continue the unfinished lab acceptance work. The user authorizes file edits,
 builds, and now local checkpoint commits. Do not push or publish.
 Source checkpoint in `nix-config`: `48a96d4` (boot, BuildKit, health and event
 delivery fixes plus checks/evidence). The parent checkpoint records that pointer
-with the plan and this handoff. Local diagnostic drafts remain untracked.
+with the plan and this handoff. Session-specific diagnostic helpers are now
+also recorded under `handoff/`; see its README for validation limits.
 Architecture: host Node → Unkernel → NixOS/systemd → guest Docker/Compose →
 Caddy, PostgreSQL, FastAPI, OpenObserve. Host Docker is not required.
 Preserve existing Unkernel modifications and data images. All tests use
@@ -98,11 +99,11 @@ separate instances. No agents have been spawned.
    update the Nix registration marker. Establish a new baseline after that
    intentional update, then cleanly restart the same image and compare marker
    contents/mtime as well as all persistent data.
-3. Local untracked `handoff/lab-stack-check.py` supports `--capture` (checks
+3. `handoff/lab-stack-check.py` supports `--capture` (checks
    records/events/images, establishes baseline after intentional image/editor
    changes) and `--restart-check`. Guest copy is older: upload latest helper
-   before these modes. Other `handoff/` probes are local diagnostic drafts,
-   excluded from the checkpoint; do not treat them as shipped student files.
+   before these modes. The `handoff/` probes are committed diagnostic snapshots;
+   some revised modes remain drafts. They are not shipped student files.
 4. Retry actual VS Code sequentially with the now-cached server, then test
    Python extension tooling and reconnection. Isolated profile/extensions:
    `/tmp/unkernel-lab-vscode`; generated SSH config under instance directory.
