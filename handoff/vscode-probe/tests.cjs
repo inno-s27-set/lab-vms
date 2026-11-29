@@ -4,11 +4,12 @@ const vscode = require('vscode');
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 exports.run = async () => {
-  const report = '/tmp/unkernel-lab-vscode/result.json';
+  const report = process.env.UNKERNEL_LAB_VSCODE_REPORT || '/tmp/unkernel-lab-vscode/result.json';
   const observations = {};
   const started = Date.now();
   const save = extra => {
-    fs.writeFileSync(report + '.tmp', JSON.stringify({seconds: (Date.now() - started) / 1000,
+    fs.writeFileSync(report + '.tmp', JSON.stringify({startedAt: new Date(started).toISOString(),
+      seconds: (Date.now() - started) / 1000,
       ...observations, ...extra}, null, 2));
     fs.renameSync(report + '.tmp', report);
   };
@@ -21,6 +22,19 @@ exports.run = async () => {
     observations.remote = root.toString();
     save({stage: 'remote-workspace'});
     const source = vscode.Uri.joinPath(root, 'app/main.py');
+    // A UI extension's test runner can start before the remote provider connects.
+    // Require remote file access before exercising editor operations.
+    for (let attempt = 0; ; attempt++) {
+      try {
+        await vscode.workspace.fs.stat(source);
+        break;
+      } catch (error) {
+        if (attempt >= 90) throw error;
+        save({stage: 'waiting-for-remote-filesystem', lastError: String(error)});
+        await delay(2000);
+      }
+    }
+    observations.filesystemReadySeconds = (Date.now() - started) / 1000;
     const document = await vscode.workspace.openTextDocument(source);
     assert.equal(document.languageId, 'python');
     await vscode.window.showTextDocument(document);
@@ -44,11 +58,16 @@ exports.run = async () => {
     });
     const terminal = vscode.window.createTerminal({name: 'Unkernel acceptance'});
     terminal.show();
-    terminal.sendText('python3 -c \'import platform; print("editor-terminal-ok", platform.machine())\' > /home/student/lab/.editor-terminal-probe', true);
+    const terminalCheck = 'import json, platform, subprocess; '
+      + 'rows=[json.loads(line) for line in subprocess.check_output(["docker", "compose", "ps", "--format", "json"], cwd="/home/student/lab", text=True).splitlines()]; '
+      + 'assert {row["Service"] for row in rows} == {"app", "caddy", "postgres", "openobserve"}, rows; '
+      + 'assert all(row["State"] == "running" for row in rows), rows; '
+      + 'print("editor-terminal-ok", platform.machine(), "compose-ok")';
+    terminal.sendText("python3 -c '" + terminalCheck + "' > /home/student/lab/.editor-terminal-probe", true);
     for (let attempt = 0; ; attempt++) {
       try {
         const text = Buffer.from(await vscode.workspace.fs.readFile(output)).toString();
-        assert.equal(text.trim(), 'editor-terminal-ok aarch64');
+        assert.equal(text.trim(), 'editor-terminal-ok aarch64 compose-ok');
         break;
       } catch (error) {
         if (attempt >= 90) throw error;
@@ -56,6 +75,7 @@ exports.run = async () => {
       }
     }
     observations.terminal = true;
+    observations.compose = true;
     save({passed: true, stage: 'complete'});
     terminal.dispose();
   } catch (error) {

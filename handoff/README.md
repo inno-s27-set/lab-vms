@@ -12,7 +12,7 @@ the student bundle. Current evidence and active-instance details are in
 | `lab-nixos-probe.mjs` | Separate-disk NixOS boot, readiness and clean shutdown; passed on the earlier built image |
 | `lab-container-smoke.sh` | Guest ARM containers, networking and BuildKit; passed |
 | `lab-observe-check.py` | Run in the guest project; ingest/search by default, or search an existing marker passed as its argument; both modes passed |
-| `lab-stack-check.py` | Guest application, outage and service recovery checks passed; `--capture` and `--restart-check` still need validation |
+| `lab-stack-check.py` | Guest application, outage and service recovery checks passed; `--capture` and `--restart-check` now pass across the final image update and clean restart |
 | `vscode-probe/` | Actual desktop Remote-SSH editing/terminal test extension; initial bounded run did not complete, revised stage reporting and reconnect mode remain drafts |
 
 Python checks run from `/home/student/lab` and read that instance's `.env`.

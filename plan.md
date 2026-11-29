@@ -42,8 +42,11 @@ Committing, pushing, and publishing remain separate actions.
 - Full Compose startup, real PostgreSQL create/list, application event delivery,
   logging outage/recovery and independent Caddy/app restarts pass. Corrected
   an overly short health probe and moved HTTP client setup out of the event
-  deadline. The final image rebuild succeeded; its boot check remains.
-  VS Code integration, full-stack restart, the 8 GB target,
+  deadline. The final image boots and preserves the full stack through an image
+  update and another clean restart, including edited source and guarded Nix
+  registration contents/mtime. Populated launcher startup takes 60.9–62.5 s;
+  one run's launcher peak RSS was about 2.01 GiB, excluding desktop applications.
+  VS Code integration, the 8 GB target,
   and real Windows/macOS tests remain pending. No student bundle is accepted
   or published yet.
 

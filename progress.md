@@ -1,6 +1,6 @@
 # Lab integration handoff
 
-Updated 2026-11-29, approximately 17:14 UTC / 20:14 Moscow time.
+Updated 2026-11-29, approximately 17:51 UTC / 20:51 Moscow time.
 Read with `plan.md` and `nix-config/lab/VALIDATION.md` after compaction.
 
 ## Scope and authorization
@@ -11,6 +11,11 @@ Source checkpoint in `nix-config`: `48a96d4` (boot, BuildKit, health and event
 delivery fixes plus checks/evidence). The parent checkpoint records that pointer
 with the plan and this handoff. Session-specific diagnostic helpers are now
 also recorded under `handoff/`; see its README for validation limits.
+Parent commits: `01f525e` (integration checkpoint), `6e6b6e9` (helpers).
+Final-image restart validation is committed in `nix-config` as `0bbadf1`.
+This parent checkpoint records that pointer, the updated handoff and editor-probe
+refinements; those probe refinements still require an actual editor run.
+User explicitly deferred further VS Code work to the next session.
 Architecture: host Node → Unkernel → NixOS/systemd → guest Docker/Compose →
 Caddy, PostgreSQL, FastAPI, OpenObserve. Host Docker is not required.
 Preserve existing Unkernel modifications and data images. All tests use
@@ -40,6 +45,16 @@ separate instances. No agents have been spawned.
   outage, recover delivery, restart Caddy and app independently, retain data
   and unrelated containers. Persistent source edit and restart baseline saved
   in `/home/student/lab/.acceptance-state.json`. Probe ended `STACK_EXIT=0`.
+- Final immutable image now boots with the existing disk. Image update retains
+  saved PostgreSQL records, searchable application events and Docker image IDs;
+  no failed systemd units, all four services running, app/database healthy.
+  After `--capture`, a further clean restart of the same image passes
+  `--restart-check`: records/events/images, edited source hash and Nix
+  registration contents plus nanosecond mtime remain unchanged. SSH host-key
+  verification continues to succeed. Populated launcher readiness: 60.9 s after
+  update, 62.5 s on unchanged-image restart (not editor/application readiness).
+- First final-image run cleanly halted, peak launcher RSS 2,158,989,312 bytes
+  (about 2.01 GiB). Excludes desktop VS Code/browser; does not validate 8 GB.
 - Six merged Nix configuration checks, six launcher tests and four application
   tests pass. Updated commit-order test exercises actual delivery with a mock
   HTTP client. Compose configuration validates and both git diffs pass checks.
@@ -61,62 +76,104 @@ separate instances. No agents have been spawned.
    the two-second event deadline caused delivery failure. Deadline remains;
    client closes on application shutdown. Actual delivery/recovery now pass.
 
-## Active processes and artifacts: resume here
+## Processes and artifacts: resume here
 
-- **Launcher exec session 76947**, PID last checked **2308375**. Read the
-  instance's `running.lock` to confirm before signalling. Its dedicated disk
-  is `/tmp/unkernel lab acceptance/instances/integration/data.ext4`.
-  **Never attach that disk to another running guest.**
-- **SSH shell exec session 60047** is connected as student, in
-  `/home/student/lab`, with terminal echo disabled. Integration script completed.
+- The latest guest is launcher exec session **56107**, last PID **2408505**.
+  **Clean halt confirmed at 17:50:52 UTC, exit 0; no guest remains running.**
+  Its last-run metrics report `clean: true`, peak RSS 1,826,213,888 bytes.
+  Earlier launchers 76947 and 3693 both halted cleanly with exit 0. Dedicated disk:
+  `/tmp/unkernel lab acceptance/instances/integration/data.ext4`.
+  **Never attach that disk to another running guest.** Confirm `running.lock`
+  and processes before launching. Latest SSH shell 13516 closes on shutdown.
+- Isolated desktop editor was closed deliberately before guest shutdown;
+  personal editor windows/settings were not changed.
 - **Final source image build exec session 34965 completed with exit 0** and
   removed its temporary ARM handler. It includes the health/client fixes.
   `/tmp/unkernel-lab-bundle` now points to
   `/nix/store/ms6qjsjnn5djcgy1x0qc9c8mylm2ymz8-unkernel-nixos-lab`.
-  This final image has not been booted yet. Previous output:
+  The writable bundle now contains this final image, which passes boot and
+  full-stack restart. Previous output:
   `/nix/store/6ldipaj2rydygjpfwspssslnajkd972k-unkernel-nixos-lab`.
   Final system drv: `ldhr3a67pbdizqi1xswl0fsm10lahk3d-nixos-system-unkernel-lab-26.05.15358.2ced669bc364.drv`.
   Final bundle drv: `kz5yyw5ri52kk0ybfvjq4alqk0201y71-unkernel-nixos-lab.drv`.
 - Live project's Compose and app were patched to the corrected source while
-  preserving the editor's appended comments. The running guest still uses the
-  previous immutable image. Do not copy a new bundle over a running guest.
+  preserving the editor's appended comments. Do not copy a bundle over a
+  running guest; always await copy completion before launching.
 - Logs: `/tmp/unkernel-lab-nixos-probe.log`,
   `/tmp/unkernel-lab-container-smoke-fixed.log`,
   `/tmp/unkernel-lab-o2-persistence-check.log`,
   `/tmp/unkernel-lab-launcher-restart.log`,
+  `/tmp/unkernel-lab-launcher-final.log`,
+  `/tmp/unkernel-lab-launcher-persistence.log`,
+  `/tmp/unkernel-lab-final-capture.log`,
+  `/tmp/unkernel-lab-final-image-metrics.json`,
   `/tmp/unkernel-lab-compose-build.log` (initial health wait timed out).
-  Inside guest: `/tmp/lab-compose-fixed.log`, `/tmp/lab-stack-check.log`,
-  `/tmp/lab-event-bench.log`.
+  Guest `/tmp` is cleared at reboot. Latest guest persistence log printed
+  `STACK PERSISTENCE PASSED: records, events, images, edited source and guarded
+  Nix registration`, with exit 0. Actual saved baseline remains in the project.
+  Host `/tmp/unkernel-lab-stack-persistence.log` is an earlier missing-helper
+  attempt, NOT the successful evidence. Successful run was read through SSH
+  terminal session 13516 and is recorded here/VALIDATION.md.
 
 ## Next steps
 
-1. Final build is complete and temporary handler removed. Cleanly stop the
-   active launcher with SIGINT to its confirmed PID; await clean exit. Copy
-   completed bundle to the writable copy and **wait for copy completion**
-   before launch. One earlier premature launch was safely rejected by hashes.
-2. Boot the same instance with final image; verify existing records/events,
-   images, edited project and SSH identity survive. Image changes intentionally
-   update the Nix registration marker. Establish a new baseline after that
-   intentional update, then cleanly restart the same image and compare marker
-   contents/mtime as well as all persistent data.
-3. `handoff/lab-stack-check.py` supports `--capture` (checks
-   records/events/images, establishes baseline after intentional image/editor
-   changes) and `--restart-check`. Guest copy is older: upload latest helper
-   before these modes. The `handoff/` probes are committed diagnostic snapshots;
-   some revised modes remain drafts. They are not shipped student files.
-4. Retry actual VS Code sequentially with the now-cached server, then test
-   Python extension tooling and reconnection. Isolated profile/extensions:
+1. **Next session: VS Code.** User suggested
+   https://github.com/nix-community/nixos-vscode-server . README and module read;
+   no module was added. Current lab uses `programs.nix-ld` plus runtime libraries
+   and `LD_LIBRARY_PATH`. Upstream auto-fix service patches the downloaded Node
+   ELF or can use a chosen Nix Node package; optional FHS mode has tradeoffs.
+   Inspect the actual patcher and pin source before integrating. Lab independent
+   build has only pinned nixpkgs; adding an unpinned fetch is inappropriate.
+2. Retry editor assertions, Python tooling and reconnection only when resumed.
+   VS Code 1.141.0 / Remote-SSH 0.128.0 isolated profile/extensions:
    `/tmp/unkernel-lab-vscode`; generated SSH config under instance directory.
-   Initial VS Code 1.141.0 / Remote-SSH 0.128.0 run overlapped cold Compose build;
-   eight-minute test bound expired. Server eventually installed and a source
-   edit was observed, but no completed terminal/editor assertion report exists.
-   Local draft probe now saves atomic stage reports and supports reconnect mode.
-5. Measure cold/cached complete startup/build, total host memory and disk.
+   No accepted editor/terminal run yet. Initial concurrent cold test timed out;
+   cached default test connected management/extension host then reconnected and
+   window closed before test report. Server logs showed ptyHost delays and an
+   optional agent-host 503. Do not assume these diagnose the root cause.
+3. Alternative `remote.SSH.useExecServer=false` started a separate legacy server
+   installation under `~/.vscode-server/bin/<commit>`, stalled in guest wget.
+   Set `remote.SSH.localServerDownload="always"`; next attempt waited for host
+   download. Endpoint HEAD succeeds and reports **214 MiB** archive. No successful
+   legacy startup yet. Existing complete cached server under
+   `~/.vscode-server/cli/servers/Stable-2a59476c9bfcb90b3ddc372c36762471b7dfad1c/server`
+   is 622 MiB. Legacy install directory had a 29 MiB partial archive; preserve or
+   isolate it deliberately, do not treat it as completed. Test profile also has
+   `chat.disableAIFeatures=true` and terminal persistent sessions disabled.
+4. Guest `cd app && uv sync --locked --no-python-downloads` passed, using Nix
+   Python 3.13.18 and ARM64 wheels, in persistent `app/.venv`. Native import check
+   was interrupted while slowly importing Pydantic under editor load; it did not
+   establish native-wheel failure or success. Python extension **2026.11.2026110601**
+   installed from host-downloaded universal VSIX with pack dependencies excluded.
+   Pylance **2026.4.101** transfer completed; installer was still at `Installing
+   extensions...` before shutdown. Verify its status next session. Packages:
+   `/tmp/unkernel-lab-python.vsix`, `/tmp/unkernel-lab-pylance.vsix` on host.
+   Upstream Marketplace Python VSIX was gzip-encoded; host file was decompressed.
+5. Probe refinements (not yet validated): bounded remote filesystem readiness,
+   atomic reports with `startedAt` and optional `UNKERNEL_LAB_VSCODE_REPORT`,
+   integrated terminal checks real four-service Compose plus ARM64 Python.
+   Reconnect mode: `UNKERNEL_LAB_VSCODE_RECONNECT=1`. Existing `result.json`
+   lacks timestamp and is stale (failed resource resolution); never treat it
+   as current evidence. Use a unique report per new attempt. Host Code logs
+   also report exhausted inotify watches; no host sysctl was changed. Avoid
+   printing Remote-SSH connection tokens when inspecting logs.
+6. `--capture` and `--restart-check` now pass. Re-upload the stack helper after
+   each reboot because guest `/tmp` is ephemeral; saved baseline is persistent.
+   New editor edits intentionally change source hash: capture only after
+   verifying records/events/image IDs, then restart-check the new baseline.
+7. Measure cold/cached complete startup/build, total host memory and disk.
    Current host is 32 GiB, not an 8 GB acceptance machine. Docker exposes only
    pids cgroup controller and reports missing memory/CPU/I/O limits.
-6. Real Windows/macOS, real 8 GB capacity and separate SMP validation remain.
+8. Real Windows/macOS, real 8 GB capacity and separate SMP validation remain.
    Prototype is not an accepted/published bundle. Do not infer acceptance from
    the successful Linux partial gates.
+
+## Working tree caution
+
+At the end of this session, `unkernel` HEAD changed externally from the parent
+gitlink `b9db512` to `73856e9`; its worktree is clean. This session did not edit,
+checkout or commit Unkernel. Preserve that unrelated pointer change and do not
+include it in a lab checkpoint without reviewing its owner's intent.
 
 ## Local build inputs and permissions
 
