@@ -17,8 +17,9 @@ Observed on Nov 30 Moscow / Nov 29 UTC:
 | Cached Compose and HTTP health | 43.097 s |
 
 Real database/event/outage/service-recovery checks and clean-restart
-persistence pass, including the SSH identity. Both stack runs powered off
-cleanly; no test guest remains running. Peak Go-process RSS was 3.03 GiB in
+persistence pass, including the SSH identity. Both initial stack runs powered off
+cleanly. A later desktop editor trial restarted the same dedicated disk; see
+the current state in `progress.md` before opening it. Peak Go-process RSS was 3.03 GiB in
 the fresh run and 1.80 GiB in the restart run; these exclude desktop processes.
 This is not a controlled comparison against the Node launcher. Full evidence
 and conditions are recorded in [progress.md](../../progress.md).
@@ -82,9 +83,11 @@ removing a stale experiment lock. Do not reset its disk.
 
 The same runner command restarts a prepared experiment after clean poweroff.
 The probe removes its old stop marker, reuses credentials and data, starts
-Compose without rebuilding an existing app image, and waits again. This does
-not validate desktop VS Code, its Python tooling, cgroup limits, Windows/macOS,
-or an 8 GB laptop.
+Compose without rebuilding an existing app image, and waits again. These stack
+checks alone do not validate desktop VS Code or Python tooling. The subsequent
+editor trial separately passed interpreter, native imports, definition,
+completion and hover using `../python-probe/`; initial hover was slow during
+indexing. Cgroup limits, Windows/macOS and an 8 GB laptop remain untested.
 
 The initial session's raw logs, timings, generated identities and disks live
 in `.scratch/go-experiment/`; none belongs in git. Two early probe setup

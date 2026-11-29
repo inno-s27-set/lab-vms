@@ -8,6 +8,13 @@ The predecessor is preserved at `handoff/rebuild-smp-20261129.md`.
 
 ## Safe stopping state
 
+**Later Go editor trial:** the primary Node guest below remains stopped, but
+the separate Go experiment disk was restarted for desktop extension validation.
+Python/Pylance interpreter, native imports, definition, completion and hover
+pass; initial hover was slow during indexing. The Go VM and isolated editor
+were left open for manual checks. See the current `progress.md` for active
+paths, evidence and the runner deadline before starting another guest.
+
 - **The guest is stopped cleanly.** The launcher received SIGINT (its normal
   Ctrl+C handler), printed `Guest powered off; disk writes flushed.`, exited 0,
   and released `running.lock`. Final `last-run.json`: `clean: true`, duration

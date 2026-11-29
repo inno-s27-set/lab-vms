@@ -1,13 +1,13 @@
 # Lab integration handoff
 
-Updated 2026-11-30 Moscow / 2026-11-29 ~22:23 UTC.
+Updated 2026-11-30 Moscow / 2026-11-29 ~22:46 UTC.
 Read [the current continuation procedure](handoff.md), `plan.md` and
 `nix-config/lab/VALIDATION.md` first. The detailed earlier session record below
 is historical; the current state here and in `handoff.md` supersedes it.
 
 ## Executive state
 
-- **Go runtime experiment passes stack and persistence checks; stopped.** At the user's
+- **Go runtime experiment passes stack, persistence and Python tooling checks.** At the user's
   request, `go-unkernel` `9dbf044` ran the existing lab image on a new dedicated
   disk: provisioned readiness 20.291 s, fresh Compose build/pulls and HTTP
   health 210.459 s. Real database/event/outage/service-recovery checks pass;
@@ -16,7 +16,11 @@ is historical; the current state here and in `handoff.md` supersedes it.
   survive. Final poweroff completed at 22:22:35 UTC, exit 0.
   This is an experimental one-CPU runtime, not a change to the two-CPU student
   launcher. See the experiment section below and `handoff/go-unkernel/`.
-- **No test guest is running.** The primary fresh-instance launcher received
+  A later editor trial restarted that dedicated disk: actual Remote-SSH
+  edit/save/terminal, Python interpreter/imports, definition, completion and
+  hover pass. Initial hover was visibly slow while Pylance indexed; see the
+  editor section below. The Go editor trial is currently running.
+- **The primary Node test guest is stopped.** The primary fresh-instance launcher received
   normal SIGINT, powered off cleanly, exited 0, flushed disks and released its
   lock at 21:59:02 UTC. `last-run.json` has `clean: true`, duration 2749.992 s,
   peak launcher RSS 3,567,251,456 B. All memory captures were flushed; the
@@ -55,6 +59,72 @@ is historical; the current state here and in `handoff.md` supersedes it.
   README/validation edits. Remaining work is only in `plan.md`.
 
 ## Go runtime experiment — 2026-11-30 Moscow / Nov 29 UTC
+
+### Desktop extensions on the Go VM — Nov 29, 22:31–22:44 UTC
+
+The user requested checking VS Code extensions after connecting to the VM.
+Restarted only the dedicated Go `instance/stack.ext4` disk, with the same
+one-CPU/3 GiB runtime, image, Compose workload and SSH identity. The primary
+Node disk remained stopped. Used the isolated VS Code 1.148.0 client,
+Remote-SSH 0.128.0 and a new `user-data-go-extensions` profile with default
+Remote-SSH server settings. Guest VS Code Server was installed normally.
+
+- Actual source edit/save and integrated-terminal four-service assertion pass:
+  `.scratch/evidence/editor-go-extensions.json`, `passed: true`. Client launch
+  22:31:18 UTC, probe activation 22:33:32, complete 22:34:30. Its 58.471 s
+  duration and 0.684 s filesystem figure begin at late probe activation.
+  Initial pty-host response/heartbeat warnings occurred; terminal later passed.
+- Created the documented root `.venv` with locked uv dependencies. An extra
+  environment initially created under `app/` was moved outside the source mount,
+  then outside the workspace to `/home/student/.maintainer-unused-venv`;
+  retained data was not deleted. No clean startup/capacity benchmark is claimed.
+- Marketplace Python 2026.10.0 linux-arm64, Pylance 2026.4.1, Debugpy
+  2026.6.0 linux-arm64 and Python Environments 1.44.0 linux-arm64 installed
+  with signatures enabled. Pack request 22:34:23, complete after 212.275 s.
+  Python and Pylance signature verification took 95.788/100.434 s.
+- Remote Python probe `passed: true`, 320.745 s overall: automatically selected
+  `/home/student/lab/.venv/bin/python`, imported FastAPI/HTTPX/Psycopg/Pydantic
+  native dependencies, resolved `psycopg.AsyncConnection` into
+  `.venv/lib/python3.13/site-packages/psycopg/connection_async.py`, and found
+  `AsyncClient` among 95 completion items. Report
+  `.scratch/evidence/python-go-extensions.json`, SHA-256
+  `3aabf7d4c27dcb0dc78cb02a719995545699c40c2979167b2d5cb6f15436680a`.
+- The user then reported hover stuck at **Loading…**, later confirming it
+  finally displayed. This is a real readiness limitation despite the earlier
+  feature assertions. Pylance logged a 178.138 s semantic-token operation and
+  repeated long parsing/indexing tasks. At 22:42, Pylance RSS was about 1.3 GiB,
+  guest MemAvailable 963 MiB, CPU pressure avg10 99.98%, memory pressure avg10
+  0.00%. CPU contention was observed; memory exhaustion was not established.
+- Added a separate hover probe without restarting the window. At 22:43,
+  it returned nonempty signatures/docs for `database` in 2.272 s,
+  `httpx.AsyncClient` in 19.712 s, and `psycopg.AsyncConnection` in 1.314 s.
+  Effective hover enabled (`on`), configured delay 300 ms; full report
+  `.scratch/evidence/hover-go-extensions.json`, `passed: true`, 23.466 s.
+  This proves responses, not uniformly fast interaction. The user separately
+  confirmed the visible tooltip. Probe sources are now in `handoff/python-probe/`.
+- Repeated all three hover requests at 22:44:40 without changing settings or
+  restarting Pylance: `database` 0.099 s, `AsyncClient` 0.245 s,
+  `AsyncConnection` 0.091 s. `.scratch/evidence/hover-go-warm.json` has
+  `passed: true`. This confirms responsive cached requests on this host;
+  the initial long readiness interval remains a usability limitation.
+
+The Go test VM and isolated editor remain open for the user's manual checks.
+Student user timer `lab-editor-safe-stop.timer` is scheduled for Nov 30
+01:20 UTC / 04:20 Moscow to create the normal stop marker before the hard
+runner deadline. It requires the student's user manager to remain active;
+the remote window currently keeps login sessions open. To cancel it within
+this guest, use `systemctl --user stop lab-editor-safe-stop.timer`; arrange
+normal shutdown before the runner deadline if doing so. Root scheduling was
+unavailable (`sudo` required a password); no credentials or host settings changed.
+Console `.scratch/go-experiment/vscode-console.log`; the runner has a three-hour
+deadline starting about 22:30:49 UTC. Request normal shutdown using the stop
+marker documented in `handoff/go-unkernel/README.md` before that deadline;
+timeout cancellation is not a clean shutdown. Never attach this disk elsewhere
+while running. The standard Node lab's language-tooling gate remains open,
+as do 8 GB/platform/capacity gates; debugging was activated but no debug session
+was tested. No student runtime change or acceptance is implied.
+
+### Earlier stack and persistence trial
 
 The user explicitly requested trying `adrianliechti/go-unkernel` and permitted
 editing that repository if necessary. Their clone is the root `go-unkernel`

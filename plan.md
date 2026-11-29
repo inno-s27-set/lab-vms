@@ -20,8 +20,10 @@ create local checkpoints only.
 - Verify completion/go-to-definition and interpreter selection with
   `/home/student/lab/.venv`.
 - Rerun the language probe against the already installed Marketplace extensions
-  on the retained fresh test disk. Installation completed, but the diagnostic
-  timed out before completion and no language-feature report has passed.
+  on the retained fresh Node test disk. Its installation completed, but its
+  diagnostic timed out before completion. The separate Go VM now passes
+  interpreter/imports/definition/completion/hover; this does not close the Node
+  gate. Include hover latency and post-indexing responsiveness in the next run.
 - Retest a single editor window with Python/Pylance and all four services
   running. Follow [the current handoff](handoff.md) to avoid accumulating stale
   extension hosts. Keep Remote-SSH defaults provisionally: the fresh first

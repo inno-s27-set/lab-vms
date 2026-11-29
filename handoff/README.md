@@ -17,6 +17,7 @@ the student bundle. Current evidence and active-instance details are in
 | `lab-memory-sample.mjs` | Host process-tree RSS/PSS and host available-memory sampler. Uses explicit launcher/editor/browser PIDs, deduplicates overlapping trees, and flushes each CSV sample so interruption does not discard the run |
 | `rebuild-smp-20261129.md` | Archived predecessor handoff: pinned source/QEMU paths, build-helper procedure, original rebuild and partial SMP results |
 | `go-unkernel/` | Separate-disk Go runtime experiment, preparation/host-key helpers and reproduction instructions. Existing NixOS image, fresh four-service stack and API/event/recovery checks pass; no student runtime change |
+| `python-probe/` | Remote extension probes: Python interpreter/native imports/definition/completion and timed hover content pass on the Go experiment. Initial visible hover was delayed during indexing; standard Node tooling remains pending |
 
 Python checks run from `/home/student/lab` and read that instance's `.env`.
 The stack check creates records, restarts services and appends a source comment.
