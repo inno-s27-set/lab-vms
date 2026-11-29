@@ -4,7 +4,7 @@ These are diagnostic snapshots from the Linux lab validation session on
 2026-11-29. They contain host-specific repository, Nix store and `/tmp` paths;
 review those paths before using them on another machine. They are not part of
 the student bundle. Current evidence and active-instance details are in
-[progress.md](../progress.md).
+[progress.md](../progress.md) and the current [continuation handoff](../handoff.md).
 
 | Helper | Purpose / validation status |
 | --- | --- |
@@ -13,7 +13,9 @@ the student bundle. Current evidence and active-instance details are in
 | `lab-container-smoke.sh` | Guest ARM containers, networking and BuildKit; passed |
 | `lab-observe-check.py` | Run in the guest project; ingest/search by default, or search an existing marker passed as its argument; both modes passed |
 | `lab-stack-check.py` | Guest application, outage and service recovery checks passed; `--capture` and `--restart-check` now pass across the final image update and clean restart |
-| `vscode-probe/` | Actual desktop Remote-SSH editing/terminal test extension. A real session now passes with a warm, pre-installed VS Code server (remote edit, integrated terminal and Compose, reconnection after restart); fresh-disk first connection and Python language tooling remain pending. Reports are atomic and carry `startedAt`; filesystem operations and polling have deadlines |
+| `vscode-probe/` | Actual desktop Remote-SSH editing/terminal test extension. Warm-server SMP/Compose/reconnect and fresh default first-connection checks pass. Loaded Python/Compose checks remain pending. Reports are atomic and carry `startedAt`; filesystem operations and polling have deadlines |
+| `lab-memory-sample.mjs` | Host process-tree RSS/PSS and host available-memory sampler. Uses explicit launcher/editor/browser PIDs, deduplicates overlapping trees, and flushes each CSV sample so interruption does not discard the run |
+| `rebuild-smp-20261129.md` | Archived predecessor handoff: pinned source/QEMU paths, build-helper procedure, original rebuild and partial SMP results |
 
 Python checks run from `/home/student/lab` and read that instance's `.env`.
 The stack check creates records, restarts services and appends a source comment.
@@ -32,10 +34,34 @@ Set `UNKERNEL_LAB_VSCODE_COMPOSE=1` to require the four-service
 `docker compose ps` assertion in the integrated terminal; without it the
 terminal check only proves a real guest command ran. A started/stage-only
 report is not a pass; require `passed: true` plus each asserted observation.
+For a first server installation, `UNKERNEL_LAB_VSCODE_FILESYSTEM_TIMEOUT_MS`
+can extend the probe's filesystem wait from 180000 ms up to 3600000 ms. This
+only controls the diagnostic probe; it does not change VS Code's deadlines.
 This probe does not yet assert Python language-server features. On the current
 emulated guest expect the client's 60 s remote-extension-host warning and
-roughly 90 s filesystem readiness, so allow several minutes and use a warm
-guest server. Evidence is recorded in [progress.md](../progress.md) and
+roughly 90 s filesystem readiness in the earlier warm-server tests. The fresh
+default test now installs its server without manual warming and passes in about
+4 min 20 s; loaded Python/Compose startup remains pending. Evidence is in
+[progress.md](../progress.md) and
 [VALIDATION.md](../nix-config/lab/VALIDATION.md).
 
 Images, credentials, instance state and raw logs are not included here.
+
+For a desktop memory sample, identify the main processes of the isolated test
+launcher, VS Code profile and browser profile on the host, then run:
+
+```sh
+node handoff/lab-memory-sample.mjs .scratch/logs/desktop-memory.csv 120 \
+  launcher=12345 editor=12346 browser=12347 > .scratch/logs/desktop-memory.json
+```
+
+Replace the example PIDs. The sampler must see the host's process namespace;
+the command sandbox's private `/proc` cannot measure host desktop processes.
+Each tree includes its children. RSS counts shared pages more than once; PSS
+apportions them, and is empty if any selected process cannot be read. The total
+deduplicates process IDs even if roots overlap. Check that every required group
+has a nonzero process count throughout the interval used for a capacity claim;
+an editor closing during a probe leaves later samples with zero editor processes.
+Host available memory also reflects unrelated workloads. SIGINT/SIGTERM writes
+the final summary and exits; the CSV already contains earlier samples. A short
+sample on a larger host does not establish usability on an 8 GB laptop.

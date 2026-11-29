@@ -1,0 +1,277 @@
+# Continuation handoff — lab prototype
+
+Updated 2026-11-30 Moscow / 2026-11-29 ~22:00 UTC. The user asked to record
+important results/procedures and let another session continue. Read this file,
+`AGENTS.md`, `plan.md`, the executive state of `progress.md`,
+`nix-config/lab/VALIDATION.md`, and `nix-config/lab/maintainer/README.md` first.
+The predecessor is preserved at `handoff/rebuild-smp-20261129.md`.
+
+## Safe stopping state
+
+- **The guest is stopped cleanly.** The launcher received SIGINT (its normal
+  Ctrl+C handler), printed `Guest powered off; disk writes flushed.`, exited 0,
+  and released `running.lock`. Final `last-run.json`: `clean: true`, duration
+  2749.992 s, peak launcher RSS 3,567,251,456 B. A copy is in
+  `.scratch/evidence/fresh-default-last-run.json`.
+- All sampler summaries were flushed. The isolated test editor was closed;
+  the separate Chrome test process had already exited by cleanup. No personal
+  VS Code profile was changed by the agent. Never reuse the old PIDs below.
+- **Keep both persistent disks and all three bundle GC roots.** No instance was
+  deleted, reset or attached concurrently. Do not run `git clean -x`.
+- No push, publication, release or bundle acceptance is authorized. Local
+  checkpoints are allowed. Preserve the external `unkernel` gitlink and user
+  files `.vscode/` and `TODO.md`; they appeared during this session and were not
+  created or edited by the agent.
+- The Unkernel checkout advanced externally during this work. At final review,
+  the root recorded `61519ce4…` and the checkout was `6bde669dbd8b6170c6be3c0eaf63a74d61855b38`.
+  That pointer difference is preserved and excluded from the lab checkpoint;
+  the lab still uses its pinned npm runtime, not this checkout.
+
+## What passed
+
+1. **Two-CPU SMP:** retained integration disk, old tested root image,
+   `.scratch/lab-bundle-smp` wrapper. `nproc=2`, no failed systemd units, ARM64
+   pull/run, default bridge DNS/NAT, user-bridge service DNS, published port and
+   BuildKit `RUN`/`COPY` all passed. Full application/database/event,
+   OpenObserve outage/recovery and independent Caddy/app restart checks passed.
+   A new persistence baseline was created because the prior baseline named in
+   the predecessor handoff was absent. Clean restart preserved records,
+   events, image IDs, source hash and Nix registration contents/mtime. Ready
+   68.8 s, then 58.5 s. Both runs clean. Source launcher now uses **two CPUs**.
+2. **SMP editor:** VS Code 1.148.0 / Remote-SSH 0.128.0, legacy settings and
+   warm server. First attempt raced server startup and failed; retry passed
+   persisted edit, integrated terminal and four-service assertion. Filesystem
+   86.711 s after probe activation, complete 147.058 s. No fixed-60-second
+   warning in this retry; this does not prove SMP removes that deadline.
+3. **Rebuild:** new two-CPU bundle
+   `/nix/store/k2ydn227pbdlissa04avi6f2bnkv4v3s-unkernel-nixos-lab`.
+   Only bundle derivation rebuilt, root image cached. Temporary ARM handler
+   removed. Offline npm install, all checksums and GC-root registration pass.
+4. **Fresh rebuilt boot:** new disk at the path below; readiness **41.5 s**.
+   Assertions verify systemd PID 1, ARM64, two CPUs, no failed units, Docker
+   persistent storage root and newly provisioned `.vscode` recommendations/
+   interpreter settings.
+5. **Fresh default first Remote-SSH connection:** no pre-installed/pre-started
+   server and no legacy server-setting overrides. Actual editor launch
+   21:18:32 UTC, initial CLI resolve 21.280 s, full ARM64 server setup
+   21:18:58.122–21:21:23.498 (145.376 s), remote file/edit at 21:22:29.8,
+   integrated terminal passed at 21:22:51.6: **about 4 min 20 s overall**.
+   One fixed-60-second warning and automatic reconnects occurred. Probe passed.
+   Its `filesystemReadySeconds=0.198` starts after late activation, not at GUI
+   launch. A subsequent reconnect passed its lighter terminal check at 50.620 s.
+6. **Python environment / Marketplace installation:** README's uv sync
+   16.213 s, ARM64 native imports 62.728 s. Marketplace command was invoked
+   from the actual remote extension host through
+   `workbench.extensions.installExtension`, with signatures enabled. Python
+   2026.10.0 linux-arm64, Pylance 2026.4.1, Debugpy 2026.6.0 linux-arm64 and
+   Python Environments 1.44.0 linux-arm64 completed at **21:41:01 UTC**,
+   **829.9 s (~13 min 50 s)** after command start. Four signature verifications
+   took 295–320 s each while Docker extracted images. This is installation
+   evidence, **not a language-feature pass**.
+7. **Fresh Compose eventually healthy:** cold `docker compose up --build -d
+   --wait --wait-timeout 900` exited 0 at 21:57:07 UTC, all four healthy.
+   Host elapsed **1782.054 s (29 min 42 s)**. This includes concurrent
+   Marketplace installation, extra diagnostic sessions and a temporary source
+   error. Do not report it as a pristine cold-build benchmark.
+8. Source checks: six launcher tests, six merged-configuration checks and Node
+   syntax checks pass. No app source was changed in the repository.
+
+## What failed / needs care
+
+- The Python probe timed out after **600.166 s** waiting for the Marketplace
+  install, before it eventually completed. The failed report is preserved at
+  `.scratch/evidence/python-first-install-timeout.json`. **Interpreter
+  selection, go-to-definition and completion have not passed.** The final guest
+  `.python-probe-report.json` still contained this old failed report at handoff.
+- A later UI four-service probe failed: its terminal assertion ran while the
+  source typo kept the app unhealthy and Caddy unavailable. It sends the
+  terminal command once and then polls the marker; fixing the app later cannot
+  make that already-failed command count as a pass. Rerun the real probe.
+- During manual interaction, `app/main.py` had `from pydantic import BaseModel,
+  Fiel`. This caused a real ImportError and blocked app health. The user said
+  **"fix typo"**; the agent restored only `Field`, preserving other edits.
+  App reloaded and the stack became healthy. Do not overwrite the project with
+  a fresh example. This editing interval confounds timing.
+- Diagnostic reloads/reconnects left old remote extension hosts running while
+  new ones started. This added load; do not interpret the loaded attempts as a
+  clean single-window benchmark. Old host 1042 / Pylance child 1622 eventually
+  exited; verified old diagnostic host 2137 was terminated after matching its
+  connection ID `97af5b5c` to the closed isolated client log. Current-at-that-time
+  host 2449 corresponded to `4b102f3d`; a later log mentioned PID 2804. **These
+  PIDs are now obsolete because the guest has powered off. Never kill an
+  unidentified extension host or reuse old PIDs.** Logs:
+  `.scratch/logs/fresh-extension-host-ownership.log`,
+  `.scratch/logs/fresh-diagnostic-cleanup.log`.
+- Final new extension-host log had only startup/lock-acquired messages; its
+  Python probe did not produce a new result. Fixed 60 s warnings, startup
+  responsiveness and loaded language-tooling remain open.
+- Host file watchers hit `ENOSPC` (`max_user_watches=65536`). Host settings and
+  unrelated processes were left unchanged. Use only test-window screenshots;
+  never capture the user's whole desktop.
+- `.scratch/tools/reload-editor.sh` was an experimental xdotool diagnostic,
+  followed too quickly by a full client restart. Do not rely on it. Prefer one
+  clean session, an explicit probe retry command/watcher, or a genuine graceful
+  close after completed reports. Avoid repeated abrupt client restarts while
+  extension initialization is still running.
+
+## Durable artifacts
+
+| Path | Meaning |
+| --- | --- |
+| `.scratch/gcroots/lab-bundle` | Original tested `ms6qjsj…` bundle |
+| `.scratch/gcroots/lab-bundle-rebuilt` | Earlier rebuilt `rzgq1x9y…` bundle |
+| `.scratch/gcroots/lab-bundle-two-cpu` | Current tested `k2ydn227…` bundle |
+| `.scratch/lab-bundle-two-cpu/` | Writable current wrapper, installed dependency, all checksums verified |
+| `.scratch/lab-bundle-two-cpu/instances/fresh-default/` | **Primary continuation instance**, stopped; 16 GiB sparse disk (~3.6 GiB allocated), installed server/extensions/.venv and Docker stack |
+| `.scratch/lab-bundle/instances/integration/` | Earlier retained populated disk, stopped; use only for reproducing older SMP/persistence evidence |
+| `.scratch/lab-bundle-smp/` | Old-image two-CPU diagnostic wrapper; not the current rebuilt bundle |
+| `.scratch/vscode-client/` | Isolated VS Code 1.148.0 x64 client |
+| `.scratch/vscode/extensions/` | Remote-SSH 0.128.0 and installed UI probe, synchronized with `handoff/vscode-probe/` |
+| `.scratch/vscode/user-data-fresh-default/` | Current profile, points at primary instance's SSH config; **no** `useExecServer` / `localServerDownload` overrides |
+| `.scratch/vscode/user-data12/` | Earlier SMP legacy profile pointing at integration disk |
+| `.scratch/python-probe/` | Draft remote extension, not yet promoted into tracked helpers; `package.json`, `extension.cjs`, `tests.cjs` |
+| `.scratch/python-probe.vsix` | Packaged draft; installed in guest as `lab-maintainer.unkernel-lab-python-probe-0.0.1` |
+| `.scratch/tools/run-editor.sh` | Current profile/report launcher; short `.scratch/rt` socket directory |
+| `.scratch/tools/warm-vscode.sh` | Earlier warm legacy server helper, unnecessary for passing fresh default connection |
+| `.scratch/build/arm-build.sh` | Reviewed temporary QEMU/binfmt build helper; always removes its handler |
+| `.scratch/logs/` / `.scratch/evidence/` | Raw logs, reports, timings and CSVs; no credentials should be copied into tracked docs |
+
+The current bundle includes two CPUs and editor settings but **predates later
+README/VALIDATION additions**. Repackage after finishing remaining checks.
+The root image need not rebuild for documentation-only changes; verify inputs.
+The earlier handoff archive contains the exact pinned QEMU/Nix/nixpkgs store
+paths and NAR-hash verification recipe. Current bundle build log:
+`.scratch/build/build-20261129T211009Z.log`, SHA-256
+`baf0e4e4a70a069e89c66a614d201628e6cf4bab810f60361e603c860d870216`.
+
+Source checkpoint: `nix-config` **`c798aff`**, local only. The parent checkpoint
+carries this handoff, progress/plan updates, sampler/probe changes and the source
+gitlink. Later README/validation content in that commit is not in `k2ydn227…`.
+Unrelated user files and the external Unkernel pointer difference stay outside
+the checkpoint. Nothing was pushed or published.
+
+## Resume procedure
+
+1. Confirm stopped disks, inspect git state and verify GC roots. Do not print
+   `instance.json`, private keys or `.env`. Preserve the unrelated user files.
+2. Start **only one** guest, from the current wrapper (command needs host
+   loopback/network access outside the restricted sandbox):
+
+   ```sh
+   cd .scratch/lab-bundle-two-cpu
+   node launcher.mjs --instance instances/fresh-default > ../logs/resume-launcher.log 2>&1
+   ```
+
+   Keep the execution session alive. Wait for `Lab ready`; inspect failed
+   systemd units and `docker compose ps` through the generated config:
+
+   ```sh
+   ssh -F .scratch/lab-bundle-two-cpu/instances/fresh-default/ssh_config \
+     unkernel-lab 'cd /home/student/lab; systemctl --failed --no-legend; docker compose ps'
+   ```
+
+3. **Do not reinstall the server or Marketplace pack.** They are on the disk.
+   Start one isolated editor window, after stack health is confirmed:
+
+   ```sh
+   UNKERNEL_LAB_VSCODE_RECONNECT=1 UNKERNEL_LAB_VSCODE_COMPOSE=1 \
+     UNKERNEL_LAB_VSCODE_FILESYSTEM_TIMEOUT_MS=600000 \
+     bash .scratch/tools/run-editor.sh user-data-fresh-default editor-resume.json \
+     > .scratch/logs/editor-resume-client.log 2>&1
+   ```
+
+   The script supplies writable HOME/XDG, DISPLAY=:1, runtime `.scratch/rt`,
+   `--no-sandbox --disable-gpu --disable-dev-shm-usage`, autorun and the remote
+   folder URI. An earlier longer runtime path exceeded Unix socket limits.
+   Do not set `UNKERNEL_LAB_VSCODE_CLOSE=1` during joint Python validation: it
+   could close the window when the UI probe completes before Python does.
+   Desktop launch needs approved host execution; do not change the user's
+   personal editor profile.
+4. The guest trigger `/home/student/lab/.run-python-probe` was present at stop.
+   The draft workspace extension runs once on activation. It skips Marketplace
+   install when extensions are already present, then checks Python API active
+   interpreter equals `/home/student/lab/.venv/bin/python`, native imports,
+   definition of `psycopg.AsyncConnection` into `.venv` and completion of
+   `httpx.AsyncClient`. Positions are derived from source text. Its report is
+   `/home/student/lab/.python-probe-report.json`. Require a **new startedAt** and
+   `passed: true`; the old report is a known timeout. A new trigger alone does
+   not rerun an already activated extension: consider adding a guarded retry
+   command/watcher and syncing/installing the revised helper once. Imports have
+   a 120 s probe timeout, definitions/completion 240 s, activation 120 s.
+   Preserve failed evidence before adapting diagnostic deadlines. Promote the
+   helper into `handoff/` only after it validates actual features.
+5. Keep defaults provisionally. Fresh default connection passed without
+   prewarming. Loaded behavior still needs validation. Compare legacy mode only
+   if a clean measured retry supports it; do not infer that a warm legacy
+   session proves the fresh student path. `nixos-vscode-server` is not enabled;
+   nix-ld/runtime libraries are supplied. That module fixes downloaded binaries
+   and does not itself pre-install each client's matching server.
+6. Run full application/event/recovery tests on **this fresh instance**, then
+   establish its own baseline. It has not run `lab-stack-check.py` yet:
+
+   ```sh
+   ssh -F .scratch/lab-bundle-two-cpu/instances/fresh-default/ssh_config \
+     unkernel-lab 'cd /home/student/lab; python3 -' < handoff/lab-stack-check.py
+   ```
+
+   The script creates retained test records, restarts services and appends a
+   source comment. Use `--capture` after any intentional source changes before
+   restarting; use `--restart-check` only after a real baseline exists. An SSH
+   check alone is never editor evidence.
+7. Measure a clean cached workflow, cold build and loaded steady use. Use the
+   maintained `handoff/lab-memory-sample.mjs` with **current explicit host PIDs**;
+   see `handoff/README.md`. It must see host `/proc`, not the sandbox's private
+   PID namespace. Require all selected groups nonzero for claimed intervals.
+   Do not repeatedly relaunch clients and create extra active extension hosts.
+8. For clean shutdown, send Ctrl+C once in the launcher terminal, or SIGINT to
+   its **verified current host PID** from this instance's `running.lock` using
+   host execution. Wait for `Guest powered off`, launcher exit 0, `clean: true`
+   and no lock. This session verified that path; the privileged helper container
+   from older handoffs is unnecessary when host signalling is available.
+   Never force-stop or delete a disk as routine recovery.
+9. After clean restart, verify rebuilt-instance persistence and reconnect editor
+   with Python tooling. Repackage latest docs with the build helper, register
+   the new GC root, verify checksums and test the resulting bundle. Build helper:
+
+   ```sh
+   pkexec /bin/bash "$PWD/.scratch/build/arm-build.sh"
+   ```
+
+   Requires host authentication outside the sandbox; inspect its pinned paths
+   first. Confirm `Removed temporary lab ARM handler.` afterwards. Do not modify
+   permanent binfmt/host settings or remove existing GC roots.
+10. Update `VALIDATION.md`, README, `progress.md` and remaining-only `plan.md`.
+    Real 8 GB laptop, Windows and macOS tests are unavailable here. Present
+    measured options before changing workload/runtime. User-created `TODO.md`
+    suggests investigating go-unkernel; it was not tested and runtime was not
+    changed. Local checkpoints only; no publication/acceptance.
+
+## Capacity evidence and limitations
+
+Host: x86_64 Linux, 8 CPUs, 32,542,824 KiB (~31 GiB) RAM. Guest: 3072 MiB, two
+CPUs. No memory/CPU cgroup enforcement claim. Captures include descendants;
+RSS repeats shared pages and PSS apportions them. All summaries were flushed.
+
+| Capture under `.scratch/logs/` | Measured peak / context |
+| --- | --- |
+| `smp-desktop-memory.{csv,json}` | Six complete samples over 10.2 s, 4,368,864 KiB RSS / 3,025,069 KiB PSS; editor then closed |
+| `fresh-workflow-memory.{csv,json}` | 310.1 s, first server/Python-env period; 4,538,264 KiB RSS / 3,188,713 KiB PSS |
+| `fresh-tooling-stack-memory.{csv,json}` | 1296.2 s, concurrent extension install/build/reconnects; 6,085,884 KiB RSS / 4,790,553 KiB PSS (5.80 / 4.57 GiB) |
+| `fresh-full-stack-memory.{csv,json}` | 594.8 s, subsequent loaded reconnect/health/cleanup period; 6,071,600 KiB RSS / 4,728,389 KiB PSS; inspect closed-process coverage |
+
+Guest sample: MemAvailable 1,675,892 KiB and load 13.39 on two CPUs, no failed
+units; later 2,307,696 KiB available after old extension host exited. CPU
+contention was observed; memory exhaustion was not established. Browser tabs
+were app/OpenObserve from the earlier test, and not a validated fresh browser
+interaction sequence. No capture proves an 8 GB laptop is usable. The combined
+cold command duration includes manual editing and stale diagnostic load.
+
+## Key report SHA-256 values
+
+- `editor-smp-retry.json`: `c03d97d1fff9473bf0380e7d115cc8c350b5f21941b4eb2187fe28cbe6133b67`
+- `editor-fresh-default.json`: `24f4dac0da1e31feedbf2ab3cf0268415c41833f4c7c81c2974bfa2802b7a2e2`
+- `editor-fresh-python.json` (lighter UI reconnect pass): `74fd9e9872f4f246dc09eedaca049c04c820375b3608a988ea936e72deef7808`
+- `editor-fresh-tooling-stack.json` (failed): `7183483f01844b3d62b37666687a0e0f389f5b907218ef5466b4170c96bbde2b`
+- `python-first-install-timeout.json` (failed): `4ff73f73d7a7a6e58cad72ea4c81db07d6be70448524a3876f0a457ac0128729`
+- `fresh-compose-build.json`: `dd8c285e06ba187d11c8d7d682db0365edc682bbf6bee154bcd1ef6ba80be0d9`
+- `fresh-tooling-stack-memory.csv`: `ef4f481ccdeeaa5304cb0a70815b95ac00846e5944665fdbbb3d30c91e54deb9`

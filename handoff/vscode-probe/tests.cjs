@@ -33,7 +33,11 @@ exports.run = async () => {
     const source = vscode.Uri.joinPath(root, 'app/main.py');
     // A UI extension's test runner can start before the remote provider connects.
     // Require remote file access before exercising editor operations.
-    const filesystemDeadline = Date.now() + 180_000;
+    const filesystemTimeout = Number(process.env.UNKERNEL_LAB_VSCODE_FILESYSTEM_TIMEOUT_MS || 180_000);
+    assert.ok(Number.isFinite(filesystemTimeout) && filesystemTimeout > 0 && filesystemTimeout <= 3_600_000,
+      'Filesystem timeout must be between 1 ms and one hour');
+    observations.filesystemTimeoutMs = filesystemTimeout;
+    const filesystemDeadline = Date.now() + filesystemTimeout;
     for (;;) {
       try {
         await within(vscode.workspace.fs.stat(source), 'Remote filesystem stat', 10_000);

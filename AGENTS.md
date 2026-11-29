@@ -83,7 +83,7 @@ npm ci --offline --ignore-scripts --no-audit --no-fund
 node launcher.mjs            # or: node launcher.mjs --instance PATH
 ```
 
-The launcher uses host loopback ports 2222, 8080, and 5080, one guest CPU, and
+The launcher uses host loopback ports 2222, 8080, and 5080, two guest CPUs, and
 3072 MiB of guest memory. Ctrl+C once requests a clean shutdown; wait for
 "Guest powered off". The next Ctrl+C forces a stop and can damage the disk.
 Students connect desktop VS Code through the generated `ssh_config` alias

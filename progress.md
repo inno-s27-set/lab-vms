@@ -1,29 +1,85 @@
 # Lab integration handoff
 
-Updated 2026-11-29, approximately 20:00 UTC / 23:00 Moscow time.
-Read with `plan.md` and `nix-config/lab/VALIDATION.md` after compaction.
-`plan.md` now carries only the remaining work; the completed implementation
-status and the original design brief were moved into this file.
+Updated 2026-11-30 Moscow / 2026-11-29 ~22:00 UTC.
+Read [the current continuation procedure](handoff.md), `plan.md` and
+`nix-config/lab/VALIDATION.md` first. The detailed earlier session record below
+is historical; the current state here and in `handoff.md` supersedes it.
 
 ## Executive state
 
-- The desktop VS Code Remote-SSH gate now has a **passing real session** against
-  the final lab image. VS Code 1.148.0 (commit `661626d0`) with Remote-SSH
-  0.128.0 edited and saved the remote project, ran `docker compose ps` with all
-  four services running in the integrated terminal, and reconnected after a
-  clean guest restart. Two probe reports record `passed: true`; hashes are in
-  the evidence table below.
-- The full stack was built on a fresh 16 GiB disk this session: all four
-  containers healthy, PostgreSQL record id 1 created and listed through
-  `http://127.0.0.1:8080`, and the `record.created` event found in OpenObserve
-  with its search API. These survived the clean restart.
-- **No test guest is running now.** Both launcher runs exited 0 with
-  `clean: true`; `running.lock` was released. The test disk is retained.
-- Not yet validated: fresh-disk first Remote-SSH connection with normal
-  (default) settings, Marketplace Python/Pylance language tooling, two-CPU SMP,
-  total host memory with desktop VS Code/browser, a real 8 GB laptop, and
-  Windows/macOS. The bundle still has not been rebuilt with this session's
-  source additions and is not accepted or published.
+- **No test guest is running.** The primary fresh-instance launcher received
+  normal SIGINT, powered off cleanly, exited 0, flushed disks and released its
+  lock at 21:59:02 UTC. `last-run.json` has `clean: true`, duration 2749.992 s,
+  peak launcher RSS 3,567,251,456 B. All memory captures were flushed; the
+  isolated editor was closed. Both persistent test disks are retained.
+- **Two CPUs are validated and adopted.** Retained-disk ARM64 containers,
+  DNS/NAT, BuildKit, full Compose/API/event/recovery, editor terminal and
+  persistence checks pass. Ready 68.8 s, then 58.5 s after clean restart. The
+  rebuilt two-CPU bundle is `k2ydn227pbdlissa04avi6f2bnkv4v3s-unkernel-nixos-lab`,
+  protected by `.scratch/gcroots/lab-bundle-two-cpu`; earlier roots remain.
+- **Fresh default Remote-SSH passes.** New rebuilt disk ready in 41.5 s, systemd
+  and Docker assertions pass, newly provisioned editor settings present. VS Code
+  1.148.0 / Remote-SSH 0.128.0 installed its own server without prewarming or
+  legacy overrides and completed actual edit/save/terminal checks in about
+  4 min 20 s. One fixed-60-second warning and automatic reconnections occurred.
+- **Marketplace installation completed; Python language features remain open.**
+  Python 2026.10.0 ARM64, Pylance 2026.4.1 and the Debugpy/Python Environments
+  dependencies installed in about 13 min 50 s under concurrent Docker load.
+  Native uv environment imports pass. The probe's earlier 10-minute install
+  timeout is a preserved failure; no interpreter/completion/definition report
+  has passed. Loaded reconnects and their leftover diagnostic hosts confounded
+  later measurements. Do not infer tooling success from installation.
+- **Fresh Compose eventually passed all-four healthy, exit 0.** Host duration
+  29 min 42 s includes extension installation, diagnostic reconnects and a
+  temporary live source typo. The user requested repairing `Fiel` to `Field`;
+  only that typo was restored and the app recovered. This is not a pristine
+  cold-build benchmark. This fresh disk has not run the complete API/event/
+  recovery script or established its own restart baseline yet.
+- **Partial total memory evidence exists.** A 1296.2 s capture of launcher,
+  desktop editor, browser and children peaked at 6,085,884 KiB RSS (5.80 GiB),
+  4,790,553 KiB PSS (4.57 GiB). Guest MemAvailable was about 1.6 GiB while
+  load reached 13.39 on two CPUs; no failed units. CPU contention was observed,
+  memory exhaustion was not established. All captures are conditioned and
+  incomplete for capacity acceptance. Real 8 GB, Windows and macOS tests are
+  explicitly unavailable here.
+- No bundle is accepted or published. The current bundle predates later
+  README/validation edits. Remaining work is only in `plan.md`.
+
+## Current artifacts and evidence
+
+| Path | Current meaning |
+| --- | --- |
+| `handoff.md` | Exact resume commands, failure caveats, build/shutdown/editor procedures, hashes and next steps |
+| `handoff/rebuild-smp-20261129.md` | Archived predecessor: pinned QEMU/Nix/source paths and rebuild provenance |
+| `.scratch/lab-bundle-two-cpu/instances/fresh-default/` | Primary continuation disk, stopped, ~3.6 GiB allocated; installed server, extensions, .venv, images and four-service stack |
+| `.scratch/lab-bundle/instances/integration/` | Earlier populated disk, stopped; passing SMP/API/event/persistence baseline |
+| `.scratch/gcroots/{lab-bundle,lab-bundle-rebuilt,lab-bundle-two-cpu}` | Protect `ms6q…`, `rzgq…`, `k2yd…`; never GC or remove without protecting outputs |
+| `.scratch/evidence/editor-smp-retry.json` | Warm legacy SMP/Compose editor pass, filesystem 86.711 s, complete 147.058 s |
+| `.scratch/evidence/editor-fresh-default.json` | Fresh default edit/terminal pass; probe activation is late, so its 0.198 s filesystem figure is not first-connection duration |
+| `.scratch/evidence/editor-fresh-python.json` | Lighter default reconnect edit/terminal pass, 50.620 s; not a Python-language assertion |
+| `.scratch/evidence/editor-fresh-tooling-stack.json` | Failed terminal probe launched before app/Caddy became available; rerun rather than fabricating a terminal marker |
+| `.scratch/evidence/python-first-install-timeout.json` | Preserved 600.166 s Marketplace diagnostic timeout; installation later completed |
+| `.scratch/evidence/fresh-compose-build.json` | Confounded 1782.054 s command duration, final exit 0, 21:27:25–21:57:07 UTC |
+| `.scratch/evidence/fresh-default-last-run.json` | Clean final shutdown, launcher RSS (not total memory) |
+| `.scratch/logs/fresh-*-memory.{csv,json}` | Three flushed captures; inspect nonzero group/process coverage and diagnostic-session overlap |
+| `handoff/lab-memory-sample.mjs` | Maintained explicit-PID RSS/PSS sampler, per-sample CSV flushes, signal summary; host process namespace required |
+| `.scratch/python-probe/` | Unvalidated draft remote Python/API probe; do not promote to passing evidence until language assertions pass |
+
+The UI probe now supports `UNKERNEL_LAB_VSCODE_FILESYSTEM_TIMEOUT_MS`; its
+installed copy is synchronized. This changes diagnostic waits, not VS Code's
+fixed deadlines. Six launcher tests, six merged configuration checks, helper/
+launcher syntax and whitespace checks pass. Source launcher/README now use two
+CPUs; the adapter, pins and workload are unchanged.
+
+Local source checkpoint: `nix-config` `c798aff`; the parent checkpoint carries
+the current handoff, records, sampler/probe and source gitlink. The external
+Unkernel pointer change and user `.vscode/` / `TODO.md` files are excluded.
+Nothing was pushed or published.
+
+The user asked to stop and hand off after these results. Do not restart work
+until a later session is asked to continue. User-created `.vscode/` and `TODO.md`
+are unrelated and preserved; the latter suggests investigating go-unkernel,
+which was not tested and does not authorize silently changing runtime.
 
 ## Why the previous `/tmp` state is gone and where test state lives now
 
@@ -175,7 +231,7 @@ below.
 
 The remaining tasks and their acceptance criteria now live only in
 [`plan.md`](plan.md): fresh-instance student Remote-SSH path with Marketplace
-Python/Pylance, two-CPU SMP validation, capacity and Windows/macOS checks,
+Python/Pylance, capacity and Windows/macOS checks,
 bundle rebuild with the accumulated source additions, and the resulting
 record/checkpoint updates. Use the reproduction recipe above to retest the
 editor path, and keep `VALIDATION.md`, the lab README and this handoff current

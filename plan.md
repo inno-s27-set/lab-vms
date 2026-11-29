@@ -15,56 +15,48 @@ create local checkpoints only.
 
 ## Remaining work
 
-### 1. Validate the normal student path on a fresh instance
+### 1. Finish fresh-instance Python tooling validation
 
-- Boot an empty instance with the current VS Code and Remote-SSH release and
-  record the real first connection: default settings versus the legacy settings
-  used for the passing probe, how many server-start retries occur, whether the
-  fixed 60 s remote-extension-host deadline appears, and how long the first
-  server install actually takes.
-- Install Python and Pylance from the Marketplace in that remote window and
-  verify imports, completion/go-to-definition and interpreter selection with
+- Verify completion/go-to-definition and interpreter selection with
   `/home/student/lab/.venv`.
-- Decide whether the student README must require
-  `remote.SSH.useExecServer=false` and `remote.SSH.localServerDownload=always`,
-  or whether the lab ships a guest helper that pre-starts an installed server.
-- Done when: a fresh disk reaches a usable remote window and working Python
-  tooling using only documented student steps.
+- Rerun the language probe against the already installed Marketplace extensions
+  on the retained fresh test disk. Installation completed, but the diagnostic
+  timed out before completion and no language-feature report has passed.
+- Retest a single editor window with Python/Pylance and all four services
+  running. Follow [the current handoff](handoff.md) to avoid accumulating stale
+  extension hosts. Keep Remote-SSH defaults provisionally: the fresh first
+  connection passes, but loaded reconnect/tooling still needs validation.
+- Done when: the freshly provisioned project has working Python tooling using
+  only documented student steps, in the usable remote window already measured.
 
-### 2. Two-CPU SMP validation
-
-- Copy the launcher with `cpus: 2`, update the copied `checksums.json`, boot the
-  retained disk, and confirm `nproc`, boot/readiness, container/DNS/NAT, image
-  build and the full Compose stack still pass.
-- Retest editor startup under two CPUs.
-- Adopt two CPUs only if the integration checks pass; otherwise keep one CPU
-  and record the measured tradeoff. Do not assume two CPUs remove the 60 s
-  extension-host deadline without evidence.
-
-### 3. Capacity and host platforms
+### 2. Capacity and host platforms
 
 - Measure complete cold and cached startup, stack build time, and total host
   memory including desktop VS Code, the browser and their children; peak
-  launcher RSS alone is not a capacity result.
+  launcher RSS alone is not a capacity result. Existing cold timings and memory
+  captures include simultaneous extension installation, diagnostic reconnects
+  and a temporary source typo; collect clean runs before making capacity claims.
 - Test a real 8 GB laptop and record whether the guest, VS Code and the browser
   stay usable. Present measurements and options before changing the agreed
   workload or runtime.
 - Perform real Windows and macOS checks. Record unavailable host tests
   explicitly rather than inferring support from Linux results.
 
-### 4. Rebuild the bundle with accumulated source additions
+### 3. Validate the rebuilt bundle
 
-- Rebuild with the editor extension recommendations, interpreter setting and
-  README/validation doc changes that are not yet in a bundle, then rerun boot,
-  readiness, Compose and editor checks against the rebuilt bundle.
-- The ARM build needs the temporary static-QEMU binfmt helper authorized
-  through the host authentication dialog; the previous helper script and
-  extracted nixpkgs from `/tmp` were lost and must be recreated (pinned source
-  hash is in `nix-config/lib/lab-build.nix`). Remove the temporary handler
-  afterwards.
+- Run real API/database/event/recovery checks on the rebuilt bundle's retained
+  fresh disk, establish its persistence baseline, then validate a clean restart
+  and editor reconnection with Python tooling. Fresh boot, first default editor
+  connection and eventual four-service Compose health already pass.
+- Repackage the latest README/validation changes after remaining checks. The
+  tested `k2ydn227…` bundle has the two-CPU launcher and editor settings, but not
+  the later documentation additions. Preserve and verify the tested artifacts.
+- Use the recreated `.scratch/build/arm-build.sh` for subsequent ARM builds.
+  It needs host authentication, uses the verified pinned nixpkgs source, and
+  removes its temporary static-QEMU binfmt handler afterwards.
 - Keep the final bundle protected by a GC root while rebuilding.
 
-### 5. Update records and keep checkpoints local
+### 4. Update records and keep checkpoints local
 
 - Record results in [validation evidence](nix-config/lab/VALIDATION.md), the lab
   README and [the progress handoff](progress.md).
@@ -73,17 +65,12 @@ create local checkpoints only.
 
 ## Acceptance criteria still open
 
-1. A clean rebuild produces the lab bundle from tracked source without personal
-   secrets or local `vendor` dependencies, and the rebuilt image boots with
-   systemd as PID 1 and the required services active.
-2. Desktop VS Code reaches a usable remote window on a fresh disk with default
+1. Desktop VS Code reaches a usable remote window on a fresh disk with default
    settings and working Python/Pylance tooling; an SSH command alone is not
    evidence.
-3. The guest, VS Code and the browser remain usable on an 8 GB laptop, with
+2. The guest, VS Code and the browser remain usable on an 8 GB laptop, with
    cold startup, cached startup, build time and total host memory measured.
-4. Real Windows and macOS checks pass, or the unavailable tests are recorded
-   explicitly.
-5. The rebuilt bundle still survives clean shutdown and restart with source
+3. The rebuilt bundle still survives clean shutdown and restart with source
    edits, PostgreSQL records, OpenObserve data, Docker images and SSH identity
    preserved.
 
