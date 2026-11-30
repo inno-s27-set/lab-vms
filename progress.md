@@ -10,6 +10,17 @@ Read [the active plan](plan.md), [the continuation handoff](handoff.md) and
   Go Unkernel and Unkernel work is postponed until the user explicitly resumes
   it. Leave the old runtimes, launchers and retained guests idle. The earlier
   Unkernel results and run procedures below are historical.
+- **VS Code first connection after provisioning (2026-12-01 Moscow).** Fresh
+  2-vCPU, 4-GiB KVM clones were ready before the desktop timer started. The
+  preloaded image passed language checks in 23.2 s using VS Code 1.148.0
+  Stable and Remote-SSH 0.128.0 with zero server or bootstrap downloads. The
+  standard image took 122.7 s with desktop download and the course extension
+  install. First boot to authenticated SSH took 57.6 s and 26.5 s,
+  respectively. VS Code 1.141.0 downloaded its own server on a preloaded clone
+  and passed in 93.9 s with the same course extensions. The preloaded QCOW2
+  adds 240.9 MiB, two provisioning reruns preserved the student profile, and
+  all 744 running closure paths verified.
+  [Benchmark evidence](classroom-vm/VALIDATION.md#first-connection-after-it-provisioning-on-2026-12-01-moscow)
 - **Catalog-pinned VS Code extensions (2026-12-01 Moscow).** The new image
   at `.scratch/classroom-image-26.11-beta-vscode/` ships 71.44 MiB of VSIX
   archives from `nix-vscode-extensions`. On a fresh 2-vCPU, 4-GiB KVM clone

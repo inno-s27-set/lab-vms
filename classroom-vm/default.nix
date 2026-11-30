@@ -1,5 +1,6 @@
 {
   nixpkgsPath ? import ./pinned-nixpkgs.nix,
+  vscodePreload ? null,
 }:
 let
   system = import (nixpkgsPath + "/nixos/lib/eval-config.nix") {
@@ -19,7 +20,8 @@ let
           ];
         };
       }
-    ];
+    ]
+    ++ (if vscodePreload == null then [ ] else [ (import ./vscode-preload.nix vscodePreload) ]);
   };
 in
 {

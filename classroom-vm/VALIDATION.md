@@ -3,6 +3,94 @@
 The prototype targets x86-64 Linux on QEMU/KVM with UEFI, 2 vCPUs, 4096 MiB
 RAM, and a 20 GiB virtual disk. IT's production hypervisor is unspecified.
 
+## First connection after IT provisioning on 2026-12-01 Moscow
+
+Each trial used a fresh x86-64 QEMU/KVM clone with 2 vCPUs, 4 GiB RAM,
+restricted guest networking, loopback SSH and a fresh desktop profile. Before
+timing, provisioning ran `lab-init` and installed the locked `.venv` from
+offline wheels. The desktop used Remote-SSH 0.128.0 with Exec Server enabled.
+The timer started at desktop launch and stopped when the passing report was
+observed. Each row is one run.
+
+| Image and desktop | QEMU launch to authenticated SSH | Desktop launch to passing language checks |
+| --- | ---: | ---: |
+| Preloaded, VS Code 1.148.0 Stable | 57.6 s | 23.2 s |
+| Standard, VS Code 1.148.0 Stable | 26.5 s | 122.7 s |
+| Preloaded, VS Code 1.141.0 Stable | 59.2 s | 93.9 s |
+
+- The preloaded service took 27.5 s before `sshd` started. With desktop
+  download fallback disabled, the matching client reused the server and
+  bootstrap with zero downloads. All five pinned course extensions were
+  already installed. The desktop opened the remote workspace in one window.
+- The standard-image desktop downloaded the bootstrap and copied it with SCP.
+  Remote-SSH then downloaded and unpacked the 245,257,683-byte server archive.
+  The server process started 71.7 s after desktop launch. The log also showed
+  shell environment resolution timeouts. The probe ran the documented
+  `lab-install-extensions` command in the remote terminal in 7.1 s, reloaded
+  the window and passed the same checks. Both reports confirmed automatic
+  `.venv` selection, native imports, psycopg definition lookup, 95 Python
+  completions including `AsyncClient`, and Markdown MD001 detection and
+  clearance after save.
+- The preloaded clone opened with VS Code 1.141.0 Stable, commit
+  `2a59476c9bfcb90b3ddc372c36762471b7dfad1c`, after the desktop transferred a
+  matching bootstrap and Remote-SSH downloaded the 232,637,847-byte server
+  archive. The stored 1.148.0 binaries and five course extensions remained
+  available. The language report passed with the same completion and lint
+  results.
+- Two restarts of `classroom-vscode-preload` preserved the student profile
+  metadata snapshot, selected file digests and a canary. The preloaded clone
+  passed recursive verification of all 744 running NixOS closure paths,
+  Compose rendering, the offline Python lock check and all four application
+  unit tests. All three clones had zero failed system and user units, powered off
+  cleanly and passed `qemu-img check`.
+- Evidence is under `.scratch/classroom-ready-benchmark.MkLw9O/`, with
+  `matching/`, `baseline/` and `different/` reports, logs and timing markers.
+  The timed runs ended at editor language readiness. The department's
+  production hypervisor and concurrent Compose workload remain open.
+
+## Optional VS Code Server preload on 2026-12-01 Moscow
+
+The local pin uses VS Code 1.148.0 Stable, commit
+`661626d0e72f97806550790a98fb87116c9db825`, and pins the Linux x86-64 server
+and bootstrap archives by SHA-256. The desktop tests use Remote-SSH 0.128.0.
+Fresh KVM clones use separate overlays, NoCloud seeds and pinned SSH host
+fingerprints.
+QEMU blocks guest outbound traffic. The language probe uses the same offline
+wheel set and the existing `uv.lock` on each clone.
+[Artifact pin](vscode-preload-pin.nix)
+
+- Both template QCOW2 files have a 20 GiB virtual disk and passed
+  `qemu-img check`. The standard image uses 3,037,085,696 B on the host
+  (2.83 GiB), and the preloaded build uses 3,289,690,112 B (3.06 GiB).
+  Preload adds 240.9 MiB of host allocation before a clone boots. Its QCOW2
+  SHA-256 is `f11be6e1306ee19ed979993d5d4b5ece50acc8e57a4ebe3c15ed7a1835515f51`.
+- On a fresh preloaded clone, the boot unit installed both binaries and all
+  five VSIX files as `student` in 126.4 s. The journal records completion
+  before `sshd` listened. The first SSH host-key response was 151.8 s after
+  QEMU launch, compared with 34.5 s on the standard image. Authenticated
+  SSH verified the bootstrap version, server version and five pinned
+  extensions. The test transferred only the Python wheels and the language
+  probe. The session interruption ended the clone before the rerun and
+  desktop checks. The overlay check reported 26 leaked clusters after the
+  unclean exit. Preserve the overlay and use a fresh one for the next test.
+- The standard image took 34.8 s from QEMU launch to authenticated SSH.
+  VS Code 1.148.0 downloaded its server in 154.9 s and copied it via SCP with
+  `remote.SSH.localServerDownload = "always"` and `remote.SSH.useExecServer = false`.
+  Remote-SSH timed out waiting for server startup. The guest log recorded a
+  successful bind afterward. A new window reused the transferred server and
+  `lab-install-extensions` installed all five pinned VSIX files from the remote
+  terminal in 19.3 s. Python completion, psycopg definition and Markdown MD001
+  detection and clearance passed 107.0 s after the retry launch, 486.1 s after
+  the original launch including time spent diagnosing the timeout. The clone
+  had zero failed systemd units and powered off cleanly. Its overlay passed
+  `qemu-img check`.
+- Local artifacts and evidence are under `.scratch/classroom-preload.p8vJap/`.
+  The first-boot journal is `matching/preload-verification.log`, and the
+  passing standard-image report is `baseline/retry-report.json`.
+  The builder emitted LKL directory-read diagnostics and used TCG during
+  image construction. The later benchmark ran recursive content verification
+  on a fresh preloaded guest.
+
 ## Catalog-pinned VS Code extensions on 2026-12-01 Moscow
 
 - The classroom image uses the release VSIX files from the pinned catalog.
@@ -236,9 +324,12 @@ RAM, and a 20 GiB virtual disk. IT's production hypervisor is unspecified.
 
 ## Resume and verify
 
-Use `.scratch/classroom-image-26.11-beta-vscode/classroom-nixos.qcow2` as the
-read-only backing image for new QEMU testing. To build it, run the following on
-an x86-64 KVM builder with Nix daemon access and access to the signed cache.
+Use `.scratch/classroom-image-26.11-beta-vscode-preload/classroom-nixos.qcow2`
+as the read-only backing image when repeating the preload desktop checks.
+The [optional preload build and refresh procedure](README.md#optional-vs-code-server-preload)
+and [continuation handoff](../handoff.md) cover those trials. For standard-image
+testing, use `.scratch/classroom-image-26.11-beta-vscode/classroom-nixos.qcow2`.
+Build that variant on an x86-64 KVM builder with Nix daemon and signed-cache access.
 
 ```sh
 XDG_CACHE_HOME="$PWD/.scratch/nix-cache" \

@@ -41,6 +41,53 @@ See [validation status](VALIDATION.md).
    more VMs. Choose a NixOS release supported through the end of term before
    rollout. [NixOS 26.11 release schedule](https://github.com/NixOS/nixpkgs/issues/567567)
 
+### Optional VS Code Server preload
+
+Build with `vscodePreload` to prepare the server, Remote-SSH bootstrap and
+five course extensions before the first SSH login. The local pin is VS Code
+1.148.0 Stable, commit `661626d0e72f97806550790a98fb87116c9db825`, tested with
+Remote-SSH 0.128.0. The default image build ships the five VSIX archives.
+[Preload pin](vscode-preload-pin.nix)
+
+```sh
+nix --extra-experimental-features nix-command build \
+  --file classroom-vm/default.nix \
+  --arg vscodePreload 'import ./classroom-vm/vscode-preload-pin.nix' \
+  image --out-link .scratch/classroom-image-26.11-beta-vscode-preload
+```
+
+Nix checks both archive hashes on the builder. On first boot,
+`classroom-vscode-preload.service` extracts the archives and runs
+`lab-install-extensions` as `student`. It publishes the completed profile
+at `/home/student/.vscode-server` and skips provisioning if that profile
+already exists. Inspect the unit with `sudo journalctl -u classroom-vscode-preload`.
+After resolving a provisioning error, restart it with
+`sudo systemctl restart classroom-vscode-preload`.
+
+To refresh the preload for a new managed Stable desktop, take the version
+and full commit from that client's `code --version` and confirm the channel
+in its About dialog. Download both Linux x86-64 archives using that commit.
+
+```sh
+commit=FULL_DESKTOP_COMMIT
+channel=stable
+for artifact in server-linux-x64 cli-linux-x64; do
+  curl --fail --location --output "$artifact.tar.gz" \
+    "https://update.code.visualstudio.com/commit:$commit/$artifact/$channel"
+done
+sha256sum server-linux-x64.tar.gz cli-linux-x64.tar.gz
+```
+
+Update `version`, `commit`, `channel` and the two SHA-256 values together in
+the pin. Rebuild the image, then use fresh clones to check that the managed
+desktop reuses both binaries with downloads disabled and that a different
+desktop can transfer its matching server with local downloads enabled. Check
+the five installed versions and verify Python completion and Markdown lint
+with both desktops. Record the desktop and Remote-SSH versions, the image
+hash, and the first-connection results. Existing student profiles stay in
+place when the image configuration changes.
+[Validation procedure and results](VALIDATION.md)
+
 ### Per-VM access
 
 Each student generates a passphrase-protected Ed25519 key locally. They upload
@@ -124,22 +171,33 @@ Host course-lab
     IdentitiesOnly yes
 ```
 
-Connect with `ssh course-lab` and run `lab-init` once. From desktop VS Code with
-the Microsoft Remote-SSH extension, connect to `course-lab` and open
-`/home/student/lab`. The image provides nix-ld and libraries for the server
-that VS Code installs to match the desktop client.
+For the managed classroom handoff, IT boots each clone, verifies that the
+preload service completed, and prepares the workspace as `student`. Run these
+commands over SSH on the assigned VM. `lab-init` creates per-VM credentials.
+
+```sh
+lab-init
+cd ~/lab
+UV_PROJECT_ENVIRONMENT="$PWD/.venv" uv sync --project app --locked --no-python-downloads
+```
+
+Students using the matching desktop build open `/home/student/lab` on
+`course-lab` from VS Code with the Microsoft Remote-SSH extension. For a
+manually provisioned VM, run the workspace setup over SSH before connecting.
+The image provides nix-ld and libraries for the server that VS Code installs
+to match the desktop client.
 [VS Code Remote-SSH documentation](https://code.visualstudio.com/docs/remote/ssh)
 
-In the VS Code remote terminal, run `lab-install-extensions`, then use
-**Developer: Reload Window**. The command installs Python, Pylance,
-markdownlint, Debugpy, and Python Environments from the VSIX archives shipped
-in the image. The extensions are reused on subsequent connections to the VM.
+On the standard image, run `lab-install-extensions` in the VS Code remote
+terminal, then use **Developer: Reload Window**. The command installs Python,
+Pylance, markdownlint, Debugpy, and Python Environments from the VSIX archives
+shipped in the image. The preloaded image installs these on first boot.
+Subsequent connections reuse the extensions in the guest profile.
 
 Run these commands in the remote terminal.
 
 ```sh
 cd ~/lab
-UV_PROJECT_ENVIRONMENT="$PWD/.venv" uv sync --project app --locked --no-python-downloads
 docker compose up --build -d
 docker compose ps
 curl -fsS http://127.0.0.1:8080/health
@@ -166,11 +224,8 @@ preferences. The project recommends extensions in `.vscode/extensions.json`.
 The classroom extension module pins the `nix-vscode-extensions` Marketplace
 catalog. Nix fetches and hash-checks the Linux x86-64 or universal release VSIX
 files during the image build. `lab-install-extensions` can install them without
-Marketplace access.
-For managed preinstallation, stage the server matching the desktop and run
-`lab-install-extensions /path/to/bin/code-server` as `student`. Retest the set
-against the managed desktop and its matching server when updating the catalog
-pin or editor build.
+Marketplace access. Retest the set against the managed desktop and its matching
+server when updating the catalog pin or editor build.
 [Classroom extension module](vscode-extensions.nix) ·
 [nix-vscode-extensions catalog](https://github.com/nix-community/nix-vscode-extensions/tree/8689236c7e2da35d2fa4d69cc5db50220f745477)
 

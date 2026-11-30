@@ -4,16 +4,34 @@ Use QEMU/KVM for classroom guest tests. Go Unkernel and Unkernel are postponed
 until the user explicitly resumes that work. Do not run the archived commands
 below or restart an Unkernel guest.
 
-Start with [plan.md](plan.md) and [progress.md). The current NixOS 26.11 beta
-image is `.scratch/classroom-image-26.11-beta-vscode/classroom-nixos.qcow2`.
-It ships the five catalog-pinned VSIX archives for `lab-install-extensions`.
-Preserve the test disks, GC roots and runtime checkouts. Use a fresh overlay,
-NoCloud seed and writable firmware variable store for each new QEMU clone.
-The classroom README and validation log record the boot recipe, the local
-DNS conditions, and the SSH, Compose and desktop results. The next pilot
-requires the department's target hypervisor and provisioning details.
-[Classroom README](classroom-vm/README.md) ·
-[Classroom validation](classroom-vm/VALIDATION.md#resume-and-verify)
+Start with [the plan](plan.md), [progress](progress.md) and the
+[ready-VM benchmark](classroom-vm/VALIDATION.md#first-connection-after-it-provisioning-on-2026-12-01-moscow).
+These are the NixOS 26.11 beta templates used for the local trials.
+
+- Standard image with the five pinned VSIX archives at
+  `.scratch/classroom-image-26.11-beta-vscode/classroom-nixos.qcow2`.
+- Optional preloaded image at
+  `.scratch/classroom-image-26.11-beta-vscode-preload/classroom-nixos.qcow2`.
+  Its first boot installed the matching server, bootstrap and five course
+  extensions as `student` before SSH started.
+  [Build, pin refresh and test recipe](classroom-vm/README.md#optional-vs-code-server-preload)
+
+The benchmark measures desktop launch through a passing language report
+after the workspace and locked virtual environment are provisioned.
+Authenticated SSH readiness is a separate boot measurement. The first two
+trials use the isolated VS Code 1.148.0 Stable desktop. The additional trial
+uses `/usr/bin/code` (1.141.0 Stable). All use Remote-SSH 0.128.0 with Exec
+Server enabled. The matching preload disables desktop downloads to prove
+reuse. The standard image and mismatched desktop allow desktop downloads.
+
+Reports, timings, overlays and runner scripts are under
+`.scratch/classroom-ready-benchmark.MkLw9O/`. The runners use `boot.sh`,
+`check-preload.sh` and `desktop.sh` from `.scratch/classroom-preload.p8vJap/`.
+To repeat, copy the runner scripts into a new suite and use fresh directories,
+unused loopback ports, new NoCloud seeds and keys, and private UEFI firmware
+variables. Keep the benchmark overlays and the older interrupted overlay as
+evidence. Run from the repository root with host KVM, loopback SSH and desktop
+access. Retain the backing image GC roots.
 
 # Archived continuation — Go Unkernel CPU count
 

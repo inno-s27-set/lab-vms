@@ -16,16 +16,17 @@ recorded in [its validation log](lab/VALIDATION.md).
 
 ## Remaining work
 
+### Department pilot
+
 1. Confirm the department's hypervisor, image format, provisioning interface,
    private network, VM access lifecycle and course dates with IT.
 2. Choose a NixOS release supported through the course term. Verify the
    2-vCPU, 4-GiB image and provisioning on the target platform, including
    DNS and outbound access for the pinned workload and desktop editor.
 3. Measure CPU, memory, disk and network demand during a small concurrent
-   first-use pilot with Compose and desktop VS Code. Measure the effect of
-   shipping the extension archives in the image and preloading the matching
-   VS Code Server. Verify an upgrade of the managed desktop, its server and
-   the catalog-pinned extensions.
+   first-use pilot with Compose and desktop VS Code. Compare the standard and
+   preloaded images and verify an upgrade of the managed desktop, its server
+   and the catalog-pinned extensions.
 
 Use dedicated test disks and preserve existing instances and GC roots. Keep
 checkpoints local, preserving externally staged changes and the existing
