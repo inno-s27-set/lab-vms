@@ -3,6 +3,43 @@
 The prototype targets x86-64 Linux on QEMU/KVM with UEFI, 2 vCPUs, 4096 MiB
 RAM, and a 20 GiB virtual disk. IT's production hypervisor is unspecified.
 
+## NixOS 26.11 beta on 2026-11-30 and 2026-12-01 Moscow
+
+- The classroom-only pin is `26.11beta598.8ffbc60b79e3`. The `qemu-efi`
+  configuration evaluates with zero failed assertions, Linux 7.3.6,
+  `system.stateVersion = "26.11"`, and a 20 GiB disk. It has student-only
+  rootless Docker, no rootful Docker, the Fail2ban SSH jail, and TCP 22 as
+  the only allowed inbound TCP port. The shared Compose workload renders
+  successfully with the classroom override.
+- The image built at
+  `/nix/store/3an3ih119nkfv75sz2amqbk38imw5bys-nixos-disk-image`.
+  `qemu-img check` found zero errors. The QCOW2 uses 2.76 GiB on the host
+  for its 20 GiB virtual disk. Its SHA-256 is
+  `da07643a852fafd641f09a82a1011111e7878a5928590f13f364e5d7ae456b60`.
+- On December 1, a fresh x86-64 QEMU/KVM 8.2.2 clone with 2 vCPUs and
+  4096 MiB RAM booted Linux 7.3.6. NoCloud set the hostname and SSH
+  authorization. The key fingerprint matched the console, the assigned key
+  worked, and an unassigned key was rejected. The administrator could use
+  sudo and query the active Fail2ban SSH jail.
+- Docker 29.9.3 ran rootless for `student`. Compose 5.7.1 rendered the lab
+  project, and BuildKit built a local test image without registry downloads.
+  The rootless container served HTTP on guest loopback before and after
+  reboot. The hostname, pinned SSH host key and lab project persisted, and
+  both systemd managers reported zero failed units before and after reboot.
+  A stale SSH connection during the reboot probe was closed on the host so the
+  probe could reconnect. Seventeen hash-verified offline Python dependencies
+  installed, native imports passed, and the Python lock and four application
+  unit tests passed.
+- The image builder emitted directory-read diagnostics during the LKL copy
+  and used TCG for its build-time boot check when it could not access KVM.
+  A second fresh KVM clone passed recursive Nix content verification of all
+  734 store paths in its running system closure. Both clones powered off
+  cleanly, and `qemu-img check` found zero errors in both overlays.
+- The image build and guest logs are in `.scratch/logs/classroom-image-26.11-beta.log`,
+  `.scratch/classroom-26.11-beta-smoke.5j2UA3/` and
+  `.scratch/classroom-26.11-beta-integrity.YME9q0/`. The full Compose and
+  desktop Remote-SSH runs below used the earlier 26.05 image.
+
 ## Source checks on 2026-11-30
 
 - The pinned NixOS QCOW2 variant evaluates with no failed assertions. The
@@ -133,20 +170,20 @@ RAM, and a 20 GiB virtual disk. IT's production hypervisor is unspecified.
 
 ## Resume and verify
 
-Use `.scratch/classroom-image-hostname/classroom-nixos.qcow2` as the read-only
-backing image for new QEMU testing. If the image needs to be rebuilt, run the
-following on an x86-64 KVM builder with Nix daemon access and access to the
-signed cache.
+Use `.scratch/classroom-image-26.11-beta/classroom-nixos.qcow2` as the read-only
+backing image for new QEMU testing. To build it, run the following on an
+x86-64 KVM builder with Nix daemon access and access to the signed cache.
 
 ```sh
 XDG_CACHE_HOME="$PWD/.scratch/nix-cache" \
   nix --extra-experimental-features nix-command build --print-build-logs \
-  --file classroom-vm/default.nix image --out-link .scratch/classroom-image-hostname
+  --file classroom-vm/default.nix image --out-link .scratch/classroom-image-26.11-beta
 ```
 
 Create fresh overlays, seeds, firmware variable stores and SSH keys for new
 tests. The [README](README.md#boot-a-local-qemu-clone) has the portable recipe.
-The independent first and rebuilt test pairs are in the ignored
+The 26.05 image remains at `.scratch/classroom-image-hostname/classroom-nixos.qcow2`.
+Its independent first and rebuilt test pairs are in the ignored
 `.scratch/classroom-smoke/` and `.scratch/classroom-hostname-smoke/`
 directories. Keep both local because they contain test identities and disks.
 Build logs, test helpers and first-image results are in the first

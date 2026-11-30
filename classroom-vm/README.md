@@ -1,14 +1,15 @@
 # NixOS classroom VM
 
 Use QEMU/KVM for current local classroom guest tests. The
-[validation handoff](VALIDATION.md#resume-and-verify) has the built image and
-two isolated clone fixtures.
+[validation handoff](VALIDATION.md#resume-and-verify) records image and clone
+paths.
 
 The prototype uses a standard x86-64 NixOS VM with UEFI, a 20 GiB virtual disk,
 and a target of **2 vCPUs and 4 GiB RAM**. IT sets CPU and RAM on the VM.
 The single-vCPU laptop lab supplies the Compose exercise and editor setup.
-The classroom VM runs a regular Linux kernel and uses the hypervisor's virtual
-disk and network. See [validation status](VALIDATION.md).
+The classroom image pins NixOS 26.11 beta and selects the pin's latest stable
+kernel, Linux 7.3.6. Fresh clones use `system.stateVersion = "26.11"`.
+See [validation status](VALIDATION.md).
 
 ## Build and provision
 
@@ -24,8 +25,8 @@ disk and network. See [validation status](VALIDATION.md).
    ```sh
    mkdir -p .scratch
    nix --extra-experimental-features nix-command build \
-     --file classroom-vm/default.nix image --out-link .scratch/classroom-image-hostname
-   sha256sum .scratch/classroom-image-hostname/classroom-nixos.qcow2
+     --file classroom-vm/default.nix image --out-link .scratch/classroom-image-26.11-beta
+   sha256sum .scratch/classroom-image-26.11-beta/classroom-nixos.qcow2
    ```
 
 3. Import the unbooted image as a template. For every student, allocate a
@@ -37,9 +38,8 @@ disk and network. See [validation status](VALIDATION.md).
    [NoCloud documentation](https://docs.cloud-init.io/en/latest/reference/datasources/nocloud.html)
 4. Maintain the image source and rollout separately from student disks. Apply
    security updates through IT and test an updated image before provisioning
-   more VMs. The prototype reuses the laptop lab's 26.05 pin for reproducible
-   comparison. Choose a supported NixOS release through the end of term before
-   rollout. [NixOS 26.05 release announcement](https://nixos.org/blog/announcements/2026/nixos-2605/)
+   more VMs. Choose a NixOS release supported through the end of term before
+   rollout. [NixOS 26.11 release schedule](https://github.com/NixOS/nixpkgs/issues/567567)
 
 ### Per-VM access
 
@@ -97,7 +97,7 @@ forwarded to host loopback for testing.
 ```sh
 test_dir=$(mktemp -d .scratch/classroom-qemu.XXXXXX)
 qemu-img create -f qcow2 -F qcow2 \
-  -b "$(realpath .scratch/classroom-image-hostname/classroom-nixos.qcow2)" "$test_dir/disk.qcow2"
+  -b "$(realpath .scratch/classroom-image-26.11-beta/classroom-nixos.qcow2)" "$test_dir/disk.qcow2"
 cp /usr/share/OVMF/OVMF_VARS_4M.fd "$test_dir/ovmf-vars.fd"
 qemu-system-x86_64 -machine q35,accel=kvm -cpu host -smp 2 -m 4096 -nographic \
   -drive if=pflash,unit=0,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \

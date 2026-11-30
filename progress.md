@@ -1,6 +1,6 @@
 # Lab integration handoff
 
-Updated 2026-11-30 Moscow. Earlier evidence retains its original timestamps.
+Updated 2026-12-01 Moscow. Earlier evidence retains its original timestamps.
 Read [the active plan](plan.md), [the continuation handoff](handoff.md) and
 [classroom validation](classroom-vm/VALIDATION.md) first.
 
@@ -10,7 +10,15 @@ Read [the active plan](plan.md), [the continuation handoff](handoff.md) and
   Go Unkernel and Unkernel work is postponed until the user explicitly resumes
   it. Leave the old runtimes, launchers and retained guests idle. The earlier
   Unkernel results and run procedures below are historical.
-- **Local classroom QEMU validation (2026-11-30).** The original image
+- **Classroom NixOS 26.11 beta (2026-12-01 Moscow).** The classroom build has its own
+  `26.11beta598.8ffbc60b79e3` pin, selects Linux 7.3.6 and uses 26.11 state
+  defaults for fresh clones. The image at `.scratch/classroom-image-26.11-beta/`
+  passed disk checks, and a fresh 2-vCPU, 4-GiB KVM clone passed NoCloud, SSH,
+  rootless Docker build and reboot checks, Compose rendering and all four app
+  unit tests. A second clone passed recursive verification of the running NixOS
+  system closure. Both clones powered off cleanly.
+  [Classroom validation](classroom-vm/VALIDATION.md#nixos-2611-beta-on-2026-11-30-and-2026-12-01-moscow)
+- **Local classroom 26.05 QEMU validation (2026-11-30).** The original image
   exposed a hostname reset on reboot. The rebuilt image at
   `.scratch/classroom-image-hostname/classroom-nixos.qcow2` lets NoCloud own
   the hostname and passed `qemu-img check`. Two fresh x86-64 clones with

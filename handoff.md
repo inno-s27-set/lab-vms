@@ -4,8 +4,8 @@ Use QEMU/KVM for classroom guest tests. Go Unkernel and Unkernel are postponed
 until the user explicitly resumes that work. Do not run the archived commands
 below or restart an Unkernel guest.
 
-Start with [plan.md](plan.md) and [progress.md](progress.md). The locally
-validated image is `.scratch/classroom-image-hostname/classroom-nixos.qcow2`.
+Start with [plan.md](plan.md) and [progress.md). The current NixOS 26.11 beta
+image is `.scratch/classroom-image-26.11-beta/classroom-nixos.qcow2`.
 Preserve the test disks, GC roots and runtime checkouts. Use a fresh overlay,
 NoCloud seed and writable firmware variable store for each new QEMU clone.
 The classroom README and validation log record the boot recipe, the local

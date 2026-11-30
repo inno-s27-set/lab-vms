@@ -47,7 +47,8 @@ let
   };
 in
 {
-  system.stateVersion = "26.05";
+  system.stateVersion = "26.11";
+  boot.kernelPackages = pkgs.linuxPackages_latest;
 
   networking = {
     # Let NoCloud own /etc/hostname across boots and NixOS activations.

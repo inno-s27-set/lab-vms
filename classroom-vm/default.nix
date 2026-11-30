@@ -1,5 +1,5 @@
 {
-  nixpkgsPath ? import ../lab/nix/pinned-nixpkgs.nix,
+  nixpkgsPath ? import ./pinned-nixpkgs.nix,
 }:
 let
   system = import (nixpkgsPath + "/nixos/lib/eval-config.nix") {

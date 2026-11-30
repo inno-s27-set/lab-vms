@@ -3,9 +3,10 @@
 ## Objective
 
 Validate the IT-managed classroom lab on the department's target platform.
-The local x86-64 QEMU/KVM results cover the pinned NixOS QCOW2 image with
-2 vCPUs, 4 GiB RAM, rootless Docker, per-clone NoCloud provisioning and the
-shared Compose and desktop VS Code workflow. [Classroom validation](classroom-vm/VALIDATION.md)
+The classroom proof of concept now targets NixOS 26.11 beta with 2 vCPUs,
+4 GiB RAM, rootless Docker and per-clone NoCloud provisioning. The full local
+Compose and desktop VS Code results cover the earlier 26.05 image.
+[Classroom validation](classroom-vm/VALIDATION.md)
 
 Go Unkernel and Unkernel work is postponed until the user explicitly resumes
 it. Do not build or run their runtimes, launch the laptop bundle, or restart a

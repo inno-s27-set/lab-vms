@@ -15,8 +15,8 @@ source before claiming behavior.
 Go Unkernel and Unkernel work is postponed until the user explicitly resumes
 it. Do not build or run either runtime, launch `lab/launcher.mjs`, or restart a
 retained Unkernel instance. Preserve their source, pins, disks and GC roots.
-The older runbooks document prior tests. The classroom VM still uses the shared
-Compose exercise in `lab/example/` and the nixpkgs pin in `lab/nix/`.
+The older runbooks document prior tests. The classroom VM uses the shared
+Compose exercise in `lab/example/` and its own nixpkgs pin in `classroom-vm/`.
 
 ## What this repository is
 
@@ -32,7 +32,7 @@ diagnostic helpers. `nix-config` holds personal NixOS configuration.
 | `handoff/` | Host-specific maintainer probes and the VS Code editor probe; not part of the student bundle |
 | `nix-config/` | Personal NixOS source (its own git repository) |
 | `classroom-vm/` | Active QEMU/KVM image, provisioning, instructions and validation |
-| `lab/` | Shared Compose exercise and nixpkgs pin, plus the paused laptop bundle |
+| `lab/` | Shared Compose exercise, plus the paused laptop bundle and its nixpkgs pin |
 | `lab/VALIDATION.md` | Laptop prototype evidence and deferred acceptance gates |
 | `go-unkernel/`, `unkernel/`, `unkernel-nixos/` | Preserved runtime checkouts for the paused prototypes |
 
