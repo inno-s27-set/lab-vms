@@ -168,6 +168,39 @@ RAM, and a 20 GiB virtual disk. IT's production hypervisor is unspecified.
   NoCloud seeds and separate firmware variable stores are retained locally.
   `qemu-img check` found zero errors in all four overlays after shutdown.
 
+## Offline desktop preload pilot on 2026-11-30
+
+- A fresh x86-64 QEMU/KVM clone used 2 vCPUs, 4096 MiB RAM and the hostname-fixed
+  NixOS 26.05 image. QEMU user networking blocked outbound guest connections
+  and kept the loopback SSH forward. The isolated desktop profile disabled
+  local server download fallback. The desktop used VS Code 1.148.0, commit
+  `661626d0e72f97806550790a98fb87116c9db825`, and Remote-SSH 0.128.0.
+- Before the first desktop connection, provisioning staged the matching
+  server and SSH bootstrap and installed five local VSIX files as `student`.
+  The files matched the SHA-256 hashes in the
+  [pinned catalog](https://github.com/nix-community/nix-vscode-extensions/tree/8689236c7e2da35d2fa4d69cc5db50220f745477).
+  The set included Python 2026.10.0, Pylance 2026.4.1, markdownlint 0.63.1,
+  Debugpy 2026.6.0 and Python Environments 1.44.0. The lab's 17 Python
+  dependencies were installed offline from local wheels using hashed
+  requirements exported from the existing `uv.lock`.
+- First desktop connection reused the staged binaries and extensions. The
+  Remote-SSH log shows no server or bootstrap download and records a failed
+  Marketplace metadata request under the offline network. All language
+  checks passed within 30 s of desktop launch, including selection of the
+  project's `.venv`, native imports, psycopg definition lookup, 95 completions
+  including `AsyncClient`, and Markdown MD001 detection and clearance after
+  save. The probe itself finished in 15.423 s. The pilot powered off cleanly
+  and `qemu-img check` found zero overlay errors.
+- The five VSIX archives total 71.44 MiB. The server and bootstrap add
+  240.51 MiB, for 311.95 MiB of compressed editor assets. Across 200 cold
+  clones with the same editor build, that is about 14 GiB of extension
+  archives and 61 GiB of editor archives in total. These figures measure
+  artifact sizes and exclude transfer overhead, retries, other desktop
+  builds and the Compose workload. This local trial covers a single editor
+  build. The concurrent target-platform test and editor upgrades remain open.
+- Local provisioning files, logs and the passing `desktop-report.json` are
+  under `.scratch/classroom-vsix-pilot.588vFS/`.
+
 ## Resume and verify
 
 Use `.scratch/classroom-image-26.11-beta/classroom-nixos.qcow2` as the read-only

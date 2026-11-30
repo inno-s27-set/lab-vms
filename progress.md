@@ -37,6 +37,13 @@ Read [the active plan](plan.md), [the continuation handoff](handoff.md) and
   both systemd managers reported zero failed units, and both test pairs were
   powered off cleanly.
   [Classroom validation](classroom-vm/VALIDATION.md)
+- **Offline editor preload pilot (2026-11-30).** One fresh NixOS 26.05 QEMU
+  clone with outbound guest networking blocked opened from desktop VS Code
+  1.148.0 using a staged server, SSH bootstrap and five hash-verified VSIX files.
+  Python and Markdown checks passed within 30 s. The archives total
+  311.95 MiB per VM, including 71.44 MiB for the extensions. The clone
+  powered off cleanly. Target-platform concurrency and editor updates are
+  still pending. [Classroom validation](classroom-vm/VALIDATION.md#offline-desktop-preload-pilot-on-2026-11-30)
 
 ## Open work
 

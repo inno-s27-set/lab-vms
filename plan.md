@@ -21,7 +21,9 @@ recorded in [its validation log](lab/VALIDATION.md).
    2-vCPU, 4-GiB image and provisioning on the target platform, including
    DNS and outbound access for the pinned workload and desktop editor.
 3. Measure CPU, memory, disk and network demand during a small concurrent
-   first-use pilot with Compose and desktop VS Code.
+   first-use pilot with Compose and desktop VS Code. Measure first-use
+   downloads with and without the editor preload and verify an upgrade of
+   the managed desktop build with its matching server and extensions.
 
 Use dedicated test disks and preserve existing instances and GC roots. Keep
 checkpoints local, preserving externally staged changes and the existing
