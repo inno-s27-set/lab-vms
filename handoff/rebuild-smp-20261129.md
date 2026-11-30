@@ -1,3 +1,6 @@
+> Historical archive: paths and commands below describe the earlier Node lab.
+> Current source is `lab/`; use `lab/maintainer/README.md` for Go builds.
+
 # Handoff — lab rebuild and two-CPU validation
 
 Written 2026-11-29 ~23:40 Moscow (20:40 UTC), at the request of the user, to

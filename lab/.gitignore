@@ -1,0 +1,7 @@
+node_modules/
+instances/
+assets/
+runtime.json
+checksums.json
+result
+*.log

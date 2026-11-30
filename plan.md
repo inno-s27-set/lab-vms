@@ -9,72 +9,46 @@ Remote-SSH and use a minimal web application through local HTTP.
 
 Completed work, measurements and validation evidence are recorded in
 [the progress handoff](progress.md) and
-[detailed validation evidence](nix-config/lab/VALIDATION.md). This file lists
+[detailed validation evidence](lab/VALIDATION.md). This file lists
 only what remains. Committing, pushing, and publishing are separate actions;
 create local checkpoints only.
 
 ## Remaining work
 
-### 1. Finish fresh-instance Python tooling validation
+### 1. Capacity and host platforms
 
-- Verify completion/go-to-definition and interpreter selection with
-  `/home/student/lab/.venv`.
-- Rerun the language probe against the already installed Marketplace extensions
-  on the retained fresh Node test disk. Its installation completed, but its
-  diagnostic timed out before completion. The separate Go VM now passes
-  interpreter/imports/definition/completion/hover; this does not close the Node
-  gate. Include hover latency and post-indexing responsiveness in the next run.
-- Retest a single editor window with Python/Pylance and all four services
-  running. Follow [the current handoff](handoff.md) to avoid accumulating stale
-  extension hosts. Keep Remote-SSH defaults provisionally: the fresh first
-  connection passes, but loaded reconnect/tooling still needs validation.
-- Done when: the freshly provisioned project has working Python tooling using
-  only documented student steps, in the usable remote window already measured.
-
-### 2. Capacity and host platforms
-
-- Measure complete cold and cached startup, stack build time, and total host
-  memory including desktop VS Code, the browser and their children; peak
-  launcher RSS alone is not a capacity result. Existing cold timings and memory
-  captures include simultaneous extension installation, diagnostic reconnects
-  and a temporary source typo; collect clean runs before making capacity claims.
+- Measure complete cold and cached workflows through usable Python tooling and
+  browser interaction, including total host memory across launcher/Go, desktop
+  VS Code, browser and their children. Keep every selected process group covered
+  throughout the claimed interval; stage timings and partial captures in
+  `progress.md` do not establish complete-workflow capacity.
+- Assess first-use and post-restart Python responsiveness on the target laptop.
+  Feature checks pass after initialization, but the measured indexing interval
+  and initial multi-second hovers remain performance limitations. Present
+  measurements and options before changing workload, runtime or CPU count.
 - Test a real 8 GB laptop and record whether the guest, VS Code and the browser
   stay usable. Present measurements and options before changing the agreed
   workload or runtime.
 - Perform real Windows and macOS checks. Record unavailable host tests
   explicitly rather than inferring support from Linux results.
 
-### 3. Validate the rebuilt bundle
+### 2. Update records and keep checkpoints local
 
-- Run real API/database/event/recovery checks on the rebuilt bundle's retained
-  fresh disk, establish its persistence baseline, then validate a clean restart
-  and editor reconnection with Python tooling. Fresh boot, first default editor
-  connection and eventual four-service Compose health already pass.
-- Repackage the latest README/validation changes after remaining checks. The
-  tested `k2ydn227…` bundle has the two-CPU launcher and editor settings, but not
-  the later documentation additions. Preserve and verify the tested artifacts.
-- Use the recreated `.scratch/build/arm-build.sh` for subsequent ARM builds.
-  It needs host authentication, uses the verified pinned nixpkgs source, and
-  removes its temporary static-QEMU binfmt handler afterwards.
-- Keep the final bundle protected by a GC root while rebuilding.
-
-### 4. Update records and keep checkpoints local
-
-- Record results in [validation evidence](nix-config/lab/VALIDATION.md), the lab
+- Record results in [validation evidence](lab/VALIDATION.md), the lab
   README and [the progress handoff](progress.md).
 - Create local checkpoints only. Do not push, publish or accept the student
   bundle.
+- Preserve externally staged changes and user files when preparing checkpoints;
+  review the root and personal-config indexes separately.
+- For future image/bundle builds, review `.scratch/build/arm-build.sh`, preserve
+  the existing GC roots, and verify removal of its temporary ARM handler.
 
 ## Acceptance criteria still open
 
-1. Desktop VS Code reaches a usable remote window on a fresh disk with default
-   settings and working Python/Pylance tooling; an SSH command alone is not
-   evidence.
-2. The guest, VS Code and the browser remain usable on an 8 GB laptop, with
+1. The guest, VS Code and the browser remain usable on an 8 GB laptop, with
    cold startup, cached startup, build time and total host memory measured.
-3. The rebuilt bundle still survives clean shutdown and restart with source
-   edits, PostgreSQL records, OpenObserve data, Docker images and SSH identity
-   preserved.
+2. Real Windows and macOS runs validate the documented launch, editor and
+   persistence workflow before cross-platform support is claimed.
 
 ## Constraints that still apply
 

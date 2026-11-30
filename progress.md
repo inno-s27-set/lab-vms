@@ -1,11 +1,102 @@
 # Lab integration handoff
 
-Updated 2026-11-30 Moscow / 2026-11-29 ~22:46 UTC.
+Updated 2026-11-30 Moscow. Earlier evidence retains its original timestamps.
 Read [the current continuation procedure](handoff.md), `plan.md` and
-`nix-config/lab/VALIDATION.md` first. The detailed earlier session record below
+`lab/VALIDATION.md` first. The detailed earlier session record below
 is historical; the current state here and in `handoff.md` supersedes it.
 
 ## Executive state
+
+- **Fresh standalone Go bundle validated on Linux (2026-11-30 UTC).** Built
+  `4phm34nvixkr66zrbapm2zx4a0y5i88z-unkernel-nixos-lab` from `lab/default.nix`,
+  prepared its native Go runner and booted a new dedicated disk under
+  `.scratch/lab-go-standalone bundle/instances/fresh lab/`. One CPU, 3072 MiB,
+  pinned runtime/workload and full disk flushes. GC root
+  `.scratch/gcroots/lab-bundle-go-standalone` protects the output. Temporary ARM
+  binfmt handler removed. Fresh readiness 19.6 s; clean cold Compose
+  pull/build/start 193.209 s without an editor/browser. All-four healthy and
+  real database/event/outage/independent-service recovery checks pass.
+- **Fresh desktop Python features pass after setup.** VS Code 1.148.0 /
+  Remote-SSH 0.128.0 defaults installed their own ARM64 server. Actual
+  edit/save/integrated-terminal/Compose checks complete about 119 s after
+  GUI launch. Documented `.venv` creation 8.216 s; signed Marketplace install
+  207.813 s. Python probe passes in 326.063 s including installation: correct
+  interpreter, ARM64 native imports, Psycopg definition into `.venv`, 95-item
+  completion including `AsyncClient`. The user reported an invalid-interpreter
+  notification also seen in the test window. Runnable Python and discovery were
+  correct; explicit selection of the recommended `.venv` through the documented
+  picker cleared the warning. Exact initial warning cause is not established.
+  Two premature hover failures are preserved; initialized requests pass in
+  3.243/5.248/0.251 s and a test-window screenshot shows a real inferred-type
+  tooltip. About seven minutes from GUI launch to the initial language pass;
+  no immediate or uniformly fast first-use claim.
+- **Fresh rebuilt persistence passes.** First shutdown clean, exit 0, disk
+  flushed and lock released. Cached launcher readiness 24.9 s; OpenObserve/app
+  host health 32.605/36.016 s. Records, events, images, edited source, Nix
+  registration contents/mtime and credential/private-key/known-hosts hashes
+  survive. No failed units after restart. Explicit editor reconnect passes in
+  about 56 s from GUI launch; its new Python report passes in 115.800 s after
+  remote activation, about 180 s from GUI launch. Post-initialization hover
+  passes in 21.036 s (3.791/12.333/4.531 s per request); the premature reconnect
+  hover failure is preserved. An unchanged-session warm repeat takes
+  0.224/0.364/0.142 s. No extension reinstall or server overrides. The second
+  guest run and isolated editor remain open for the user's manual inspection;
+  the current standard launcher has no experimental timeout.
+- **Qualified desktop memory evidence.** 221 complete samples, 442.559 s,
+  06:07:54–06:15:16 UTC, launcher/Go/editor/Chrome and children: peak simultaneous
+  6,807,392 KiB RSS / 5,367,834 KiB PSS (6.49 / 5.12 GiB). Subsequent samples
+  lack the browser and are excluded. Covers initial desktop server/extension
+  setup/indexing with the already built stack; excludes cold guest/build.
+  Real 8 GB, Windows and macOS tests remain unavailable. No bundle accepted,
+  pushed or published. Current evidence and hashes are under
+  `.scratch/evidence/go-standalone-*`, with editor/Python/hover/browser reports
+  named `*-go-standalone*`; see `lab/VALIDATION.md` for conditions.
+- **Final documentation repack verified.** Output
+  `/nix/store/7hmkim4r6dl3js4wfn67p4q8kx5i260p-unkernel-nixos-lab`, protected by
+  `.scratch/gcroots/lab-bundle-go-validated`; prepared writable copy
+  `.scratch/lab-go-validated bundle/`. Every checksum verifies. Its only changes
+  from the tested prepared bundle are `README.md` and `VALIDATION.md`; all
+  executable/source/image inputs match. Root SHA-256
+  `e0ecebfba6b5e1bb1ea2334ec8bb32aaf9964af3a71a33cdb4f3caa3feaf46a4`,
+  native runner SHA-256
+  `8727234aa20dd13a80f3dfdafc40be2ab3e48b44519206d7776580b8a6be8533`.
+  The second temporary ARM handler was removed. Final evidence report
+  `.scratch/evidence/go-standalone-final-report.json` asserts ten passing
+  reports, stack/boot/persistence logs and the clean first shutdown. The active
+  VM still runs from the original tested writable copy, not the repack.
+- **Source checks and staging.** Seven launcher tests, Go runtime tests, six
+  merged Nix checks, Compose validation, Python lock and four application tests
+  pass; final whitespace checks pass. No workload/runtime/CPU change was made.
+  Root and personal-config indexes changed externally while tests ran, including
+  staging the user `.vscode/settings.json`; staging and `TODO.md` were preserved.
+  The user subsequently requested local commits in both repositories. Personal
+  configuration cleanup is checkpoint `2cf7941`; the root checkpoint records
+  the standalone source, validation and that new `nix-config` pointer, including
+  the user's already staged VS Code setting. `TODO.md` and the externally moved
+  `unkernel` pointer remain outside these checkpoints. Nothing is pushed.
+  Remaining work is capacity/target-host validation and its records/checkpoints,
+  not fresh bundle boot, stack persistence or Python feature functionality.
+
+## Earlier executive state — historical
+
+The fresh standalone evidence above supersedes the pending-build, editor and
+active-process statements below. These describe earlier sessions and artifacts.
+
+- **Source relocation and Go launcher (2026-11-30 Moscow).** The lab is now
+  owned by root `lab/`, including its standalone pinned `default.nix`, NixOS
+  module, minimal boot compatibility and image/bundle derivation. The personal
+  flake's lab exports and former lab files are removed. Personal hosts,
+  Home Manager and browser emulator remain in `nix-config`. Existing historical
+  checkpoints below retain their original repository meaning.
+- **Current runtime choice:** the user requested Go Unkernel and confirmed
+  keeping one guest CPU. The new launcher uses the clean `go-unkernel`
+  `9dbf0440bcf699a2609bb5c070e976868c987286` input, 3072 MiB memory and full
+  disk flushes. Node provides instance identity/locking and launches a native
+  Go child. The child injects a temporary guest session for authenticated
+  provisioning, host-key readiness and clean poweroff. This supersedes older
+  statements below that the student launcher still uses two-CPU Node Unkernel.
+  Historical Node evidence is not validation of the new packaged launcher.
+
 
 - **Go runtime experiment passes stack, persistence and Python tooling checks.** At the user's
   request, `go-unkernel` `9dbf044` ran the existing lab image on a new dedicated
@@ -57,6 +148,55 @@ is historical; the current state here and in `handoff.md` supersedes it.
   explicitly unavailable here.
 - No bundle is accepted or published. The current bundle predates later
   README/validation edits. Remaining work is only in `plan.md`.
+
+## Standalone lab and Go launcher — 2026-11-30
+
+Moved the lab and its required Nix build support into root `lab/`. The only
+personal-config edits are removal of the old lab tree, its host/build/package
+files and four lab output bindings. Personal machines, Home Manager and the
+browser emulator remain in `nix-config`; no upstream runtime source changed.
+The minimal Unkernel boot module is now lab-owned. Main build entry point:
+`nix build --file lab/default.nix bundle`; native runtime preparation and
+writable-bundle instructions are in `lab/maintainer/README.md`.
+
+The user chose clean pinned Go Unkernel `9dbf044` with one guest CPU and 3 GiB.
+The Node wrapper retains identity, instance locks, disk validation and host-key
+pinning; a native Go child supplies the guest and private provisioning/poweroff
+channel. No npm runtime is needed. Former ignored Node packages/tarball were
+preserved under `.scratch/lab-source-before-go/` rather than shipped with the
+new source. Generated runtime executables, image, manifests and checksums stay
+ignored under `lab/`. Existing retained disks and GC roots are untouched.
+
+Validation on Linux x86_64 / Go 1.27.3 uses the existing protected `k2ydn227…`
+root image and a new dedicated disk in `.scratch/go-lab-migration fixed/`:
+
+- Fresh provisioned readiness 10.1 s; pinned SSH, ARM64, one CPU, systemd,
+  persistent Docker root and no failed units pass.
+- Fresh ARM64 Compose pull/build, native Python dependencies and all-four
+  healthy pass. Real create/list/events, logging outage/recovery and separate
+  Caddy/app recovery checks pass. Concurrent launch is refused.
+- A single Ctrl+C powers off normally, exit 0, disk flushed and lock released.
+  Cached readiness is 20.0 s. Real records/events/images/edited source/Nix
+  registration and mtime survive; credentials, login key and pinned host key
+  match. Both host HTTP health endpoints pass. A second clean stop follows.
+- Seven Node tests, two Go lifecycle/initramfs tests, all six merged Nix
+  checks, Compose validation, Python lock and four mocked application tests
+  pass. Source syntax and whitespace checks pass.
+
+Raw logs and per-observation report: `.scratch/evidence/go-lab-relocation-*`.
+Console and persistent data remain in the dedicated test instance. The first
+isolated attempt booted without a wrapper because its injected initramfs
+omitted a parent directory; that test disk was force-stopped and retained at
+`.scratch/go-lab-migration instance/` with `clean: false`. Explicit parent
+entries and a regression check fix the bug. Sandbox network denial and an
+intermediate checksum mismatch are also preserved failures, not successful
+boots.
+
+The extracted NixOS module evaluates but has not been rebuilt/boot-tested.
+The new packaged launcher still needs fresh desktop editor, total-memory,
+8 GB and Windows/macOS acceptance. No bundle is accepted, pushed or published.
+Changes remain uncommitted; prior checkpoint hashes below describe history.
+User `.vscode/` and `TODO.md` remain untouched. Remaining work is in `plan.md`.
 
 ## Go runtime experiment — 2026-11-30 Moscow / Nov 29 UTC
 

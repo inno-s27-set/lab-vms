@@ -1,0 +1,6 @@
+#!/bin/sh
+set -e
+/run/kw-lower/bin/busybox mkdir -p /run/systemd/system/multi-user.target.d
+/run/kw-lower/bin/busybox cp /run/kw-lower/lab-session.service /run/systemd/system/lab-session.service
+printf '[Unit]\nWants=lab-session.service\n' > /run/systemd/system/multi-user.target.d/lab-session.conf
+exec /sbin/init

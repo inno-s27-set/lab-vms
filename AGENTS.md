@@ -7,37 +7,36 @@ work inside a submodule: `nix-config/AGENTS.md`, `unkernel/AGENTS.md`, and
 ## What this repository is
 
 `gh/set` is a local umbrella repository for the Unkernel NixOS lab prototype. It
-has no remote. The root tree tracks only plans, the progress handoff, and
-maintainer diagnostic helpers; prototype source and its history live in the
-`nix-config` submodule, and the two Unkernel checkouts are upstream inputs.
+has no remote. The root tree owns the lab source, plans, progress handoff and maintainer
+diagnostic helpers. `nix-config` holds personal NixOS configuration; the
+Unkernel checkouts are upstream inputs.
 
 | Path | Role |
 | --- | --- |
 | `plan.md` | Remaining work only, with open acceptance criteria and gates |
 | `progress.md` | Current state, measurements, passing evidence, reproduction recipe, historical brief |
 | `handoff/` | Host-specific maintainer probes and the VS Code editor probe; not part of the student bundle |
-| `nix-config/` | Lab and personal NixOS source (its own git repository) |
-| `nix-config/lab/` | Student launcher, guest provisioning, Compose example, docs |
-| `nix-config/lab/VALIDATION.md` | Measured evidence and unmet acceptance gates |
+| `nix-config/` | Personal NixOS source (its own git repository) |
+| `lab/` | Student launcher, guest provisioning, Compose example, docs |
+| `lab/VALIDATION.md` | Measured evidence and unmet acceptance gates |
 | `unkernel/`, `unkernel-nixos/` | Upstream runtimes; treat as read-only unless a task explicitly targets them |
 
-`nix-config/AGENTS.md` predates the lab and is partially stale: `flake.nix`
-now tracks `nixos-26.05`, has more inputs, and exports
-`nixosConfigurations.lab` plus `packages.aarch64-linux.{lab,lab-root}`. Trust
-`flake.nix` and `nix-config/lab/` for lab work.
+The standalone lab build is `lab/default.nix`; its NixOS and bundle modules
+live under `lab/nix/`. It does not import the personal flake or browser
+emulator. `go-unkernel/` is the pinned native runtime input.
 
 Start every lab task by reading `plan.md`, the "Executive state", evidence, and
 "Open work" sections of `progress.md`, and the lab maintainer README
-(`nix-config/lab/maintainer/README.md`). Then inspect the code before claiming
+(`lab/maintainer/README.md`). Then inspect the code before claiming
 behavior.
 
 ## Commands
 
-Run quick source checks from `nix-config`:
+Run quick source checks from the umbrella repository:
 
 ```sh
 # Merged NixOS module and derivation evaluation (no build, no boot)
-nix-instantiate --eval --strict --json lab/maintainer/check-config.nix
+nix-instantiate --eval --strict --json lab/maintainer/check-config.nix --arg nixpkgsPath null
 
 # Launcher tests (need ssh-keygen and ssh on the host)
 (cd lab && npm test)
@@ -51,8 +50,8 @@ nix-instantiate --eval --strict --json lab/maintainer/check-config.nix
 (cd lab/example/app && uv lock --check && uv sync --locked &&
   uv run python -m unittest discover -s tests -v)
 
-# Format Nix files
-nix fmt
+# Parse the standalone build
+nix-instantiate --parse lab/default.nix
 ```
 
 Without Nix daemon access, the configuration check can use a dummy store and an
@@ -63,10 +62,10 @@ nix-instantiate --store dummy:// --eval --strict --json \
   lab/maintainer/check-config.nix --arg nixpkgsPath /path/to/pinned-nixpkgs
 ```
 
-Build the aarch64 image or bundle from `nix-config`:
+Build the aarch64 image/source bundle from the umbrella repository:
 
 ```sh
-nix build --file lib/lab-build.nix bundle
+nix build --file lab/default.nix bundle
 ```
 
 The bundle pins NixOS 26.05 revision `2ced669bc364`. An x86_64 host needs an ARM
@@ -76,14 +75,15 @@ installs a temporary handler, builds, and removes the handler on exit. Review
 and recreate it rather than assuming its paths still exist; never leave a
 binfmt handler behind.
 
-Run the lab from a writable copy of the bundle, not from the store:
+Prepare the native Go executable in a writable bundle copy using
+`node maintainer/prepare.mjs --runtime-source /path/to/go-unkernel`. Go 1.26+
+and Git are maintainer prerequisites. Run the prepared bundle:
 
 ```sh
-npm ci --offline --ignore-scripts --no-audit --no-fund
 node launcher.mjs            # or: node launcher.mjs --instance PATH
 ```
 
-The launcher uses host loopback ports 2222, 8080, and 5080, two guest CPUs, and
+The launcher uses host loopback ports 2222, 8080, and 5080, one guest CPU, and
 3072 MiB of guest memory. Ctrl+C once requests a clean shutdown; wait for
 "Guest powered off". The next Ctrl+C forces a stop and can damage the disk.
 Students connect desktop VS Code through the generated `ssh_config` alias
@@ -93,7 +93,7 @@ Students connect desktop VS Code through the generated `ssh_config` alias
 
 - **Guest architecture.** The guest is emulated ARM64. Verify images and native
   extensions on that guest; a host x86_64 result proves nothing.
-- **Pinned inputs.** The Unkernel runtime (`0.2.0-261128-df6d726` npm tarball),
+- **Pinned inputs.** Go Unkernel (`9dbf0440bcf699a2609bb5c070e976868c987286`),
   kernel/base initramfs, NixOS revision, Docker images, and Python lock are
   pinned deliberately. Change pins and their hashes together, then rerun the
   relevant checks. Do not build from `vendor/` trees.
@@ -131,11 +131,11 @@ Students connect desktop VS Code through the generated `ssh_config` alias
 
 - Keep `plan.md` forward-looking: when work lands, remove it from the remaining
   list and record the outcome in `progress.md` and, when it is acceptance
-  evidence, in `nix-config/lab/VALIDATION.md`.
+  evidence, in `lab/VALIDATION.md`.
 - Record measurements with date, conditions, and units. Distinguish launcher
   Node RSS from total host memory, and launcher readiness from editor/service
   readiness.
-- Keep the student README (`nix-config/lab/README.md`) limited to validated
+- Keep the student README (`lab/README.md`) limited to validated
   steps; pending editor, 8 GB, and Windows/macOS work stays explicitly marked
   pending in `VALIDATION.md` and `progress.md`.
 - `handoff/README.md` describes the probe helpers; their paths and findings are
@@ -144,9 +144,10 @@ Students connect desktop VS Code through the generated `ssh_config` alias
 
 ## Git
 
-- The root and `nix-config` are separate repositories. Commit source changes
-  inside `nix-config`, then update the root submodule pointer and docs as a
-  deliberate separate step.
+- Lab source changes belong to the root repository. The root and `nix-config`
+  are separate repositories; commit any personal-config cleanup there before
+  deliberately updating its root submodule pointer. Do not put lab source back
+  into the personal repository.
 - Match the existing conventional style: `docs(lab): ...`, `chore(lab): ...`,
   `feat(lab): ...`, and `chore(unkernel): bump` for pointer-only updates.
 - Do not fold unexplained submodule pointer changes or unrelated personal-host

@@ -1,8 +1,9 @@
+// Historical Node SDK probe: use the matching legacy bundle and its helpers.
 import {open, readFile, lstat} from 'node:fs/promises';
 import {join} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import {createKernel, createImageFromKwsparse} from '/tmp/unkernel-lab-runtime/dist/node.mjs';
-import {acquireLock, checkDataDisk, loadInstance, saveHostKey, verifyBundle} from '../nix-config/lab/lib.mjs';
+import {acquireLock, checkDataDisk, loadInstance, saveHostKey, verifyBundle} from '/tmp/unkernel-lab-bundle/lib.mjs';
 
 const bundle = '/tmp/unkernel-lab-bundle';
 const lock = await acquireLock('/tmp/unkernel-lab-nixos-integration');

@@ -13,7 +13,7 @@ fi
 
 qemu=/nix/store/wgff5amcgv1c1626ip9baz1fwszdlm8a-qemu-user-static-x86_64-unknown-linux-musl-10.2.4/bin/qemu-aarch64
 nix_cli=/nix/store/adc7nrf7in0r4p520fr9jcfbl4bkh82s-determinate-nix-3.21.8/bin/nix
-repository=${1:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)/nix-config}
+repository=${1:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)}
 registry=/proc/sys/fs/binfmt_misc
 entry=$registry/unkernel-lab-arm64
 
@@ -53,6 +53,6 @@ printf '%s\n' ":unkernel-lab-arm64:M::$magic:$mask:$qemu:F" > "$registry/registe
 registered=true
 printf '%s\n' 'Registered temporary lab ARM handler; starting Nix image build.'
 cd "$repository"
-"$nix_cli" build --file lib/lab-build.nix bundle \
+"$nix_cli" build --file lab/default.nix bundle \
   --arg nixpkgsPath /tmp/unkernel-lab-nixpkgs \
   --extra-platforms aarch64-linux --out-link /tmp/unkernel-lab-bundle

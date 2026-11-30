@@ -9,15 +9,15 @@ the student bundle. Current evidence and active-instance details are in
 | Helper | Purpose / validation status |
 | --- | --- |
 | `lab-build-arm.sh` | Temporary ARM binfmt registration and Nix build; completed successfully and removed its handler |
-| `lab-nixos-probe.mjs` | Separate-disk NixOS boot, readiness and clean shutdown; passed on the earlier built image |
+| `lab-nixos-probe.mjs` | Historical Node SDK probe; uses its legacy bundle helpers and host paths. Passed on the earlier image; current Go setup is in `../lab/maintainer/README.md` |
 | `lab-container-smoke.sh` | Guest ARM containers, networking and BuildKit; passed |
 | `lab-observe-check.py` | Run in the guest project; ingest/search by default, or search an existing marker passed as its argument; both modes passed |
 | `lab-stack-check.py` | Guest application, outage and service recovery checks passed; `--capture` and `--restart-check` now pass across the final image update and clean restart |
-| `vscode-probe/` | Actual desktop Remote-SSH editing/terminal test extension. Warm-server SMP/Compose/reconnect and fresh default first-connection checks pass. Loaded Python/Compose checks remain pending. Reports are atomic and carry `startedAt`; filesystem operations and polling have deadlines |
+| `vscode-probe/` | Actual desktop Remote-SSH editing/terminal extension. Fresh standalone Go and post-restart saved-edit/Compose terminal checks pass. Reports are atomic and carry `startedAt`; filesystem operations and polling have deadlines |
 | `lab-memory-sample.mjs` | Host process-tree RSS/PSS and host available-memory sampler. Uses explicit launcher/editor/browser PIDs, deduplicates overlapping trees, and flushes each CSV sample so interruption does not discard the run |
 | `rebuild-smp-20261129.md` | Archived predecessor handoff: pinned source/QEMU paths, build-helper procedure, original rebuild and partial SMP results |
 | `go-unkernel/` | Separate-disk Go runtime experiment, preparation/host-key helpers and reproduction instructions. Existing NixOS image, fresh four-service stack and API/event/recovery checks pass; no student runtime change |
-| `python-probe/` | Remote extension probes: Python interpreter/native imports/definition/completion and timed hover content pass on the Go experiment. Initial visible hover was delayed during indexing; standard Node tooling remains pending |
+| `python-probe/` | Python interpreter/native imports/definition/completion and hover pass on the fresh standalone Go bundle and after its clean restart. Initial analysis takes minutes; cached hovers become responsive. Premature pre-activation hover failures remain preserved |
 
 Python checks run from `/home/student/lab` and read that instance's `.env`.
 The stack check creates records, restarts services and appends a source comment.
@@ -42,10 +42,13 @@ only controls the diagnostic probe; it does not change VS Code's deadlines.
 This probe does not yet assert Python language-server features. On the current
 emulated guest expect the client's 60 s remote-extension-host warning and
 roughly 90 s filesystem readiness in the earlier warm-server tests. The fresh
-default test now installs its server without manual warming and passes in about
-4 min 20 s; loaded Python/Compose startup remains pending. Evidence is in
+Node default test installed its server without manual warming and passed in
+about 4 min 20 s. The later fresh standalone Go test passes editing/Compose
+terminal in about 119 s, Python features in about seven minutes including
+Marketplace setup, and post-restart language checks in about three minutes.
+Explicit `.venv` selection clears the observed interpreter warning. Evidence is in
 [progress.md](../progress.md) and
-[VALIDATION.md](../nix-config/lab/VALIDATION.md).
+[VALIDATION.md](../lab/VALIDATION.md).
 
 Images, credentials, instance state and raw logs are not included here.
 

@@ -1,6 +1,6 @@
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
-import {saveHostKey} from '../../nix-config/lab/lib.mjs';
+import {saveHostKey} from '../../lab/lib.mjs';
 
 const [directory, log] = process.argv.slice(2);
 if (!directory || !log) throw new Error('Usage: node pin-host-key.mjs INSTANCE CONSOLE_LOG');

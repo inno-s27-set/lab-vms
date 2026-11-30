@@ -1,0 +1,56 @@
+# Evaluate the final module merge, including Unkernel boot compatibility.
+# This is a source check; it does not build or boot the guest.
+{
+  nixpkgsPath ? null,
+}:
+let
+  lab = import ../default.nix (
+    if nixpkgsPath == null then { } else { inherit nixpkgsPath; }
+  );
+  inherit (lab.system) config;
+  inherit (lab.system.pkgs) lib;
+  registration = config.systemd.services.register-nix-paths.script;
+  transportServices = lib.filterAttrs (
+    _: service: service.enable && service.serviceConfig.ExecStart or "" == "/usr/bin/kwbox tty serve"
+  ) config.systemd.services;
+  checks = {
+    buildRuntime =
+      config.systemd.services.docker.environment.DOCKER_BUILDKIT_RUNC_COMMAND
+      == config.virtualisation.docker.daemon.settings.runtimes.lab-crun.path;
+    nixosAssertions = builtins.all (assertion: assertion.assertion) config.assertions;
+    labTransportOnly = builtins.attrNames transportServices == [ ];
+    noPersonalSession =
+      !(builtins.hasAttr "emulator-terminal" config.systemd.services)
+      && !(builtins.hasAttr "home-manager-om" config.systemd.services)
+      && !(builtins.hasAttr "om" config.users.users);
+    persistentRegistration =
+      builtins.length (lib.splitString "nix-store --load-db" registration) == 2
+      && !(lib.hasInfix "nix-env" registration)
+      && lib.hasInfix "if ! " registration
+      && lib.hasInfix "/nix/var/nix/.lab-registered; then" registration;
+    storageRequired =
+      builtins.all
+        (
+          name:
+          let
+            service = config.systemd.services.${name};
+          in
+          builtins.elem "lab-storage.service" service.requires
+          && builtins.elem "lab-storage.service" service.after
+        )
+        [
+          "docker"
+          "sshd"
+          "sshd-keygen"
+        ];
+  };
+  failed = builtins.attrNames (lib.filterAttrs (_: passed: !passed) checks);
+in
+if failed != [ ] then
+  throw "Lab configuration checks failed: ${lib.concatStringsSep ", " failed}"
+else
+  {
+    passed = builtins.attrNames checks;
+    system = config.system.build.toplevel.drvPath;
+    bundle = lab.bundle.drvPath;
+  }

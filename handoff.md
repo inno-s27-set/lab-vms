@@ -1,9 +1,86 @@
-# Continuation handoff — lab prototype
+# Current continuation — standalone Go lab
+
+Updated 2026-11-30 UTC. Read `plan.md`, the executive state of `progress.md`,
+`lab/VALIDATION.md` and `lab/maintainer/README.md`. The lab source is root
+`lab/`; `lab/default.nix` builds independently of the personal flake. The
+agreed runtime is pinned Go Unkernel, one ARM64 guest CPU, 3072 MiB, full flushes.
+
+## Current test instance
+
+The new standalone Go guest and its isolated desktop editor are **running**
+for manual inspection. There is no experimental runner deadline. Do not start
+another guest on its disk or fixed forwarded ports. Current wrapper/instance:
+
+```text
+.scratch/lab-go-standalone bundle/
+.scratch/lab-go-standalone bundle/instances/fresh lab/
+.scratch/vscode/user-data-go-standalone/
+```
+
+The first run shut down cleanly and released its lock; this is the second run
+on that same dedicated disk. Its `last-run.json` describes the completed first
+run, not the running session. Determine current ownership from `running.lock`
+and verify the process before signalling it. One SIGINT to the Node launcher
+requests normal poweroff; wait for `Guest powered off; disk writes flushed.`,
+exit 0 and lock removal. Never reuse a PID from an earlier handoff.
+
+SSH uses that instance's generated `ssh_config`, alias `unkernel-lab`. Host
+network access outside the restricted sandbox is required. Never print
+`instance.json`, `id_ed25519` or the guest `.env`.
+
+## Latest evidence and next work
+
+- Built `4phm34nvixkr66zrbapm2zx4a0y5i88z-unkernel-nixos-lab`, protected by
+  `.scratch/gcroots/lab-bundle-go-standalone`. ARM handler removed. Fresh
+  readiness 19.6 s; clean cold Compose pull/build/start 193.209 s. Full real
+  database/event/outage/service recovery passes.
+- Final documentation repack:
+  `7hmkim4r6dl3js4wfn67p4q8kx5i260p-unkernel-nixos-lab`, GC root
+  `.scratch/gcroots/lab-bundle-go-validated`, prepared copy
+  `.scratch/lab-go-validated bundle/`. Only README/validation text differs;
+  every other checksum, including root image and native runner, matches the
+  tested copy. Do not launch it while the current guest owns the forwarded ports.
+  `.scratch/evidence/go-standalone-final-report.json` records the comparisons
+  and ten passing reports. Both temporary build handlers were removed.
+- Fresh default desktop editor, interpreter/native imports/definition/completion
+  and initialized hover pass. The invalid-interpreter warning reported by the
+  user cleared after selecting the recommended project `.venv` through the
+  documented interpreter picker. Initial discovery already resolved the correct
+  executable; the exact initial warning cause is not established. No runtime
+  workaround or hidden interpreter setting was applied. Failed premature hover
+  reports remain in `.scratch/evidence/`.
+- Clean restart preserves source, records, events, Docker images, Nix registration
+  contents/mtime and credential/login-key/host-key hashes. Cached launcher
+  readiness 24.9 s, service health 32.6–36.0 s. Explicit desktop reconnect and
+  new Python/hover reports pass; initial analysis still takes minutes.
+- Evidence prefixes: `.scratch/evidence/go-standalone-*`,
+  `editor-go-standalone*`, `python-go-standalone*`, `hover-go-standalone*`,
+  `browser-go-standalone*`; logs `.scratch/logs/go-standalone-*`. Require fresh
+  `startedAt`, `passed: true` and every asserted observation. Early hover
+  failures are expected diagnostic attempts before Pylance activation, not passes.
+- Complete desktop memory coverage is only 06:07:54–06:15:16 UTC, 221 samples;
+  exclude the later browser-absent rows. Peak simultaneous RSS/PSS 6.49/5.12 GiB.
+  This excludes cold boot/build and does not establish 8 GB usability.
+- Finish the remaining-only `plan.md`: complete workflow/capacity and actual
+  8 GB, Windows and macOS tests. A documentation-only final repack is recorded
+  in `progress.md` after hash comparisons. Keep all disks and GC roots.
+- The Git indexes changed externally during validation, including staging of
+  the user `.vscode/settings.json`. The user then requested commits in both
+  repositories. Personal cleanup is checkpoint `2cf7941`; the root checkpoint
+  includes the standalone lab, records, new personal-config pointer and already
+  staged VS Code setting. `TODO.md` and the external `unkernel` pointer change
+  remain uncommitted. No push, publication or student-bundle acceptance is
+  authorized.
+
+The continuation below is archived Node-era procedure. Its process state,
+source paths and pending-editor claims do not describe the current Go instance.
+
+# Archived continuation — Node lab prototype
 
 Updated 2026-11-30 Moscow / 2026-11-29 ~22:00 UTC. The user asked to record
 important results/procedures and let another session continue. Read this file,
 `AGENTS.md`, `plan.md`, the executive state of `progress.md`,
-`nix-config/lab/VALIDATION.md`, and `nix-config/lab/maintainer/README.md` first.
+`lab/VALIDATION.md`, and `lab/maintainer/README.md` first.
 The predecessor is preserved at `handoff/rebuild-smp-20261129.md`.
 
 ## Safe stopping state
