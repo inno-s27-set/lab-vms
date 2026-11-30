@@ -91,8 +91,12 @@ func control(instance []byte, token string, stopping *atomic.Bool, ready chan<- 
 func run() error {
 	root := flag.String("root", "", "read-only NixOS root image")
 	data := flag.String("data", "", "locked persistent data disk")
+	cpus := flag.Int("cpus", 1, "number of guest CPUs")
 	seed := flag.String("seed", "", "create a new disk from the embedded template, then exit")
 	flag.Parse()
+	if *cpus < 1 || *cpus > unkernel.MaxCPUs {
+		return fmt.Errorf("CPU count must be between 1 and %d", unkernel.MaxCPUs)
+	}
 	if fmt.Sprintf("%x", sha256.Sum256(unkernel.Bundle)) != kernelSHA256 {
 		return errors.New("embedded kernel differs from the lab pin")
 	}
@@ -211,7 +215,7 @@ func run() error {
 		}
 	}()
 	err = unkernel.Run(ctx, unkernel.Config{
-		Kernel: unkernel.Bundle, Console: os.Stderr, InitFiles: files, Network: network,
+		Kernel: unkernel.Bundle, CPUs: *cpus, Console: os.Stderr, InitFiles: files, Network: network,
 		Disks: []unkernel.Disk{{File: r, Size: ri.Size(), ReadOnly: true}, {File: d, Size: di.Size()}},
 	})
 	if err != nil {

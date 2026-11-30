@@ -24,7 +24,8 @@ create local checkpoints only.
   `progress.md` do not establish complete-workflow capacity.
 - Assess first-use and post-restart Python responsiveness on the target laptop.
   Feature checks pass after initialization, but the measured indexing interval
-  and initial multi-second hovers remain performance limitations. Present
+  and initial multi-second hovers remain performance limitations. Compare the
+  one-CPU default and SMP with the full editor and browser workflow. Present
   measurements and options before changing workload, runtime or CPU count.
 - Test a real 8 GB laptop and record whether the guest, VS Code and the browser
   stay usable. Present measurements and options before changing the agreed

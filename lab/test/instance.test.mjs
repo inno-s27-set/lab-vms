@@ -6,7 +6,7 @@ import {link, mkdtemp, open, readFile, rm, writeFile, symlink, stat} from 'node:
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
-import {acquireLock, checkDataDisk, generateIdentity, loadInstance, saveHostKey, sshConfig, verifyBundle} from '../lib.mjs';
+import {acquireLock, checkDataDisk, generateIdentity, loadInstance, runtimeRevision, saveHostKey, sshConfig, verifyBundle} from '../lib.mjs';
 const execute = promisify(execFile);
 
 async function temporary(t) {
@@ -82,7 +82,7 @@ test('host key pinning rejects identity changes and SSH paths support spaces', a
 
 test('bundle requires a pinned native runtime and rejects tampering', async t => {
   const directory = await temporary(t);
-  const runtime = {revision: '9dbf0440bcf699a2609bb5c070e976868c987286',
+  const runtime = {revision: runtimeRevision,
     executables: {[`${process.platform}-${process.arch}`]: 'runner'}};
   await writeFile(join(directory, 'runner'), 'native-runtime');
   // The manifest must require the root image even if it omits that hash.

@@ -2,9 +2,43 @@
 
 This is an implemented source prototype, **not an accepted student bundle**.
 The current source is `lab/` in the umbrella repository. The selected launcher
-now uses Go Unkernel with one guest CPU and 3072 MiB, as requested by the user.
+uses Go Unkernel with 3072 MiB and defaults to one guest CPU.
 The standalone NixOS configuration has now been rebuilt and boot-tested on a
 fresh dedicated disk. The earlier `k2ydn227…` checks below are historical.
+
+## Three-CPU Go trial — 2026-11-30 UTC
+
+Linux x86-64 host with 8 logical CPUs and 31 GiB RAM, Go 1.27.3, 3072 MiB
+guest, full disk flushes, the existing hash-verified root image, and a
+fresh dedicated data disk.
+The launcher selected three CPUs with `--cpus 3`. SMP uses the bundled
+kernel's ARM64 interpreter. The one-CPU mode uses native translation.
+
+- Boot reached launcher readiness in **64.4 s**. Pinned SSH reported ARM64,
+  systemd PID 1, CPUs `0-2` online, successful affinity to each CPU, zero
+  failed units, persistent ext4 storage and Docker reporting three CPUs.
+- Three concurrent Python jobs each summed the squares of 300,000 integers.
+  All jobs pinned to CPU 0 took **9.655 s**. Spreading them over CPUs 0–2
+  took **5.631 s**. This single comparison measures parallel execution in
+  SMP mode, with Docker idle and no editor or browser.
+- A fresh default-mode smoke test from the newly prepared bundle reached
+  readiness in **18.5 s**. The same three Python jobs ran in **1.486 s**
+  with one guest CPU and native translation. That smoke test ended with a
+  clean poweroff. The full one-CPU comparison is deferred to the next session.
+- Cold `docker compose up --build -d --wait` completed in **18 min 53.554 s**.
+  BuildKit ran the app image's pinned dependency steps, PostgreSQL and the
+  app passed their health checks, and all four services were running. Both
+  host HTTP forwards returned healthy responses. The earlier one-CPU cold
+  Compose run on this host took 193.209 s under separate run conditions.
+  The three-CPU cold run ended with a clean poweroff and disk flush.
+  The queued cached trial was canceled during boot at the user's request.
+- Two earlier attempts stalled at systemd startup. A host trace showed CPU 0
+  repeatedly raising the receive interrupt before NAPI could drain the queue.
+  Coalescing each receive batch into one interrupt fixed the boot stall. Both
+  failed test disks were retained after forced stops.
+
+Logs are under `.scratch/go-smp/` with the prefix `three-cpu-retry`; the
+diagnostic boot is in `debug-launcher.log`.
 
 ## Fresh standalone Go bundle — 2026-11-30 UTC
 

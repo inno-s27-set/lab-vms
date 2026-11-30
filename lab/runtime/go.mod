@@ -2,7 +2,7 @@ module local/unkernel-lab
 
 go 1.26.0
 
-require github.com/adrianliechti/go-unkernel v0.0.0-20261129182506-9dbf0440bcf6
+require github.com/adrianliechti/go-unkernel v0.0.0-20261130065648-0656b85360b1
 
 require (
 	github.com/containers/gvisor-tap-vsock v0.9.1 // indirect

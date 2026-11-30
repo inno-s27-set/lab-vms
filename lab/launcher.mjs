@@ -8,12 +8,19 @@ import {parseArgs} from 'node:util';
 import {acquireLock, checkDataDisk, loadInstance, saveHostKey, verifyBundle} from './lib.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
-const {values} = parseArgs({options: {instance: {type: 'string'}, help: {type: 'boolean'}}});
+const {values} = parseArgs({
+  options: {instance: {type: 'string'}, cpus: {type: 'string', default: '1'}, help: {type: 'boolean'}},
+});
 if (values.help) {
-  console.log('Usage: node launcher.mjs [--instance PATH]\nDefault: instances/default beside this launcher. Use a new directory for a fresh lab.');
+  console.log('Usage: node launcher.mjs [--instance PATH] [--cpus COUNT]\nDefaults: instances/default beside this launcher and 1 CPU. Use a new directory for a fresh lab.');
   process.exit(0);
 }
 if (Number(process.versions.node.split('.')[0]) < 24) throw new Error('Node.js 24 or newer is required.');
+const cpus = Number(values.cpus);
+if (!/^\d+$/.test(values.cpus) || cpus < 1 || cpus > 16) {
+  console.error('--cpus must be an integer from 1 to 16.');
+  process.exit(1);
+}
 
 let lock, child, completion, log, stopping = false, forced = false, poweredOff = false, ready = false, readinessError;
 const started = performance.now();
@@ -61,8 +68,8 @@ try {
   if (stopping) throw new Error('Startup cancelled before boot.');
   log = createWriteStream(join(lock.directory, 'console.log'), {flags: 'a', mode: 0o600});
   log.on('error', error => {console.error(`Console log: ${error.message}`); if (!stopping) shutdown();});
-  console.log('Booting NixOS with Go Unkernel: 3072 MiB, one guest CPU.');
-  child = spawn(runtime, ['--root', join(root, 'assets/root.ext4'), '--data', disk], {
+  console.log(`Booting NixOS with Go Unkernel using 3072 MiB and ${cpus} guest CPU${cpus === 1 ? '' : 's'}.`);
+  child = spawn(runtime, ['--root', join(root, 'assets/root.ext4'), '--data', disk, '--cpus', String(cpus)], {
     stdio: ['pipe', 'pipe', 'pipe'], detached: process.platform !== 'win32',
   });
   child.stdin.on('error', () => {});
@@ -106,7 +113,7 @@ try {
   if (lock) {
     await writeFile(join(lock.directory, 'last-run.json'), JSON.stringify({
       date: new Date().toISOString(), durationSeconds: (performance.now() - started) / 1000,
-      runtime: 'go-unkernel', launcherPeakRssBytes: peakRss,
+      runtime: 'go-unkernel', cpus, launcherPeakRssBytes: peakRss,
       clean: poweredOff && !forced && process.exitCode !== 1,
       note: 'Node launcher RSS excludes the Go runtime child, VS Code and browser. Measure the full host process tree separately.',
     }, null, 2) + '\n', {mode: 0o600});

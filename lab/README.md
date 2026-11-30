@@ -21,8 +21,9 @@ node launcher.mjs
 
 Wait for **Lab ready**. The launcher reserves host loopback ports 2222, 8080,
 and 5080, and refuses startup if any is occupied. It uses 3072 MiB of guest
-memory and one guest CPU through Go Unkernel. The first run creates a sparse disk with a 16 GiB
-logical capacity; actual disk use grows with your files and images.
+memory and defaults to one guest CPU through Go Unkernel. The first run creates
+a sparse disk with a 16 GiB logical capacity. Actual disk use grows with your
+files and images.
 
 ### Connect VS Code
 

@@ -3,6 +3,8 @@ import {createReadStream} from 'node:fs';
 import {lstat, mkdir, open, readFile, realpath, rm, stat, writeFile} from 'node:fs/promises';
 import {isAbsolute, join, resolve} from 'node:path';
 
+export const runtimeRevision = '0656b85360b100c99e4052d833d17883c41d1ae7';
+
 const uint32 = value => {const b = Buffer.alloc(4); b.writeUInt32BE(value); return b;};
 const field = value => {const b = Buffer.from(value); return Buffer.concat([uint32(b.length), b]);};
 
@@ -99,7 +101,7 @@ export async function verifyBundle(root) {
   const hashes = JSON.parse(await readFile(join(root, 'checksums.json'), 'utf8'));
   const runtime = JSON.parse(await readFile(join(root, 'runtime.json'), 'utf8'));
   const executable = runtime.executables?.[`${process.platform}-${process.arch}`];
-  if (runtime.revision !== '9dbf0440bcf699a2609bb5c070e976868c987286' || !executable)
+  if (runtime.revision !== runtimeRevision || !executable)
     throw new Error(`No pinned Go Unkernel executable for ${process.platform}-${process.arch}. Run the maintainer preparation step for this host.`);
   for (const required of ['assets/root.ext4', 'runtime.json', executable])
     if (!hashes[required]) throw new Error(`Bundle manifest is missing ${required}.`);

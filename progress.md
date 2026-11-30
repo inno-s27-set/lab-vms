@@ -7,6 +7,18 @@ is historical; the current state here and in `handoff.md` supersedes it.
 
 ## Executive state
 
+- **Go Unkernel three-CPU trial (2026-11-30 UTC).** The local Go checkpoint
+  `0656b85` adds one kernel instance per guest CPU with shared memory,
+  atomic operations and interrupt wakeups. The lab launcher accepts
+  `--cpus 3` and defaults to one CPU. A fresh Linux x86-64 run reached
+  readiness in 64.4 s. SSH confirmed online CPUs `0-2`, affinity to each
+  CPU and zero failed units. A three-job Python workload took 9.655 s on
+  CPU 0 and 5.631 s spread across all three CPUs in SMP mode. A one-CPU
+  native smoke test took 1.486 s for the same jobs. The three-CPU cold
+  Compose run reached all four services and both host health endpoints in
+  18 min 53.554 s plus HTTP checks, followed by clean poweroff. SMP
+  interprets ARM64 user code. See [validation evidence](lab/VALIDATION.md)
+  for the network interrupt fix and test conditions.
 - **Fresh standalone Go bundle validated on Linux (2026-11-30 UTC).** Built
   `4phm34nvixkr66zrbapm2zx4a0y5i88z-unkernel-nixos-lab` from `lab/default.nix`,
   prepared its native Go runner and booted a new dedicated disk under

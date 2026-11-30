@@ -1,4 +1,35 @@
-# Current continuation — standalone Go lab
+# Current continuation — Go Unkernel CPU count
+
+Updated 2026-11-30 UTC. Read [plan.md](plan.md) and the three-CPU results
+in [lab/VALIDATION.md](lab/VALIDATION.md). The local Go Unkernel checkpoint
+`0656b85360b100c99e4052d833d17883c41d1ae7` is the current lab runtime pin.
+The launcher defaults to one guest CPU and accepts `--cpus 3`. Both modes
+use 3072 MiB of guest memory. The SMP kernel interprets ARM64 user code.
+The single-CPU kernel uses Go Unkernel's native user-code translator.
+
+The prepared Linux x64 test bundle is `.scratch/go-smp/prepared/lab/`. It
+uses the existing protected NixOS root image. For a new test, run from the
+umbrella checkout and select an unused instance path:
+
+```sh
+node .scratch/go-smp/prepared/lab/launcher.mjs --cpus 3 \
+  --instance .scratch/go-smp/another-test-instance
+```
+
+The three-CPU test instance is `.scratch/go-smp/three-cpu-retry-instance/`.
+The one-CPU comparison uses `.scratch/go-smp/single-baseline-instance/`.
+Keep the failed boot disks and older retained instances and GC roots. The
+launcher's ports are fixed. Check for an active owner before restarting
+either test instance. Logs and the trial commands are under `.scratch/go-smp/`.
+Use Ctrl+C once for clean shutdown and check `last-run.json`.
+
+Continue with the one-CPU comparison in the next session. This attempt already
+recorded a short one-CPU smoke test and a full three-CPU cold Compose run.
+Three independent Python jobs demonstrated parallel execution within SMP mode.
+The full editor/browser performance comparison and the 8 GB laptop and
+Windows/macOS acceptance gates remain open.
+
+# Earlier continuation — standalone Go lab
 
 Updated 2026-11-30 UTC. Read `plan.md`, the executive state of `progress.md`,
 `lab/VALIDATION.md` and `lab/maintainer/README.md`. The lab source is root

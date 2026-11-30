@@ -4,18 +4,18 @@ import {promisify, parseArgs} from 'node:util';
 import {access, constants, copyFile, mkdir, rm, writeFile} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {runtimeRevision} from '../lib.mjs';
 
 const execute = promisify(execFile);
 const root = fileURLToPath(new URL('..', import.meta.url));
 const {values} = parseArgs({options: {'runtime-source': {type: 'string'}, 'root-image': {type: 'string'}}});
 const upstream = resolve(values['runtime-source'] || join(root, '../go-unkernel'));
-const revision = '9dbf0440bcf699a2609bb5c070e976868c987286';
 const goos = {linux: 'linux', darwin: 'darwin', win32: 'windows'}[process.platform];
 const goarch = {x64: 'amd64', arm64: 'arm64'}[process.arch];
 if (!goos || !goarch) throw new Error(`Unsupported native build host: ${process.platform}-${process.arch}`);
 const buildEnv = {...process.env, GOWORK: 'off', GOOS: goos, GOARCH: goarch, CGO_ENABLED: '0'};
 const head = (await execute('git', ['-C', upstream, 'rev-parse', 'HEAD'])).stdout.trim();
-if (head !== revision) throw new Error(`Go Unkernel must be checked out at ${revision}.`);
+if (head !== runtimeRevision) throw new Error(`Go Unkernel must be checked out at ${runtimeRevision}.`);
 await execute('git', ['-C', upstream, 'diff', '--quiet', 'HEAD', '--']);
 const untracked = (await execute('git', ['-C', upstream, 'ls-files', '--others', '--exclude-standard'])).stdout;
 if (untracked.trim()) throw new Error('Go Unkernel has untracked files; use a clean pinned checkout.');
@@ -35,6 +35,6 @@ try {
 }
 for (const name of ['LICENSE', 'LICENSE-MIT', 'THIRD-PARTY.md', 'release.txt'])
   await copyFile(join(upstream, 'bundle', name), join(root, 'assets', name));
-await writeFile(join(root, 'runtime.json'), JSON.stringify({revision, executables: {[`${process.platform}-${process.arch}`]: executable}}, null, 2) + '\n');
+await writeFile(join(root, 'runtime.json'), JSON.stringify({revision: runtimeRevision, executables: {[`${process.platform}-${process.arch}`]: executable}}, null, 2) + '\n');
 await execute(process.execPath, [join(root, 'maintainer/checksums.mjs'), root]);
 console.log(`Prepared Go Unkernel for ${process.platform}-${process.arch}. Start with node launcher.mjs.`);

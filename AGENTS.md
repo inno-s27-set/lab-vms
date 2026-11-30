@@ -80,12 +80,13 @@ Prepare the native Go executable in a writable bundle copy using
 and Git are maintainer prerequisites. Run the prepared bundle:
 
 ```sh
-node launcher.mjs            # or: node launcher.mjs --instance PATH
+node launcher.mjs            # optional: --instance PATH --cpus COUNT
 ```
 
-The launcher uses host loopback ports 2222, 8080, and 5080, one guest CPU, and
-3072 MiB of guest memory. Ctrl+C once requests a clean shutdown; wait for
-"Guest powered off". The next Ctrl+C forces a stop and can damage the disk.
+The launcher uses host loopback ports 2222, 8080, and 5080 and allocates
+3072 MiB of guest memory. It defaults to one guest CPU. Ctrl+C once requests a
+clean shutdown. Wait for "Guest powered off". The next Ctrl+C forces a stop
+and can damage the disk.
 Students connect desktop VS Code through the generated `ssh_config` alias
 `unkernel-lab` and open `/home/student/lab`.
 
@@ -93,7 +94,7 @@ Students connect desktop VS Code through the generated `ssh_config` alias
 
 - **Guest architecture.** The guest is emulated ARM64. Verify images and native
   extensions on that guest; a host x86_64 result proves nothing.
-- **Pinned inputs.** Go Unkernel (`9dbf0440bcf699a2609bb5c070e976868c987286`),
+- **Pinned inputs.** Go Unkernel (`0656b85360b100c99e4052d833d17883c41d1ae7`),
   kernel/base initramfs, NixOS revision, Docker images, and Python lock are
   pinned deliberately. Change pins and their hashes together, then rerun the
   relevant checks. Do not build from `vendor/` trees.

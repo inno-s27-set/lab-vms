@@ -27,11 +27,12 @@ Manager and the browser emulator are not required. An x86_64 host needs an
 ARM builder or separately configured binfmt environment for the image build.
 
 The native runner is built against the clean `go-unkernel` submodule at
-`9dbf0440bcf699a2609bb5c070e976868c987286`. Preparation checks that revision
+`0656b85360b100c99e4052d833d17883c41d1ae7`. Preparation checks that revision
 and rejects tracked changes. Its embedded kernel is SHA-256 pinned in the
-runner and matches `v0.2.0-261128-df6d726`. The Go runtime supplies one guest
-CPU and 3072 MiB memory. It uses full disk flushes and its embedded sparse
-16 GiB data template. No files from upstream `vendor/` trees are inputs.
+runner and matches `v0.2.0-261128-df6d726`. The Go runtime defaults to one
+guest CPU and allocates 3072 MiB of memory. It uses full disk flushes and its
+embedded sparse 16 GiB data template. No files from upstream `vendor/` trees
+are inputs.
 
 For a source-checkout run with an existing built root image:
 
@@ -44,6 +45,17 @@ Preparation copies the root image without replacing an existing destination.
 Use a fresh test instance when validating runtime changes. Never point the
 new launcher at a running or experimental disk. The existing retained test
 disks and GC roots remain in `.scratch/`.
+
+To try three guest CPUs in a prepared bundle, select a fresh test instance:
+
+```sh
+node launcher.mjs --cpus 3 --instance instances/three-cpu-test
+```
+
+`--cpus` accepts counts from 1 to 16. Counts above one select the embedded
+bundle's SMP kernel. That kernel interprets ARM64 user code. The one-CPU
+default uses Go Unkernel's native user-code translator on supported hosts.
+See [the measured results](../VALIDATION.md) for the three-CPU trial.
 
 The Go runner injects a temporary systemd session unit under `/run`; NixOS
 still starts through its own init. The session provisions credentials, reports
@@ -132,9 +144,8 @@ Use a separate empty instance. Keep logs and host measurements with each run.
    default IPv4 bridge/NAT, two containers resolving each other by service
    name, and published guest ports. Check the crun adaptation against the
    generated OCI bundle. Record available cgroup controllers and actual limit
-   behavior. The Go launcher uses one guest CPU. Repeat these checks when
-   changing the CPU count or runtime; historical Node SMP results do not
-   establish Go SMP support.
+   behavior. The Go launcher defaults to one guest CPU. Repeat these checks
+   when changing the CPU count or runtime.
 3. Start OpenObserve's exact standard OSS image first. Check `/healthz`, ingest
    an event, and search it. The [v1.2.0 configuration source](https://github.com/openobserve/openobserve/blob/v1.2.0/src/config/src/config.rs)
    defines the MB-valued memory/cache settings used here. They bound selected
