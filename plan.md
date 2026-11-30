@@ -4,8 +4,9 @@
 
 Validate the IT-managed classroom lab on the department's target platform.
 The classroom proof of concept now targets NixOS 26.11 beta with 2 vCPUs,
-4 GiB RAM, rootless Docker and per-clone NoCloud provisioning. The full local
-Compose and desktop VS Code results cover the earlier 26.05 image.
+4 GiB RAM, rootless Docker and per-clone NoCloud provisioning. Desktop
+extension installation and language features passed on the beta image. The
+full local Compose and editor workflow used the earlier 26.05 image.
 [Classroom validation](classroom-vm/VALIDATION.md)
 
 Go Unkernel and Unkernel work is postponed until the user explicitly resumes
@@ -21,9 +22,10 @@ recorded in [its validation log](lab/VALIDATION.md).
    2-vCPU, 4-GiB image and provisioning on the target platform, including
    DNS and outbound access for the pinned workload and desktop editor.
 3. Measure CPU, memory, disk and network demand during a small concurrent
-   first-use pilot with Compose and desktop VS Code. Measure first-use
-   downloads with and without the editor preload and verify an upgrade of
-   the managed desktop build with its matching server and extensions.
+   first-use pilot with Compose and desktop VS Code. Measure the effect of
+   shipping the extension archives in the image and preloading the matching
+   VS Code Server. Verify an upgrade of the managed desktop, its server and
+   the catalog-pinned extensions.
 
 Use dedicated test disks and preserve existing instances and GC roots. Keep
 checkpoints local, preserving externally staged changes and the existing

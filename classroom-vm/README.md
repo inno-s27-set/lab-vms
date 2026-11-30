@@ -25,8 +25,8 @@ See [validation status](VALIDATION.md).
    ```sh
    mkdir -p .scratch
    nix --extra-experimental-features nix-command build \
-     --file classroom-vm/default.nix image --out-link .scratch/classroom-image-26.11-beta
-   sha256sum .scratch/classroom-image-26.11-beta/classroom-nixos.qcow2
+     --file classroom-vm/default.nix image --out-link .scratch/classroom-image-26.11-beta-vscode
+   sha256sum .scratch/classroom-image-26.11-beta-vscode/classroom-nixos.qcow2
    ```
 
 3. Import the unbooted image as a template. For every student, allocate a
@@ -97,7 +97,7 @@ forwarded to host loopback for testing.
 ```sh
 test_dir=$(mktemp -d .scratch/classroom-qemu.XXXXXX)
 qemu-img create -f qcow2 -F qcow2 \
-  -b "$(realpath .scratch/classroom-image-26.11-beta/classroom-nixos.qcow2)" "$test_dir/disk.qcow2"
+  -b "$(realpath .scratch/classroom-image-26.11-beta-vscode/classroom-nixos.qcow2)" "$test_dir/disk.qcow2"
 cp /usr/share/OVMF/OVMF_VARS_4M.fd "$test_dir/ovmf-vars.fd"
 qemu-system-x86_64 -machine q35,accel=kvm -cpu host -smp 2 -m 4096 -nographic \
   -drive if=pflash,unit=0,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
@@ -126,12 +126,14 @@ Host course-lab
 
 Connect with `ssh course-lab` and run `lab-init` once. From desktop VS Code with
 the Microsoft Remote-SSH extension, connect to `course-lab` and open
-`/home/student/lab`. Install the recommended Python, Pylance, and markdownlint
-extensions in the remote window. The image provides nix-ld and libraries for the
-server that VS Code installs to match the desktop client. The installed server
-and extensions are reused on the same VM. To automate extension setup on managed
-clients, IT can set `remote.SSH.defaultExtensions` for the course profile.
+`/home/student/lab`. The image provides nix-ld and libraries for the server
+that VS Code installs to match the desktop client.
 [VS Code Remote-SSH documentation](https://code.visualstudio.com/docs/remote/ssh)
+
+In the VS Code remote terminal, run `lab-install-extensions`, then use
+**Developer: Reload Window**. The command installs Python, Pylance,
+markdownlint, Debugpy, and Python Environments from the VSIX archives shipped
+in the image. The extensions are reused on subsequent connections to the VM.
 
 Run these commands in the remote terminal.
 
@@ -161,12 +163,16 @@ so a ban does not disrupt an entire class.
 NixOS configures the system packages, Zsh and Starship directly. Home Manager
 would help if the course also needs maintained per-user dotfiles and
 preferences. The project recommends extensions in `.vscode/extensions.json`.
-`nix-vscode-extensions` can pin extension artifacts for a managed editor or
-an explicitly tested preinstallation workflow. A pinned extension package
-alone does not populate the extension directory managed by Remote-SSH. To
-prewarm the editor, pilot a managed desktop version with its matching server
-and approved extensions on fresh VMs, and include upgrades in that test.
-[nix-vscode-extensions](https://github.com/nix-community/nix-vscode-extensions)
+The classroom extension module pins the `nix-vscode-extensions` Marketplace
+catalog. Nix fetches and hash-checks the Linux x86-64 or universal release VSIX
+files during the image build. `lab-install-extensions` can install them without
+Marketplace access.
+For managed preinstallation, stage the server matching the desktop and run
+`lab-install-extensions /path/to/bin/code-server` as `student`. Retest the set
+against the managed desktop and its matching server when updating the catalog
+pin or editor build.
+[Classroom extension module](vscode-extensions.nix) ·
+[nix-vscode-extensions catalog](https://github.com/nix-community/nix-vscode-extensions/tree/8689236c7e2da35d2fa4d69cc5db50220f745477)
 
 ## Pilot before rolling out 200 VMs
 

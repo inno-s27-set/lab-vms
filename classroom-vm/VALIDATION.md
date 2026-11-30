@@ -3,6 +3,39 @@
 The prototype targets x86-64 Linux on QEMU/KVM with UEFI, 2 vCPUs, 4096 MiB
 RAM, and a 20 GiB virtual disk. IT's production hypervisor is unspecified.
 
+## Catalog-pinned VS Code extensions on 2026-12-01 Moscow
+
+- The classroom image uses the release VSIX files from the pinned catalog.
+  Nix fetched Python 2026.10.0, Pylance 2026.4.1, markdownlint 0.63.1,
+  Debugpy 2026.6.0 and Python Environments 1.44.0. All five matched the
+  November 30 pilot archives byte for byte and total 71.44 MiB.
+  [nix-vscode-extensions catalog](https://github.com/nix-community/nix-vscode-extensions/tree/8689236c7e2da35d2fa4d69cc5db50220f745477)
+- The rebuilt 26.11 beta image uses 2.83 GiB on the host for its 20 GiB
+  virtual disk. `qemu-img check` found zero errors. The image SHA-256 is
+  `e67e69beef92b225d57b892563e0f413280bb7173c10ae3454b747f1a8915000`.
+- On a fresh x86-64 QEMU/KVM 8.2.2 clone with 2 vCPUs and 4096 MiB RAM,
+  QEMU blocked outbound guest networking. The test staged the server and
+  bootstrap for VS Code 1.148.0 and used desktop Remote-SSH 0.128.0. The
+  project's 17 locked Python dependencies came from local wheels. The five
+  course extensions started out absent from the guest's VS Code profile.
+- `lab-install-extensions` ran in the Remote-SSH integrated terminal and
+  installed all five VSIX files from the guest Nix store in 73.102 s. After
+  reloading the window, the language probe passed in 64.998 s, about 194 s
+  after desktop launch. It verified `.venv` selection, native imports,
+  psycopg definition lookup, 95 Python completions including `AsyncClient`,
+  and Markdown MD001 detection and clearance after save. The SSH logs from
+  before and after reload confirm reuse of the staged server and bootstrap.
+  Logs and `desktop-report.json` are in
+  `.scratch/classroom-extension-validation.RHH6tM/`.
+- Passing an explicit `code-server` path also installed the five pinned
+  versions in an empty server data directory. Guest Compose rendering, the
+  offline Python lock check and all four app unit tests passed. Both systemd
+  managers reported zero failed units. The build emitted the same LKL
+  directory-read diagnostics and TCG fallback as the earlier beta build.
+  All 740 paths in the guest's running NixOS closure passed recursive content
+  verification. The clone powered off cleanly, and its overlay passed
+  `qemu-img check`.
+
 ## NixOS 26.11 beta on 2026-11-30 and 2026-12-01 Moscow
 
 - The classroom-only pin is `26.11beta598.8ffbc60b79e3`. The `qemu-efi`
@@ -203,18 +236,20 @@ RAM, and a 20 GiB virtual disk. IT's production hypervisor is unspecified.
 
 ## Resume and verify
 
-Use `.scratch/classroom-image-26.11-beta/classroom-nixos.qcow2` as the read-only
-backing image for new QEMU testing. To build it, run the following on an
-x86-64 KVM builder with Nix daemon access and access to the signed cache.
+Use `.scratch/classroom-image-26.11-beta-vscode/classroom-nixos.qcow2` as the
+read-only backing image for new QEMU testing. To build it, run the following on
+an x86-64 KVM builder with Nix daemon access and access to the signed cache.
 
 ```sh
 XDG_CACHE_HOME="$PWD/.scratch/nix-cache" \
   nix --extra-experimental-features nix-command build --print-build-logs \
-  --file classroom-vm/default.nix image --out-link .scratch/classroom-image-26.11-beta
+  --file classroom-vm/default.nix image --out-link .scratch/classroom-image-26.11-beta-vscode
 ```
 
 Create fresh overlays, seeds, firmware variable stores and SSH keys for new
 tests. The [README](README.md#boot-a-local-qemu-clone) has the portable recipe.
+The beta image used before bundling VSIX files remains at
+`.scratch/classroom-image-26.11-beta/classroom-nixos.qcow2`.
 The 26.05 image remains at `.scratch/classroom-image-hostname/classroom-nixos.qcow2`.
 Its independent first and rebuilt test pairs are in the ignored
 `.scratch/classroom-smoke/` and `.scratch/classroom-hostname-smoke/`

@@ -47,6 +47,8 @@ let
   };
 in
 {
+  imports = [ ./vscode-extensions.nix ];
+
   system.stateVersion = "26.11";
   boot.kernelPackages = pkgs.linuxPackages_latest;
 

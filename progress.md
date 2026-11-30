@@ -10,6 +10,14 @@ Read [the active plan](plan.md), [the continuation handoff](handoff.md) and
   Go Unkernel and Unkernel work is postponed until the user explicitly resumes
   it. Leave the old runtimes, launchers and retained guests idle. The earlier
   Unkernel results and run procedures below are historical.
+- **Catalog-pinned VS Code extensions (2026-12-01 Moscow).** The new image
+  at `.scratch/classroom-image-26.11-beta-vscode/` ships 71.44 MiB of VSIX
+  archives from `nix-vscode-extensions`. On a fresh 2-vCPU, 4-GiB KVM clone
+  with outbound networking blocked, `lab-install-extensions` installed
+  all five from the Remote-SSH terminal in 73.102 s. After reload, Python
+  completion, definition lookup and Markdown lint passed. The matching
+  VS Code Server and SSH bootstrap were staged for the test.
+  [Classroom validation](classroom-vm/VALIDATION.md#catalog-pinned-vs-code-extensions-on-2026-12-01-moscow)
 - **Classroom NixOS 26.11 beta (2026-12-01 Moscow).** The classroom build has its own
   `26.11beta598.8ffbc60b79e3` pin, selects Linux 7.3.6 and uses 26.11 state
   defaults for fresh clones. The image at `.scratch/classroom-image-26.11-beta/`

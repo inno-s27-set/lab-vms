@@ -5,7 +5,8 @@ until the user explicitly resumes that work. Do not run the archived commands
 below or restart an Unkernel guest.
 
 Start with [plan.md](plan.md) and [progress.md). The current NixOS 26.11 beta
-image is `.scratch/classroom-image-26.11-beta/classroom-nixos.qcow2`.
+image is `.scratch/classroom-image-26.11-beta-vscode/classroom-nixos.qcow2`.
+It ships the five catalog-pinned VSIX archives for `lab-install-extensions`.
 Preserve the test disks, GC roots and runtime checkouts. Use a fresh overlay,
 NoCloud seed and writable firmware variable store for each new QEMU clone.
 The classroom README and validation log record the boot recipe, the local
