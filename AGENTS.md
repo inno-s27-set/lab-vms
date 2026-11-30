@@ -150,6 +150,17 @@ Students connect desktop VS Code through the generated `ssh_config` alias
   into the personal repository.
 - Match the existing conventional style: `docs(lab): ...`, `chore(lab): ...`,
   `feat(lab): ...`, and `chore(unkernel): bump` for pointer-only updates.
+- Write a detailed commit body that explains what changed, why it changed, and
+  the reasoning behind significant decisions. Include relevant tradeoffs and
+  validation results.
+- End each Codex-assisted commit message with the `Harness` and `Model` trailers.
+  Use the model and reasoning effort from the active session for `Model`.
+
+  ```text
+  Harness: Codex
+  Model: gpt-6.2-sol-high
+  ```
+
 - Do not fold unexplained submodule pointer changes or unrelated personal-host
   edits into a lab checkpoint; review `git status` in both repositories first.
 
