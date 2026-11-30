@@ -4,103 +4,75 @@ Guidance for AI coding agents in this checkout. Read the closer guide when you
 work inside a submodule: `nix-config/AGENTS.md`, `unkernel/AGENTS.md`, and
 `unkernel-nixos/AGENTS.md` own their trees.
 
+## Active lab workflow
+
+Use `classroom-vm/` and QEMU/KVM for local guest tests. The active guest is the
+x86-64 classroom QCOW2 image. Read [plan.md](plan.md), the executive state and
+open work in [progress.md](progress.md), and the [classroom maintainer
+instructions](classroom-vm/README.md) before working on it. Inspect the relevant
+source before claiming behavior.
+
+Go Unkernel and Unkernel work is postponed until the user explicitly resumes
+it. Do not build or run either runtime, launch `lab/launcher.mjs`, or restart a
+retained Unkernel instance. Preserve their source, pins, disks and GC roots.
+The older runbooks document prior tests. The classroom VM still uses the shared
+Compose exercise in `lab/example/` and the nixpkgs pin in `lab/nix/`.
+
 ## What this repository is
 
-`gh/set` is a local umbrella repository for the Unkernel NixOS lab prototype. It
-has no remote. The root tree owns the lab source, plans, progress handoff and maintainer
-diagnostic helpers. `nix-config` holds personal NixOS configuration; the
-Unkernel checkouts are upstream inputs.
+`gh/set` is a local umbrella repository for NixOS lab prototypes. It has no
+remote. The root tree owns the lab source, plans, handoffs and maintainer
+diagnostic helpers. `nix-config` holds personal NixOS configuration.
 
 | Path | Role |
 | --- | --- |
 | `plan.md` | Remaining work only, with open acceptance criteria and gates |
 | `progress.md` | Current state, measurements, passing evidence, reproduction recipe, historical brief |
+| `handoff.md` | Current QEMU continuation and archived Unkernel procedures |
 | `handoff/` | Host-specific maintainer probes and the VS Code editor probe; not part of the student bundle |
 | `nix-config/` | Personal NixOS source (its own git repository) |
-| `lab/` | Student launcher, guest provisioning, Compose example, docs |
-| `lab/VALIDATION.md` | Measured evidence and unmet acceptance gates |
-| `unkernel/`, `unkernel-nixos/` | Upstream runtimes; treat as read-only unless a task explicitly targets them |
-
-The standalone lab build is `lab/default.nix`; its NixOS and bundle modules
-live under `lab/nix/`. It does not import the personal flake or browser
-emulator. `go-unkernel/` is the pinned native runtime input.
-
-Start every lab task by reading `plan.md`, the "Executive state", evidence, and
-"Open work" sections of `progress.md`, and the lab maintainer README
-(`lab/maintainer/README.md`). Then inspect the code before claiming
-behavior.
+| `classroom-vm/` | Active QEMU/KVM image, provisioning, instructions and validation |
+| `lab/` | Shared Compose exercise and nixpkgs pin, plus the paused laptop bundle |
+| `lab/VALIDATION.md` | Laptop prototype evidence and deferred acceptance gates |
+| `go-unkernel/`, `unkernel/`, `unkernel-nixos/` | Preserved runtime checkouts for the paused prototypes |
 
 ## Commands
 
 Run quick source checks from the umbrella repository:
 
 ```sh
-# Merged NixOS module and derivation evaluation (no build, no boot)
-nix-instantiate --eval --strict --json lab/maintainer/check-config.nix --arg nixpkgsPath null
+# Parse the classroom build
+nix-instantiate --parse classroom-vm/default.nix
 
-# Launcher tests (need ssh-keygen and ssh on the host)
-(cd lab && npm test)
-
-# Compose file validation (needs a host Docker Compose CLI)
+# Render the classroom Compose workload (needs a host Docker Compose CLI)
 (cd lab/example && POSTGRES_PASSWORD=validation-only \
   ZO_ROOT_USER_EMAIL=validation@lab.invalid \
-  ZO_ROOT_USER_PASSWORD=validation-only docker compose config --quiet)
+  ZO_ROOT_USER_PASSWORD=validation-only docker compose \
+  -f compose.yaml -f ../../classroom-vm/compose.override.yaml config --quiet)
 
 # Application lockfile and mocked-database tests
 (cd lab/example/app && uv lock --check && uv sync --locked &&
   uv run python -m unittest discover -s tests -v)
-
-# Parse the standalone build
-nix-instantiate --parse lab/default.nix
 ```
 
-Without Nix daemon access, the configuration check can use a dummy store and an
-independently verified copy of the pinned nixpkgs:
-
-```sh
-nix-instantiate --store dummy:// --eval --strict --json \
-  lab/maintainer/check-config.nix --arg nixpkgsPath /path/to/pinned-nixpkgs
-```
-
-Build the aarch64 image/source bundle from the umbrella repository:
-
-```sh
-nix build --file lab/default.nix bundle
-```
-
-The bundle pins NixOS 26.05 revision `2ced669bc364`. An x86_64 host needs an ARM
-builder or binfmt. `handoff/lab-build-arm.sh` is a snapshot of the temporary
-static-QEMU handler used before: it needs root, hard-codes host store paths,
-installs a temporary handler, builds, and removes the handler on exit. Review
-and recreate it rather than assuming its paths still exist; never leave a
-binfmt handler behind.
-
-Prepare the native Go executable in a writable bundle copy using
-`node maintainer/prepare.mjs --runtime-source /path/to/go-unkernel`. Go 1.26+
-and Git are maintainer prerequisites. Run the prepared bundle:
-
-```sh
-node launcher.mjs            # optional: --instance PATH --cpus COUNT
-```
-
-The launcher uses host loopback ports 2222, 8080, and 5080 and allocates
-3072 MiB of guest memory. It defaults to one guest CPU. Ctrl+C once requests a
-clean shutdown. Wait for "Guest powered off". The next Ctrl+C forces a stop
-and can damage the disk.
-Students connect desktop VS Code through the generated `ssh_config` alias
-`unkernel-lab` and open `/home/student/lab`.
+Use the [classroom build and QEMU instructions](classroom-vm/README.md) and
+[validation handoff](classroom-vm/VALIDATION.md) to build the image and boot
+separate test clones. Each clone uses its own QCOW2 overlay and NoCloud seed.
+Forward SSH on host loopback and open `/home/student/lab` through desktop
+VS Code Remote-SSH.
 
 ## Hard rules
 
-- **Guest architecture.** The guest is emulated ARM64. Verify images and native
-  extensions on that guest; a host x86_64 result proves nothing.
-- **Pinned inputs.** Go Unkernel (`0656b85360b100c99e4052d833d17883c41d1ae7`),
-  kernel/base initramfs, NixOS revision, Docker images, and Python lock are
+- **Guest architecture.** Verify images and native extensions inside the x86-64
+  classroom guest. Historical ARM64 Unkernel evidence applies to that prototype.
+- **Pinned inputs.** The NixOS revision, Docker images and Python lock are
   pinned deliberately. Change pins and their hashes together, then rerun the
-  relevant checks. Do not build from `vendor/` trees.
-- **Runtime adapter.** Docker Engine and embedded BuildKit require the crun
-  adapter (`DOCKER_BUILDKIT_RUNC_COMMAND`). Do not remove or "simplify" it, and
-  do not claim cgroup CPU/memory limits are enforced without measuring them.
+  relevant checks. Preserve the paused Go Unkernel and kernel/base initramfs
+  pins. Do not build from `vendor/` trees.
+- **Container runtime.** Test the classroom guest's rootless Docker. Preserve
+  the paused Unkernel lab's crun adapter (`DOCKER_BUILDKIT_RUNC_COMMAND`), which
+  its Docker Engine and embedded BuildKit require. Verify resource-limit
+  enforcement before claiming it.
 - **Data safety.** Instance directories are persistent user data: never delete,
   reset, reformat, or start one concurrently in two guests. `.scratch/` holds
   the retained integration instance and a GC root protecting the built bundle;
@@ -132,7 +104,7 @@ Students connect desktop VS Code through the generated `ssh_config` alias
 
 - Keep `plan.md` forward-looking: when work lands, remove it from the remaining
   list and record the outcome in `progress.md` and, when it is acceptance
-  evidence, in `lab/VALIDATION.md`.
+  evidence, in `classroom-vm/VALIDATION.md`.
 - Record measurements with date, conditions, and units. Distinguish launcher
   Node RSS from total host memory, and launcher readiness from editor/service
   readiness.

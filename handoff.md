@@ -1,8 +1,24 @@
-# Current continuation — Go Unkernel CPU count
+# Current continuation — QEMU classroom VM
 
-Updated 2026-11-30 UTC. Read [plan.md](plan.md) and the three-CPU results
-in [lab/VALIDATION.md](lab/VALIDATION.md). The local Go Unkernel checkpoint
-`0656b85360b100c99e4052d833d17883c41d1ae7` is the current lab runtime pin.
+Use QEMU/KVM for classroom guest tests. Go Unkernel and Unkernel are postponed
+until the user explicitly resumes that work. Do not run the archived commands
+below or restart an Unkernel guest.
+
+Start with [plan.md](plan.md) and [progress.md](progress.md). The locally
+validated image is `.scratch/classroom-image-hostname/classroom-nixos.qcow2`.
+Preserve the test disks, GC roots and runtime checkouts. Use a fresh overlay,
+NoCloud seed and writable firmware variable store for each new QEMU clone.
+The classroom README and validation log record the boot recipe, the local
+DNS conditions, and the SSH, Compose and desktop results. The next pilot
+requires the department's target hypervisor and provisioning details.
+[Classroom README](classroom-vm/README.md) ·
+[Classroom validation](classroom-vm/VALIDATION.md#resume-and-verify)
+
+# Archived continuation — Go Unkernel CPU count
+
+Updated 2026-11-30 UTC. The three-CPU results are in
+[lab/VALIDATION.md](lab/VALIDATION.md). The trial used Go Unkernel checkpoint
+`0656b85360b100c99e4052d833d17883c41d1ae7`.
 The launcher defaults to one guest CPU and accepts `--cpus 3`. Both modes
 use 3072 MiB of guest memory. The SMP kernel interprets ARM64 user code.
 The single-CPU kernel uses Go Unkernel's native user-code translator.
@@ -23,24 +39,24 @@ launcher's ports are fixed. Check for an active owner before restarting
 either test instance. Logs and the trial commands are under `.scratch/go-smp/`.
 Use Ctrl+C once for clean shutdown and check `last-run.json`.
 
-Continue with the one-CPU comparison in the next session. This attempt already
-recorded a short one-CPU smoke test and a full three-CPU cold Compose run.
+This attempt recorded a short one-CPU smoke test and a full three-CPU cold
+Compose run. The one-CPU comparison was the next planned test at the time.
 Three independent Python jobs demonstrated parallel execution within SMP mode.
 The full editor/browser performance comparison and the 8 GB laptop and
 Windows/macOS acceptance gates remain open.
 
-# Earlier continuation — standalone Go lab
+# Archived continuation — standalone Go lab
 
 Updated 2026-11-30 UTC. Read `plan.md`, the executive state of `progress.md`,
 `lab/VALIDATION.md` and `lab/maintainer/README.md`. The lab source is root
 `lab/`; `lab/default.nix` builds independently of the personal flake. The
 agreed runtime is pinned Go Unkernel, one ARM64 guest CPU, 3072 MiB, full flushes.
 
-## Current test instance
+## Test instance at the time of the run
 
-The new standalone Go guest and its isolated desktop editor are **running**
-for manual inspection. There is no experimental runner deadline. Do not start
-another guest on its disk or fixed forwarded ports. Current wrapper/instance:
+The standalone Go guest and its isolated desktop editor were left running for
+manual inspection at that handoff. This record does not establish their present
+process state. The wrapper, instance and editor profile used were:
 
 ```text
 .scratch/lab-go-standalone bundle/
@@ -92,8 +108,8 @@ network access outside the restricted sandbox is required. Never print
 - Complete desktop memory coverage is only 06:07:54–06:15:16 UTC, 221 samples;
   exclude the later browser-absent rows. Peak simultaneous RSS/PSS 6.49/5.12 GiB.
   This excludes cold boot/build and does not establish 8 GB usability.
-- Finish the remaining-only `plan.md`: complete workflow/capacity and actual
-  8 GB, Windows and macOS tests. A documentation-only final repack is recorded
+- Complete workflow/capacity and actual 8 GB, Windows and macOS tests were
+  pending at handoff. A documentation-only final repack is recorded
   in `progress.md` after hash comparisons. Keep all disks and GC roots.
 - The Git indexes changed externally during validation, including staging of
   the user `.vscode/settings.json`. The user then requested commits in both

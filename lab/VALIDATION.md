@@ -1,5 +1,14 @@
 # Validation status — 2026-11-30
 
+This record covers the paused Unkernel laptop prototype. Deferred tests include
+complete cold and cached runs through usable Python tooling and browser use,
+with guest startup, Compose build time and total host memory across the
+launcher, runtime, desktop editor, browser and children. The one-CPU/SMP
+comparison and first-use and post-restart Python responsiveness are still open,
+along with a real 8 GB laptop test and Windows and macOS launch, editor and
+persistence tests. Current guest tests use QEMU/KVM. See
+[classroom VM validation](../classroom-vm/VALIDATION.md).
+
 This is an implemented source prototype, **not an accepted student bundle**.
 The current source is `lab/` in the umbrella repository. The selected launcher
 uses Go Unkernel with 3072 MiB and defaults to one guest CPU.
@@ -360,6 +369,6 @@ Node lab and assess initial readiness before closing that acceptance gate.
 - **Distribution:** source and diagnostic checkpoints were committed locally;
   no archive was published and nothing was pushed.
 
-Follow [the maintainer acceptance procedure](maintainer/README.md) to resolve
-these gates. Do not mark the ten acceptance criteria in the original plan
-complete based on the partial checks above.
+The [maintainer acceptance procedure](maintainer/README.md) records how to
+retest these gates if the user resumes Unkernel work. The partial checks above
+leave the original acceptance criteria open.

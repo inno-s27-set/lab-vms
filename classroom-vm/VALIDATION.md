@@ -1,0 +1,155 @@
+# Classroom VM validation
+
+The prototype targets x86-64 Linux on QEMU/KVM with UEFI, 2 vCPUs, 4096 MiB
+RAM, and a 20 GiB virtual disk. IT's production hypervisor is unspecified.
+
+## Source checks on 2026-11-30
+
+- The pinned NixOS QCOW2 variant evaluates with no failed assertions. The
+  merged configuration enables rootless Docker for `student`, leaves rootful
+  Docker disabled, enables the Fail2ban SSH jail, and opens only inbound
+  TCP 22 in the guest firewall. Student SSH keys use the per-VM file.
+- Docker Compose 2.36.2 renders the inherited sample with Caddy at
+  `127.0.0.1:8080` and OpenObserve at `127.0.0.1:5080`. PostgreSQL has no
+  published port.
+- The seed generator produced two `CIDATA` ISOs containing `user-data` and
+  `meta-data`. A private-key input was rejected and a second generation
+  targeting the same path left the first ISO's checksum unchanged.
+  An additional seed with two student keys and no admin key rendered a
+  single student authorization file. The generated ISO had mode `0600`.
+- The existing Unkernel lab's six merged Nix checks and seven launcher tests
+  pass after extracting the shared nixpkgs pin.
+
+## Image build on 2026-11-30
+
+- The local x86-64 host exposes `/dev/kvm` and Nix advertises the `kvm`
+  feature in an approved host command. The sandbox blocks access to the
+  Nix daemon socket and public cache, so image realization used host approval.
+- The pinned input is NixOS 26.05 revision
+  `2ced669bc364aaadc953d5891c0d3edb6f521a00`. The image derivation is
+  `/nix/store/xnr5ai64dpfq3hkzc3r5a324npa1im9j-nixos-disk-image.drv`.
+  OpenSSH's configuration check and the starter script built. The first
+  image attempt logged the start of 805 of 819 substitutions before it
+  stopped advancing.
+- At about 12:11 UTC the retry listed 19 uncached paths and 322.5 MiB to
+  fetch, including the Linux modules, GCC, Moby and QEMU dependencies.
+  A direct 1 MiB range request for the signed kernel archive from
+  `cache.nixos.org` received 343,448 bytes in 15.0 seconds before timing out.
+  Completed substitutions are available in the local Nix store.
+- The build was stopped at handoff at about 12:13 UTC. Both clone launch
+  commands timed out waiting for the image before QEMU started.
+- The resumed build completed. At about 12:34 UTC `.scratch/classroom-image`
+  was linked to `/nix/store/is384pf9y1dd3wx0wwa8izmw6hnggvrj-nixos-disk-image`.
+  `qemu-img info` reported a 20 GiB virtual disk, and `qemu-img check` reported
+  zero errors for `classroom-nixos.qcow2`. Its SHA-256 is
+  `a77ae505c302075426146766c153e83991c0c1055f1af3e0c5c2fe5d100e1823`.
+
+## Local QEMU validation on 2026-11-30
+
+- Two x86-64 KVM clones booted with QEMU 8.2.2, Q35, 2 vCPUs and 4096 MiB
+  each. They used separate overlays, seeds and writable OVMF variable stores,
+  with SSH forwarded only to `127.0.0.1` on ports 2422 and 2423. Both serial
+  logs show successful NoCloud provisioning and SSH host-key generation about
+  18 s after kernel start. Each SSH fingerprint matched its own console and
+  differed from the other clone's. The original `-bios` invocation with this
+  host's split OVMF image failed before guest boot.
+- Both clones accepted the assigned student key, rejected the peer key and
+  root login, and advertised public-key authentication only. The administrator
+  could use sudo and the student could not. Student UID 1000 had a working
+  rootless Docker service, with no rootful Docker socket. `lab-init` generated
+  a mode `0600` credentials file and preserved it on a second run. Compose
+  rendered and systemd reported zero failed system units on both first boots.
+- Clone B's default Fail2ban SSH jail added the QEMU source address to the
+  nftables set for TCP 22 after attempts using a deliberately invalid account.
+  A fresh connection with the correct public key was blocked while banned and
+  succeeded after a timed administrative unban. The peer-key rejection check
+  was separate. The first ban probe targeted the student account and its
+  recovery command had an incomplete systemd service `PATH`. The second
+  probe captured the rule and the successful unban in `b-fail2ban-retry.log`.
+- Clone B's first reboot exposed a hostname collision. NixOS recreated the
+  template's `/etc/hostname` and cloud-init interpreted the difference as an
+  administrator override. Clone B kept its trusted host identity and rotated
+  login key. The source now leaves `/etc/hostname` to NoCloud.
+- On clone A, the default QEMU DNS path failed. A temporary guest DNS-over-HTTPS
+  resolver enabled the Python environment and the VS Code Server download.
+  The locked Python environment installed in 7 s once DNS worked. Native
+  FastAPI, HTTPX, Pydantic Core and psycopg imports passed on x86-64. The first
+  Compose retry failed during registry access over IPv6. These tests used
+  temporary test-clone networking and the original workload pins.
+- Desktop VS Code 1.148.0 and Remote-SSH 0.128.0 installed the matching x86-64
+  server, opened `/home/student/lab`, saved a remote edit and executed a
+  command in the integrated terminal. The recommended remote extensions
+  installed through the Marketplace. The language probe passed in 6.024 s
+  after activation with the extensions installed. Python 2026.10.0 selected
+  the project `.venv`, imported the native dependencies, resolved a psycopg
+  definition into the environment and returned 95 completions including
+  `AsyncClient`. Markdownlint 0.63.1 reported MD001 and cleared it after a saved
+  fix. Reports are `a-editor-fresh-pass.json` and `a-language-report.json`.
+
+## Rebuilt image and fresh-clone validation on 2026-11-30
+
+- The hostname fix built as
+  `/nix/store/0f387rg0wbxqqjmw03agn79c5lqiw0rg-nixos-disk-image`.
+  `qemu-img check` found zero errors. The image SHA-256 is
+  `59f95ed1e72049d0edad1a81790cbd902871128238e552de67b327d81a2a4f34`.
+  The previous image and its root remain available.
+- Two new 2-vCPU, 4096 MiB clones used fresh overlays, seeds and pinned host
+  keys on loopback ports 2432 and 2433. The per-clone SSH, privilege,
+  rootless Docker and project setup checks passed again. After clean reboot,
+  clone B retained its assigned hostname, pinned host key, rotated login key
+  and project credentials. The revoked login key stayed rejected. Both
+  systemd managers reported zero failed units.
+- With a temporary IPv4 DNS relay to the existing host resolver, clone A's
+  fresh locked Python setup took 18 s and the cold Compose pull, build and
+  startup took 222 s. Both HTTP health endpoints answered and the full API,
+  OpenObserve delivery, logging outage and independent service recovery
+  exercise passed. The guest reported 1406 MiB available RAM and 5.5 GiB used
+  on its root filesystem immediately after startup. Workspace and editor
+  setup overlapped part of this run on the local KVM host.
+- Desktop VS Code opened the rebuilt clone and saved a source edit. The
+  language probe passed with the recommended Marketplace extensions and
+  reproduced the Python and Markdown checks above. An integrated terminal
+  launched the Compose command and confirmed that all four services were
+  running. The first terminal probe timed out while sending a command to an
+  interactive shell. The passing probe supplied the command as a shell
+  argument when creating the terminal. VS Code forwarded guest ports 8080
+  and 5080 to host loopback ports 8081 and 5081. Host requests returned both
+  health responses and the rebuilt clone's own API record.
+- After a clean reboot, clone A accepted its pinned SSH identity in 31 s and
+  both endpoints were healthy in 32 s through Docker's restart policies. The
+  assigned hostname, project credentials, database records, OpenObserve
+  events, four `linux/amd64` images, saved source and installed editor server
+  persisted. Both systemd managers reported zero failed units.
+- The existing desktop window's automatic reconnect did not produce a new
+  passing report. Opening the workspace explicitly from a clean local VS Code
+  profile reused the guest's cached server and extensions. A fresh integrated
+  terminal and forwarding report passed, and host HTTP requests again returned
+  both health responses and the saved record. Evidence is in
+  `a-editor-reconnect.json` and `a-reconnect-http.log`.
+- The offline Python lock check and all four application unit tests passed
+  in the rebuilt guest. Both test pairs powered off cleanly. Their overlays,
+  NoCloud seeds and separate firmware variable stores are retained locally.
+  `qemu-img check` found zero errors in all four overlays after shutdown.
+
+## Resume and verify
+
+Use `.scratch/classroom-image-hostname/classroom-nixos.qcow2` as the read-only
+backing image for new QEMU testing. If the image needs to be rebuilt, run the
+following on an x86-64 KVM builder with Nix daemon access and access to the
+signed cache.
+
+```sh
+XDG_CACHE_HOME="$PWD/.scratch/nix-cache" \
+  nix --extra-experimental-features nix-command build --print-build-logs \
+  --file classroom-vm/default.nix image --out-link .scratch/classroom-image-hostname
+```
+
+Create fresh overlays, seeds, firmware variable stores and SSH keys for new
+tests. The [README](README.md#boot-a-local-qemu-clone) has the portable recipe.
+The independent first and rebuilt test pairs are in the ignored
+`.scratch/classroom-smoke/` and `.scratch/classroom-hostname-smoke/`
+directories. Keep both local because they contain test identities and disks.
+Build logs, test helpers and first-image results are in the first
+directory. The rebuilt clone's serial logs, SSH verification, rotation log,
+Compose log and desktop profile are in the second. The remaining acceptance
+work is tracked in [the plan](../plan.md).

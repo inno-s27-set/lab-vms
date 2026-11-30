@@ -1,5 +1,10 @@
 # Build and validation
 
+This runbook covers the paused Go Unkernel and Unkernel laptop prototypes.
+Resume this build and launch workflow only when the user explicitly resumes
+Unkernel work. Use the [classroom QEMU/KVM instructions](../../classroom-vm/README.md)
+for current guest tests.
+
 ## Reproducible source build
 
 From the umbrella repository, with Nix and a native or configured remote

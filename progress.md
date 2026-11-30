@@ -1,11 +1,46 @@
 # Lab integration handoff
 
 Updated 2026-11-30 Moscow. Earlier evidence retains its original timestamps.
-Read [the current continuation procedure](handoff.md), `plan.md` and
-`lab/VALIDATION.md` first. The detailed earlier session record below
-is historical; the current state here and in `handoff.md` supersedes it.
+Read [the active plan](plan.md), [the continuation handoff](handoff.md) and
+[classroom validation](classroom-vm/VALIDATION.md) first.
 
 ## Executive state
+
+- **Active test workflow.** Use QEMU/KVM for local classroom guest tests.
+  Go Unkernel and Unkernel work is postponed until the user explicitly resumes
+  it. Leave the old runtimes, launchers and retained guests idle. The earlier
+  Unkernel results and run procedures below are historical.
+- **Local classroom QEMU validation (2026-11-30).** The original image
+  exposed a hostname reset on reboot. The rebuilt image at
+  `.scratch/classroom-image-hostname/classroom-nixos.qcow2` lets NoCloud own
+  the hostname and passed `qemu-img check`. Two fresh x86-64 clones with
+  2 vCPUs and 4 GiB each passed SSH isolation, privilege and rootless Docker
+  checks. Clone B retained the assigned hostname and rotated SSH access
+  across a reboot. The first image's SSH jail enforced an nftables ban.
+- **Compose, desktop and persistence.** Clone A built the pinned stack from
+  scratch in 222 s using a temporary IPv4 DNS relay to the host resolver.
+  The full API, database and OpenObserve exercise passed. Desktop VS Code
+  saved a remote edit, checked Python and Markdown language features,
+  listed all four services in the integrated terminal and forwarded both
+  HTTP ports. After reboot, pinned SSH returned in 31 s and the auto-started
+  stack was healthy in 32 s. Records, events, images, source and editor
+  server persisted. Explicit desktop reconnection reused the guest server
+  and served both forwarded endpoints. All four application tests passed,
+  both systemd managers reported zero failed units, and both test pairs were
+  powered off cleanly.
+  [Classroom validation](classroom-vm/VALIDATION.md)
+
+## Open work
+
+Confirm the department's target platform, provisioning and network with IT.
+Select a supported NixOS release for the course term, then validate the image
+and first-use resource demand on that platform. See [plan.md](plan.md).
+
+The Unkernel laptop prototype's full cold/cached editor and browser workflow,
+one-CPU/SMP comparison, 8 GB capacity test and Windows/macOS validation are
+deferred. Their evidence stays in [the laptop validation log](lab/VALIDATION.md).
+
+## Archived evidence — Unkernel laptop prototype
 
 - **Go Unkernel three-CPU trial (2026-11-30 UTC).** The local Go checkpoint
   `0656b85` adds one kernel instance per guest CPU with shared memory,
@@ -335,9 +370,9 @@ Desktop Remote-SSH/Python tooling, total-host memory, 8 GB usability,
 Windows/macOS and cgroup enforcement have not been tested with Go. The agreed
 student runtime and all acceptance gates in `plan.md` remain unchanged.
 
-## Current artifacts and evidence
+## Archived Unkernel artifacts and evidence
 
-| Path | Current meaning |
+| Path | Role at the time |
 | --- | --- |
 | `handoff.md` | Exact resume commands, failure caveats, build/shutdown/editor procedures, hashes and next steps |
 | `handoff/rebuild-smp-20261129.md` | Archived predecessor: pinned QEMU/Nix/source paths and rebuild provenance |
@@ -478,7 +513,7 @@ below.
   host `http://127.0.0.1:8080/health` returned 200 and
   `http://127.0.0.1:5080/healthz` returned 200.
 
-## How to reproduce the editor test next session
+## Archived Unkernel editor reproduction
 
 1. Restart the retained instance in a persistent background job:
    `cd .scratch/lab-bundle && node launcher.mjs --instance
@@ -517,17 +552,7 @@ below.
    This is test infrastructure, not the student path (Ctrl+C in the launcher).
    Wait for `Guest powered off; disk writes flushed.` and launcher exit 0.
 
-## Open work
-
-The remaining tasks and their acceptance criteria now live only in
-[`plan.md`](plan.md): fresh-instance student Remote-SSH path with Marketplace
-Python/Pylance, capacity and Windows/macOS checks,
-bundle rebuild with the accumulated source additions, and the resulting
-record/checkpoint updates. Use the reproduction recipe above to retest the
-editor path, and keep `VALIDATION.md`, the lab README and this handoff current
-as results arrive. Do not push or publish.
-
-## Working tree and authorization
+## Historical working tree and authorization
 
 - The user authorized file edits, builds, local tests and local checkpoint
   commits earlier; do not push or publish. The latest user instruction was to
