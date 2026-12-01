@@ -1,5 +1,7 @@
 > Historical archive: paths and commands below describe the earlier Node lab.
 > Current source is `lab/`; use `lab/maintainer/README.md` for Go builds.
+> The rebuilt `rzgq1x9y…` output and its GC root were retired on 2026-12-01
+> Moscow. The retained `lab-bundle-two-cpu` output has the same root image.
 
 # Handoff — lab rebuild and two-CPU validation
 

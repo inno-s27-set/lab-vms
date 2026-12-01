@@ -190,7 +190,9 @@ Pylance, markdownlint, Debugpy, and Python Environments from the VSIX archives
 shipped in the image. The preloaded image includes the installed extensions.
 Subsequent connections reuse the extensions in the guest profile.
 
-Run these commands in the remote terminal.
+Start the exercise in the remote terminal. The first run downloads the
+pinned container images and Python dependencies. Services you leave running
+come back after a guest reboot.
 
 ```sh
 cd ~/lab

@@ -15,10 +15,6 @@ These are the NixOS 26.11 beta templates used for the local trials.
   The image build installs the matching server, bootstrap and five course
   extensions into the student's profile.
   [Build, pin refresh and test recipe](classroom-vm/README.md#optional-vs-code-server-preload)
-- Earlier first-boot preload image at
-  `.scratch/classroom-image-26.11-beta-vscode-preload/classroom-nixos.qcow2`.
-  Its first boot installed the matching server, bootstrap and five course
-  extensions as `student` before SSH started.
 
 The build-time trial uses `.scratch/classroom-baked-benchmark.6FsZx1/`.
 Its `compare.sh` runner checks the installed profile against the Nix build
@@ -34,14 +30,17 @@ uses `/usr/bin/code` (1.141.0 Stable). All use Remote-SSH 0.128.0 with Exec
 Server enabled. The matching preload disables desktop downloads to prove
 reuse. The standard image and mismatched desktop allow desktop downloads.
 
-The earlier reports, timings, overlays and runner scripts are under
+The earlier first-boot preload installed the matching server, bootstrap and
+five course extensions as `student` before SSH started. That base and its
+three overlays were retired on 2026-12-01 Moscow. The reports, timings,
+standard-image overlay and runner scripts are under
 `.scratch/classroom-ready-benchmark.MkLw9O/`. The runners use `boot.sh`,
 `check-preload.sh` and `desktop.sh` from `.scratch/classroom-preload.p8vJap/`.
-To repeat, copy the runner scripts into a new suite and use fresh directories,
-unused loopback ports, new NoCloud seeds and keys, and private UEFI firmware
-variables. Keep the benchmark overlays and the older interrupted overlay as
-evidence. Run from the repository root with host KVM, loopback SSH and desktop
-access. Retain the backing image GC roots.
+To repeat the first-boot trial, rebuild its historical template and copy the
+runner scripts into a new suite. Use fresh directories, unused loopback ports,
+new NoCloud seeds and keys, and private UEFI firmware variables. Run from the
+repository root with host KVM, loopback SSH and desktop access. Retain the GC
+roots for any backing images used by preserved overlays.
 
 # Archived continuation — Go Unkernel CPU count
 
@@ -110,12 +109,12 @@ network access outside the restricted sandbox is required. Never print
   `.scratch/gcroots/lab-bundle-go-standalone`. ARM handler removed. Fresh
   readiness 19.6 s; clean cold Compose pull/build/start 193.209 s. Full real
   database/event/outage/service recovery passes.
-- Final documentation repack:
-  `7hmkim4r6dl3js4wfn67p4q8kx5i260p-unkernel-nixos-lab`, GC root
-  `.scratch/gcroots/lab-bundle-go-validated`, prepared copy
+- The final documentation repack's Nix output
+  `7hmkim4r6dl3js4wfn67p4q8kx5i260p-unkernel-nixos-lab` was retired on
+  2026-12-01 Moscow. Its prepared copy is
   `.scratch/lab-go-validated bundle/`. Only README/validation text differs;
   every other checksum, including root image and native runner, matches the
-  tested copy. Do not launch it while the current guest owns the forwarded ports.
+  tested copy.
   `.scratch/evidence/go-standalone-final-report.json` records the comparisons
   and ten passing reports. Both temporary build handlers were removed.
 - Fresh default desktop editor, interpreter/native imports/definition/completion
@@ -279,7 +278,6 @@ paths, evidence and the runner deadline before starting another guest.
 | Path | Meaning |
 | --- | --- |
 | `.scratch/gcroots/lab-bundle` | Original tested `ms6qjsj…` bundle |
-| `.scratch/gcroots/lab-bundle-rebuilt` | Earlier rebuilt `rzgq1x9y…` bundle |
 | `.scratch/gcroots/lab-bundle-two-cpu` | Current tested `k2ydn227…` bundle |
 | `.scratch/lab-bundle-two-cpu/` | Writable current wrapper, installed dependency, all checksums verified |
 | `.scratch/lab-bundle-two-cpu/instances/fresh-default/` | **Primary continuation instance**, stopped; 16 GiB sparse disk (~3.6 GiB allocated), installed server/extensions/.venv and Docker stack |

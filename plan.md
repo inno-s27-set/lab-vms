@@ -4,9 +4,10 @@
 
 Validate the IT-managed classroom lab on the department's target platform.
 The classroom proof of concept now targets NixOS 26.11 beta with 2 vCPUs,
-4 GiB RAM, rootless Docker and per-clone NoCloud provisioning. Desktop
-extension installation and language features passed on the beta image. The
-full local Compose and editor workflow used the earlier 26.05 image.
+4 GiB RAM, rootless Docker and per-clone NoCloud provisioning. The full local
+Compose exercise and desktop language checks passed in separate trials on
+the beta image. The combined Compose and desktop workflow used the earlier
+26.05 image.
 [Classroom validation](classroom-vm/VALIDATION.md)
 
 Go Unkernel and Unkernel work is postponed until the user explicitly resumes

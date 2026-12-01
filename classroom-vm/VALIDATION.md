@@ -3,6 +3,32 @@
 The prototype targets x86-64 Linux on QEMU/KVM with UEFI, 2 vCPUs, 4096 MiB
 RAM, and a 20 GiB virtual disk. IT's production hypervisor is unspecified.
 
+## Full Compose exercise on NixOS 26.11 beta on 2026-12-01 Moscow
+
+- A fresh clone of the standard VSIX image used x86-64 UEFI QEMU/KVM 8.2.2,
+  2 vCPUs, 4096 MiB RAM and pinned loopback SSH. `lab-init` set up the shared
+  project for `student`. Rootless Docker 29.9.3 and Compose 5.7.1 rendered
+  the project, and the clone had no project containers before the first `up`.
+- The default QEMU DNS path failed on the first pull. Direct queries to
+  `1.1.1.1` timed out on UDP and TCP port 53, and HTTPS to that IP also timed
+  out. A temporary IPv4 DNS relay to the host resolver enabled the pinned
+  pulls and build.
+- Starting with an empty Docker image list, `docker compose up --build -d`
+  and both loopback HTTP health checks took 207.5 s. All four Compose images
+  reported `linux/amd64`. Immediately after startup, the guest reported
+  2918 MiB of available RAM and 4.7 GiB used on its root filesystem. This run
+  used SSH without a desktop editor session.
+- Through Caddy, FastAPI created and listed PostgreSQL records and emitted
+  events searchable in OpenObserve. A logging outage preserved database
+  writes, and OpenObserve, Caddy and the app recovered through Compose.
+- After a reboot, both endpoints were healthy in 27.8 s without another
+  `docker compose up`. Records, events, images and a source edit persisted.
+  The temporary DNS relay was gone and both systemd managers had zero failed
+  units.
+
+The clone powered off cleanly and `qemu-img check` found no errors. Logs and
+the test overlay are in `.scratch/classroom-compose-26.11.tw9CdM/`.
+
 ## Build-time VS Code preload on 2026-12-01 Moscow
 
 The optional image now ships the installed VS Code Server, Remote-SSH
@@ -361,8 +387,6 @@ wheel set and the existing `uv.lock` on each clone.
 
 Use `.scratch/classroom-image-26.11-beta-vscode-baked/classroom-nixos.qcow2`
 as the read-only backing image when repeating the build-time preload checks.
-The historical first-boot preload image is
-`.scratch/classroom-image-26.11-beta-vscode-preload/classroom-nixos.qcow2`.
 The [optional preload build and refresh procedure](README.md#optional-vs-code-server-preload)
 and [continuation handoff](../handoff.md) cover those trials. For standard-image
 testing, use `.scratch/classroom-image-26.11-beta-vscode/classroom-nixos.qcow2`.
@@ -376,13 +400,14 @@ XDG_CACHE_HOME="$PWD/.scratch/nix-cache" \
 
 Create fresh overlays, seeds, firmware variable stores and SSH keys for new
 tests. The [README](README.md#boot-a-local-qemu-clone) has the portable recipe.
-The beta image used before bundling VSIX files remains at
-`.scratch/classroom-image-26.11-beta/classroom-nixos.qcow2`.
-The 26.05 image remains at `.scratch/classroom-image-hostname/classroom-nixos.qcow2`.
-Its independent first and rebuilt test pairs are in the ignored
-`.scratch/classroom-smoke/` and `.scratch/classroom-hostname-smoke/`
-directories. Keep both local because they contain test identities and disks.
-Build logs, test helpers and first-image results are in the first
-directory. The rebuilt clone's serial logs, SSH verification, rotation log,
-Compose log and desktop profile are in the second. The remaining acceptance
-work is tracked in [the plan](../plan.md).
+The 26.05 full-workflow baseline is at
+`.scratch/classroom-image-hostname/classroom-nixos.qcow2`. Its rebuilt test
+pair, serial logs, SSH verification, rotation log, Compose log and desktop
+profile are in `.scratch/classroom-hostname-smoke/`. Keep that directory local
+because it contains test identities and disks.
+
+On 2026-12-01 Moscow, the original 26.05 base, the beta base used before
+bundling VSIX files and the first-boot preload base were retired with their
+seven test overlays. Build logs, test helpers and first-image results are
+still in `.scratch/classroom-smoke/`. The remaining acceptance work is tracked
+in [the plan](../plan.md).

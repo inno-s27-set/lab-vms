@@ -10,6 +10,21 @@ Read [the active plan](plan.md), [the continuation handoff](handoff.md) and
   Go Unkernel and Unkernel work is postponed until the user explicitly resumes
   it. Leave the old runtimes, launchers and retained guests idle. The earlier
   Unkernel results and run procedures below are historical.
+- **Full Compose exercise on NixOS 26.11 beta (2026-12-01 Moscow).** A fresh
+  standard 2-vCPU, 4-GiB KVM clone built and started the four-service stack
+  in 207.5 s using a temporary IPv4 relay to the host resolver. Default QEMU
+  DNS failed and direct Cloudflare DNS timed out. PostgreSQL writes,
+  OpenObserve event search and service recovery passed. The services came
+  back automatically after reboot, with both endpoints healthy in 27.8 s
+  and data preserved. [Classroom validation](classroom-vm/VALIDATION.md#full-compose-exercise-on-nixos-2611-beta-on-2026-12-01-moscow)
+- **Local image retirement (2026-12-01 Moscow).** Removing seven test QCOW2
+  overlays freed 7.26 GiB. Nix garbage collection then removed 69 store paths
+  and freed another 8.7 GiB. The retired images were the original 26.05 image,
+  the 26.11 beta before VSIX bundling and the first-boot preload image. The
+  superseded `lab-bundle-rebuilt` and `lab-bundle-go-validated` outputs shared
+  their root images with retained Unkernel outputs. The two current classroom
+  templates and the 26.05 hostname baseline remain available.
+  [Image paths and evidence](classroom-vm/VALIDATION.md#resume-and-verify)
 - **Build-time VS Code preload (2026-12-01 Moscow).** The optional QEMU image
   now ships the installed server, bootstrap and five pinned extensions. A
   fresh 2-vCPU, 4-GiB KVM clone reached authenticated SSH in 22.0 s, matching
@@ -38,8 +53,8 @@ Read [the active plan](plan.md), [the continuation handoff](handoff.md) and
   [Classroom validation](classroom-vm/VALIDATION.md#catalog-pinned-vs-code-extensions-on-2026-12-01-moscow)
 - **Classroom NixOS 26.11 beta (2026-12-01 Moscow).** The classroom build has its own
   `26.11beta598.8ffbc60b79e3` pin, selects Linux 7.3.6 and uses 26.11 state
-  defaults for fresh clones. The image at `.scratch/classroom-image-26.11-beta/`
-  passed disk checks, and a fresh 2-vCPU, 4-GiB KVM clone passed NoCloud, SSH,
+  defaults for fresh clones. The original beta image passed disk checks,
+  and a fresh 2-vCPU, 4-GiB KVM clone passed NoCloud, SSH,
   rootless Docker build and reboot checks, Compose rendering and all four app
   unit tests. A second clone passed recursive verification of the running NixOS
   system closure. Both clones powered off cleanly.
@@ -139,19 +154,18 @@ deferred. Their evidence stays in [the laptop validation log](lab/VALIDATION.md)
   pushed or published. Current evidence and hashes are under
   `.scratch/evidence/go-standalone-*`, with editor/Python/hover/browser reports
   named `*-go-standalone*`; see `lab/VALIDATION.md` for conditions.
-- **Final documentation repack verified.** Output
-  `/nix/store/7hmkim4r6dl3js4wfn67p4q8kx5i260p-unkernel-nixos-lab`, protected by
-  `.scratch/gcroots/lab-bundle-go-validated`; prepared writable copy
-  `.scratch/lab-go-validated bundle/`. Every checksum verifies. Its only changes
-  from the tested prepared bundle are `README.md` and `VALIDATION.md`; all
-  executable/source/image inputs match. Root SHA-256
+- **Final documentation repack verified.** The retired Nix output was
+  `/nix/store/7hmkim4r6dl3js4wfn67p4q8kx5i260p-unkernel-nixos-lab`. The prepared
+  writable copy is `.scratch/lab-go-validated bundle/`. Every checksum verified.
+  Its `README.md` and `VALIDATION.md` differ from the tested prepared bundle.
+  All executable, source and image inputs match. Root SHA-256
   `e0ecebfba6b5e1bb1ea2334ec8bb32aaf9964af3a71a33cdb4f3caa3feaf46a4`,
   native runner SHA-256
   `8727234aa20dd13a80f3dfdafc40be2ab3e48b44519206d7776580b8a6be8533`.
   The second temporary ARM handler was removed. Final evidence report
   `.scratch/evidence/go-standalone-final-report.json` asserts ten passing
-  reports, stack/boot/persistence logs and the clean first shutdown. The active
-  VM still runs from the original tested writable copy, not the repack.
+  reports, stack/boot/persistence logs and the clean first shutdown. The trial
+  used the original tested writable copy.
 - **Source checks and staging.** Seven launcher tests, Go runtime tests, six
   merged Nix checks, Compose validation, Python lock and four application tests
   pass; final whitespace checks pass. No workload/runtime/CPU change was made.
@@ -419,7 +433,7 @@ student runtime and all acceptance gates in `plan.md` remain unchanged.
 | `handoff/rebuild-smp-20261129.md` | Archived predecessor: pinned QEMU/Nix/source paths and rebuild provenance |
 | `.scratch/lab-bundle-two-cpu/instances/fresh-default/` | Primary continuation disk, stopped, ~3.6 GiB allocated; installed server, extensions, .venv, images and four-service stack |
 | `.scratch/lab-bundle/instances/integration/` | Earlier populated disk, stopped; passing SMP/API/event/persistence baseline |
-| `.scratch/gcroots/{lab-bundle,lab-bundle-rebuilt,lab-bundle-two-cpu}` | Protect `ms6q…`, `rzgq…`, `k2yd…`; never GC or remove without protecting outputs |
+| `.scratch/gcroots/{lab-bundle,lab-bundle-two-cpu}` | Protect the retained `ms6q…` and `k2yd…` bundles |
 | `.scratch/evidence/editor-smp-retry.json` | Warm legacy SMP/Compose editor pass, filesystem 86.711 s, complete 147.058 s |
 | `.scratch/evidence/editor-fresh-default.json` | Fresh default edit/terminal pass; probe activation is late, so its 0.198 s filesystem figure is not first-connection duration |
 | `.scratch/evidence/editor-fresh-python.json` | Lighter default reconnect edit/terminal pass, 50.620 s; not a Python-language assertion |
