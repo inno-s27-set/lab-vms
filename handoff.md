@@ -5,26 +5,36 @@ until the user explicitly resumes that work. Do not run the archived commands
 below or restart an Unkernel guest.
 
 Start with [the plan](plan.md), [progress](progress.md) and the
-[ready-VM benchmark](classroom-vm/VALIDATION.md#first-connection-after-it-provisioning-on-2026-12-01-moscow).
+[build-time preload benchmark](classroom-vm/VALIDATION.md#build-time-vs-code-preload-on-2026-12-01-moscow).
 These are the NixOS 26.11 beta templates used for the local trials.
 
 - Standard image with the five pinned VSIX archives at
   `.scratch/classroom-image-26.11-beta-vscode/classroom-nixos.qcow2`.
-- Optional preloaded image at
+- Current optional preload image at
+  `.scratch/classroom-image-26.11-beta-vscode-baked/classroom-nixos.qcow2`.
+  The image build installs the matching server, bootstrap and five course
+  extensions into the student's profile.
+  [Build, pin refresh and test recipe](classroom-vm/README.md#optional-vs-code-server-preload)
+- Earlier first-boot preload image at
   `.scratch/classroom-image-26.11-beta-vscode-preload/classroom-nixos.qcow2`.
   Its first boot installed the matching server, bootstrap and five course
   extensions as `student` before SSH started.
-  [Build, pin refresh and test recipe](classroom-vm/README.md#optional-vs-code-server-preload)
 
-The benchmark measures desktop launch through a passing language report
-after the workspace and locked virtual environment are provisioned.
+The build-time trial uses `.scratch/classroom-baked-benchmark.6FsZx1/`.
+Its `compare.sh` runner checks the installed profile against the Nix build
+output and records boot and desktop timings. `build-on-tmpfs.nix` stages
+temporary image files in the Nix sandbox's RAM-backed filesystem on this
+host. Use a fresh suite and unused ports when repeating the trial.
+
+The earlier first-boot benchmark measures desktop launch through a passing
+language report after the workspace and locked virtual environment are provisioned.
 Authenticated SSH readiness is a separate boot measurement. The first two
 trials use the isolated VS Code 1.148.0 Stable desktop. The additional trial
 uses `/usr/bin/code` (1.141.0 Stable). All use Remote-SSH 0.128.0 with Exec
 Server enabled. The matching preload disables desktop downloads to prove
 reuse. The standard image and mismatched desktop allow desktop downloads.
 
-Reports, timings, overlays and runner scripts are under
+The earlier reports, timings, overlays and runner scripts are under
 `.scratch/classroom-ready-benchmark.MkLw9O/`. The runners use `boot.sh`,
 `check-preload.sh` and `desktop.sh` from `.scratch/classroom-preload.p8vJap/`.
 To repeat, copy the runner scripts into a new suite and use fresh directories,

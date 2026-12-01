@@ -10,7 +10,14 @@ Read [the active plan](plan.md), [the continuation handoff](handoff.md) and
   Go Unkernel and Unkernel work is postponed until the user explicitly resumes
   it. Leave the old runtimes, launchers and retained guests idle. The earlier
   Unkernel results and run procedures below are historical.
-- **VS Code first connection after provisioning (2026-12-01 Moscow).** Fresh
+- **Build-time VS Code preload (2026-12-01 Moscow).** The optional QEMU image
+  now ships the installed server, bootstrap and five pinned extensions. A
+  fresh 2-vCPU, 4-GiB KVM clone reached authenticated SSH in 22.0 s, matching
+  the standard image. VS Code 1.148.0 reused the matching profile with zero
+  downloads and passed language checks in 15.7 s after workspace provisioning.
+  The template uses 3.79 GiB of host disk space, about 740 MiB more than the
+  first-boot preload template. [Build-time benchmark](classroom-vm/VALIDATION.md#build-time-vs-code-preload-on-2026-12-01-moscow)
+- **Earlier first-boot VS Code preload (2026-12-01 Moscow).** Fresh
   2-vCPU, 4-GiB KVM clones were ready before the desktop timer started. The
   preloaded image passed language checks in 23.2 s using VS Code 1.148.0
   Stable and Remote-SSH 0.128.0 with zero server or bootstrap downloads. The

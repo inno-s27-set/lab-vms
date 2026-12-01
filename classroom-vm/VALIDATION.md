@@ -3,6 +3,41 @@
 The prototype targets x86-64 Linux on QEMU/KVM with UEFI, 2 vCPUs, 4096 MiB
 RAM, and a 20 GiB virtual disk. IT's production hypervisor is unspecified.
 
+## Build-time VS Code preload on 2026-12-01 Moscow
+
+The optional image now ships the installed VS Code Server, Remote-SSH
+bootstrap and five pinned extensions in the student's home. The local trial
+used fresh x86-64 UEFI QEMU/KVM clones with 2 vCPUs, 4 GiB RAM, restricted
+guest networking and loopback SSH with pinned host keys.
+
+- From QEMU launch, the build-time preload reached authenticated SSH in
+  22.0 s, matching the standard image's 22.0 s in the same trial. Both clones
+  reported the same running NixOS system path. The earlier preload installed
+  the editor files before SSH during first boot and took 57.6 s in the
+  benchmark below. Each value is one run.
+- With the workspace and locked virtual environment prepared, VS Code 1.148.0
+  Stable and Remote-SSH 0.128.0 with Exec Server enabled passed the desktop
+  language probe in 15.7 s from desktop launch. The client reused the server
+  and bootstrap with zero downloads. The probe checked the project interpreter,
+  native imports, psycopg definition lookup, 95 Python completions and
+  Markdown MD001 detection and clearance after save.
+- The profile matched the build output's directory and symlink layout and
+  all 14,658 file SHA-256 digests. Before desktop launch, the profile was
+  writable by `student`, all five extension versions matched the pins, and
+  the guest had no preload service. Compose rendering, the offline Python
+  lock check and all four app unit tests passed. After closing a stale SSH
+  probe connection, pinned SSH confirmed that a canary in the profile
+  survived a reboot. Both clones powered off cleanly and passed
+  `qemu-img check`.
+- The uncompressed QCOW2 passed `qemu-img check` and used 4,065,673,216 B
+  (3.79 GiB) on the host, about 740 MiB more than the earlier first-boot
+  preload image. Its SHA-256 was
+  `dc0d7425d0a5d413950bfacfeac41c100b0a7670d7315c6de5f39ef3e46fce14`.
+- The local build used `build-on-tmpfs.nix` to put the image builder's staging
+  tree and intermediate raw disk in its private RAM-backed filesystem.
+  Evidence and the staging override are under
+  `.scratch/classroom-baked-benchmark.6FsZx1/`.
+
 ## First connection after IT provisioning on 2026-12-01 Moscow
 
 Each trial used a fresh x86-64 QEMU/KVM clone with 2 vCPUs, 4 GiB RAM,
@@ -324,8 +359,10 @@ wheel set and the existing `uv.lock` on each clone.
 
 ## Resume and verify
 
-Use `.scratch/classroom-image-26.11-beta-vscode-preload/classroom-nixos.qcow2`
-as the read-only backing image when repeating the preload desktop checks.
+Use `.scratch/classroom-image-26.11-beta-vscode-baked/classroom-nixos.qcow2`
+as the read-only backing image when repeating the build-time preload checks.
+The historical first-boot preload image is
+`.scratch/classroom-image-26.11-beta-vscode-preload/classroom-nixos.qcow2`.
 The [optional preload build and refresh procedure](README.md#optional-vs-code-server-preload)
 and [continuation handoff](../handoff.md) cover those trials. For standard-image
 testing, use `.scratch/classroom-image-26.11-beta-vscode/classroom-nixos.qcow2`.

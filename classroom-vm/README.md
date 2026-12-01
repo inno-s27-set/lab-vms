@@ -43,8 +43,8 @@ See [validation status](VALIDATION.md).
 
 ### Optional VS Code Server preload
 
-Build with `vscodePreload` to prepare the server, Remote-SSH bootstrap and
-five course extensions before the first SSH login. The local pin is VS Code
+Build with `vscodePreload` to install the server, Remote-SSH bootstrap and
+five course extensions in the QCOW2 template. The local pin is VS Code
 1.148.0 Stable, commit `661626d0e72f97806550790a98fb87116c9db825`, tested with
 Remote-SSH 0.128.0. The default image build ships the five VSIX archives.
 [Preload pin](vscode-preload-pin.nix)
@@ -53,16 +53,13 @@ Remote-SSH 0.128.0. The default image build ships the five VSIX archives.
 nix --extra-experimental-features nix-command build \
   --file classroom-vm/default.nix \
   --arg vscodePreload 'import ./classroom-vm/vscode-preload-pin.nix' \
-  image --out-link .scratch/classroom-image-26.11-beta-vscode-preload
+  image --out-link .scratch/classroom-image-26.11-beta-vscode-baked
 ```
 
-Nix checks both archive hashes on the builder. On first boot,
-`classroom-vscode-preload.service` extracts the archives and runs
-`lab-install-extensions` as `student`. It publishes the completed profile
-at `/home/student/.vscode-server` and skips provisioning if that profile
-already exists. Inspect the unit with `sudo journalctl -u classroom-vscode-preload`.
-After resolving a provisioning error, restart it with
-`sudo systemctl restart classroom-vscode-preload`.
+Nix checks both archive hashes, extracts the binaries and runs
+`lab-install-extensions` during the image build. A fresh clone starts with a
+writable, student-owned `/home/student/.vscode-server` directory. SSH can start
+as soon as guest SSH provisioning is ready.
 
 To refresh the preload for a new managed Stable desktop, take the version
 and full commit from that client's `code --version` and confirm the channel
@@ -171,9 +168,8 @@ Host course-lab
     IdentitiesOnly yes
 ```
 
-For the managed classroom handoff, IT boots each clone, verifies that the
-preload service completed, and prepares the workspace as `student`. Run these
-commands over SSH on the assigned VM. `lab-init` creates per-VM credentials.
+For the managed classroom handoff, IT boots each clone and prepares the
+workspace as `student` over SSH. `lab-init` creates per-VM credentials.
 
 ```sh
 lab-init
@@ -191,7 +187,7 @@ to match the desktop client.
 On the standard image, run `lab-install-extensions` in the VS Code remote
 terminal, then use **Developer: Reload Window**. The command installs Python,
 Pylance, markdownlint, Debugpy, and Python Environments from the VSIX archives
-shipped in the image. The preloaded image installs these on first boot.
+shipped in the image. The preloaded image includes the installed extensions.
 Subsequent connections reuse the extensions in the guest profile.
 
 Run these commands in the remote terminal.
