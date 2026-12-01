@@ -15,7 +15,7 @@ mkdir -p .scratch
 nix build --file lab/default.nix bundle --out-link .scratch/lab-go-result
 cp -rL --sparse=always .scratch/lab-go-result .scratch/lab-go-bundle
 chmod -R u+w .scratch/lab-go-bundle
-node .scratch/lab-go-bundle/maintainer/prepare.mjs --runtime-source "$PWD/go-unkernel"
+node .scratch/lab-go-bundle/maintainer/prepare.mjs --runtime-source "$PWD/roomette"
 ```
 
 Choose a new bundle destination when repeating this procedure. The Nix output contains the root image and lab source. The preparation step
@@ -31,10 +31,11 @@ The build uses only `lab/` and pinned nixpkgs; personal flake inputs, Home
 Manager and the browser emulator are not required. An x86_64 host needs an
 ARM builder or separately configured binfmt environment for the image build.
 
-The native runner is built against the clean `go-unkernel` submodule at
-`0656b85360b100c99e4052d833d17883c41d1ae7`. Preparation checks that revision
-and rejects tracked changes. Its embedded kernel is SHA-256 pinned in the
-runner and matches `v0.2.0-261128-df6d726`. The Go runtime defaults to one
+The native runner is built against a clean `roomette/` checkout at
+`0656b85360b100c99e4052d833d17883c41d1ae7`, which uses the original Go Unkernel
+module path. Preparation checks that revision and rejects tracked changes.
+Its embedded kernel is SHA-256 pinned in the runner and matches
+`v0.2.0-261128-df6d726`. The Go runtime defaults to one
 guest CPU and allocates 3072 MiB of memory. It uses full disk flushes and its
 embedded sparse 16 GiB data template. No files from upstream `vendor/` trees
 are inputs.

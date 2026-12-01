@@ -1,7 +1,7 @@
 # Isolated Go runtime trial
 
 Maintainer experiment for the existing ARM64 NixOS lab image. It uses the
-local `go-unkernel` checkout through `go.mod`'s replace directive. The tested
+local `roomette/` checkout through `go.mod`'s replace directive. The tested
 revision is `9dbf0440bcf699a2609bb5c070e976868c987286`, kernel release
 `v0.2.0-261128-df6d726`, Go 1.27.3, Linux x86_64. This is not a student launcher
 or authorization to replace the selected runtime.

@@ -10,10 +10,10 @@ the beta image. The combined Compose and desktop workflow used the earlier
 26.05 image.
 [Classroom validation](classroom-vm/VALIDATION.md)
 
-Go Unkernel and Unkernel work is postponed until the user explicitly resumes
-it. Do not build or run their runtimes, launch the laptop bundle, or restart a
-retained Unkernel guest. The laptop bundle's capacity and platform gates are
-recorded in [its validation log](lab/VALIDATION.md).
+Roomette (formerly Go Unkernel) and Unkernel work is postponed until the user
+explicitly resumes it. Do not build or run their runtimes, launch the laptop
+bundle, or restart a retained Unkernel guest. The laptop bundle's capacity and
+platform gates are recorded in [its validation log](lab/VALIDATION.md).
 
 ## Remaining work
 

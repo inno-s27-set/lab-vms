@@ -25,4 +25,4 @@ require (
 	gvisor.dev/gvisor v0.0.0-20260413194555-9680d69bf798 // indirect
 )
 
-replace github.com/adrianliechti/go-unkernel => ../../go-unkernel
+replace github.com/adrianliechti/go-unkernel => ../../roomette

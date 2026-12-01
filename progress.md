@@ -7,9 +7,11 @@ Read [the active plan](plan.md), [the continuation handoff](handoff.md) and
 ## Executive state
 
 - **Active test workflow.** Use QEMU/KVM for local classroom guest tests.
-  Go Unkernel and Unkernel work is postponed until the user explicitly resumes
-  it. Leave the old runtimes, launchers and retained guests idle. The earlier
-  Unkernel results and run procedures below are historical.
+  Roomette (formerly Go Unkernel) and Unkernel work is postponed until the user
+  explicitly resumes it. The Go runtime checkout is now `roomette/`, and the
+  archived laptop bundle still uses revision `0656b85`. Leave the old runtimes,
+  launchers and retained guests idle. The earlier Unkernel results and run
+  procedures below are historical.
 - **Full Compose exercise on NixOS 26.11 beta (2026-12-01 Moscow).** A fresh
   standard 2-vCPU, 4-GiB KVM clone built and started the four-service stack
   in 207.5 s using a temporary IPv4 relay to the host resolver. Default QEMU
@@ -369,9 +371,9 @@ was tested. No student runtime change or acceptance is implied.
 ### Earlier stack and persistence trial
 
 The user explicitly requested trying `adrianliechti/go-unkernel` and permitted
-editing that repository if necessary. Their clone is the root `go-unkernel`
-submodule at `9dbf0440bcf699a2609bb5c070e976868c987286`; no runtime source edits
-were necessary. An extra clone created before that clarification remains at
+editing that repository if necessary. The root submodule, now `roomette/`, was
+at `9dbf0440bcf699a2609bb5c070e976868c987286`; no runtime source edits were
+necessary. An extra clone created before that clarification remains at
 `.scratch/go-unkernel/` and was not used for these builds.
 
 Conditions: Linux x86_64, Intel i7-1165G7, 31.0 GiB host RAM, Go 1.27.3,

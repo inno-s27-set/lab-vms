@@ -1,8 +1,8 @@
 # Current continuation — QEMU classroom VM
 
-Use QEMU/KVM for classroom guest tests. Go Unkernel and Unkernel are postponed
-until the user explicitly resumes that work. Do not run the archived commands
-below or restart an Unkernel guest.
+Use QEMU/KVM for classroom guest tests. Roomette (formerly Go Unkernel) and
+Unkernel are postponed until the user explicitly resumes that work. Do not
+run the archived commands below or restart an Unkernel guest.
 
 Start with [the plan](plan.md), [progress](progress.md) and the
 [build-time preload benchmark](classroom-vm/VALIDATION.md#build-time-vs-code-preload-on-2026-12-01-moscow).

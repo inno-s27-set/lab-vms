@@ -8,5 +8,5 @@
 	path = unkernel-nixos
 	url = https://github.com/VZstless/unkernel-nixos
 [submodule "go-unkernel"]
-	path = go-unkernel
-	url = https://github.com/adrianliechti/go-unkernel
+	path = roomette
+	url = https://github.com/adrianliechti/roomette
