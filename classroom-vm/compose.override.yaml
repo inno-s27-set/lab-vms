@@ -1,5 +1,0 @@
-services:
-  caddy:
-    ports: !override ["127.0.0.1:8080:80"]
-  openobserve:
-    ports: !override ["127.0.0.1:5080:5080"]

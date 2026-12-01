@@ -1,11 +1,13 @@
-# Standalone lab build with an immutable NixOS input. No sibling checkout
-# or personal flake inputs are required.
+# Standalone lab build with an immutable NixOS input. The Node trial uses
+# only the root image and pairs it with the archived runtime inputs.
 {
   nixpkgsPath ? import ./nix/pinned-nixpkgs.nix,
+  nodeCloneFirst ? false,
 }:
 let
   system = import (nixpkgsPath + "/nixos/lib/eval-config.nix") {
     system = "aarch64-linux";
+    specialArgs = { inherit nodeCloneFirst; };
     modules = [ ./nix/configuration.nix ];
   };
   outputs = import ./nix/bundle.nix {
@@ -14,4 +16,4 @@ let
     inherit nixpkgsPath;
   };
 in
-outputs // { inherit system; }
+(if nodeCloneFirst then { inherit (outputs) image; } else outputs) // { inherit system; }

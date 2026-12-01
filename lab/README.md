@@ -1,11 +1,9 @@
 # Unkernel NixOS lab prototype
 
-Source prototype using Go Unkernel. Historical Linux NixOS/Docker/Compose,
-restart and editor measurements are recorded in the validation document; the
-packaged Go launcher has its own validation status there. See
-[validation status](VALIDATION.md) before
-preparing a student handout. Windows, macOS, and the 8 GB laptop target have
-not been validated.
+The instructions below describe the archived Go Unkernel prototype.
+The current course target uses four-vCPU Node Unkernel. See the
+[Node Unkernel trial](VALIDATION.md#four-vcpu-node-unkernel-trial--2026-12-01-moscow)
+and [course plan](../plan.md) for validation and remaining work.
 
 ## Start a prepared bundle
 

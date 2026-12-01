@@ -2,10 +2,11 @@
 # This is a source check; it does not build or boot the guest.
 {
   nixpkgsPath ? null,
+  nodeCloneFirst ? false,
 }:
 let
   lab = import ../default.nix (
-    if nixpkgsPath == null then { } else { inherit nixpkgsPath; }
+    { inherit nodeCloneFirst; } // (if nixpkgsPath == null then { } else { inherit nixpkgsPath; })
   );
   inherit (lab.system) config;
   inherit (lab.system.pkgs) lib;
@@ -18,7 +19,8 @@ let
       config.systemd.services.docker.environment.DOCKER_BUILDKIT_RUNC_COMMAND
       == config.virtualisation.docker.daemon.settings.runtimes.lab-crun.path;
     nixosAssertions = builtins.all (assertion: assertion.assertion) config.assertions;
-    labTransportOnly = builtins.attrNames transportServices == [ ];
+    labTransportOnly = builtins.attrNames transportServices == lib.optional nodeCloneFirst "lab-control";
+    exerciseProvisioning = (config.environment.etc ? "lab/example") == (!nodeCloneFirst);
     noPersonalSession =
       !(builtins.hasAttr "emulator-terminal" config.systemd.services)
       && !(builtins.hasAttr "home-manager-om" config.systemd.services)
@@ -52,5 +54,5 @@ else
   {
     passed = builtins.attrNames checks;
     system = config.system.build.toplevel.drvPath;
-    bundle = lab.bundle.drvPath;
   }
+  // (if nodeCloneFirst then { image = lab.image.drvPath; } else { bundle = lab.bundle.drvPath; })

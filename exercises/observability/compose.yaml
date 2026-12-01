@@ -1,0 +1,82 @@
+name: course-observability
+x-logs: &logs
+  driver: json-file
+  options: {max-size: "5m", max-file: "2"}
+services:
+  caddy:
+    image: caddy:2.10.2@sha256:c3d7ee5d2b11f9dc54f947f68a734c84e9c9666c92c88a7f30b9cba5da182adb
+    ports: ["127.0.0.1:8080:80"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro"]
+    depends_on:
+      app: {condition: service_healthy}
+    restart: unless-stopped
+    logging: *logs
+  app:
+    build: ./app
+    environment:
+      PGHOST: postgres
+      PGDATABASE: lab
+      PGUSER: student
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Run python3 setup.py to create .env}
+      OPENOBSERVE_URL: http://openobserve:5080/api/default/lab/_json
+      OPENOBSERVE_EMAIL: ${ZO_ROOT_USER_EMAIL:?Run python3 setup.py to create .env}
+      OPENOBSERVE_PASSWORD: ${ZO_ROOT_USER_PASSWORD:?Run python3 setup.py to create .env}
+    volumes: ["./app:/app"]
+    depends_on:
+      postgres: {condition: service_healthy}
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import socket;
+          s=socket.create_connection(('127.0.0.1',8000),timeout=5);
+          s.sendall(b'GET /health HTTP/1.0\r\nHost: localhost\r\n\r\n');
+          assert s.makefile('rb').readline().split()[1] == b'200'
+      interval: 10s
+      timeout: 30s
+      retries: 30
+      start_period: 120s
+    restart: unless-stopped
+    logging: *logs
+  postgres:
+    image: postgres:17.6@sha256:00bc86618629af00d2937fdc5a5d63db3ff8450acf52f0636ec813c7f4902929
+    environment:
+      POSTGRES_DB: lab
+      POSTGRES_USER: student
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python3 setup.py to create .env}
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "work_mem=2MB", "-c", "max_connections=20"]
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U student -d lab"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+    logging: *logs
+  openobserve:
+    image: public.ecr.aws/zinclabs/openobserve:v1.2.0@sha256:896361d533cac56ef346d940b1ddd6664e04d5f9606bd80b4a2e28069a33020e
+    environment:
+      ZO_ROOT_USER_EMAIL: ${ZO_ROOT_USER_EMAIL:?Run python3 setup.py to create .env}
+      ZO_ROOT_USER_PASSWORD: ${ZO_ROOT_USER_PASSWORD:?Run python3 setup.py to create .env}
+      ZO_DATA_DIR: /data
+      ZO_LOCAL_MODE: "true"
+      ZO_TELEMETRY: "false"
+      ZO_MEM_TABLE_MAX_SIZE: "64"
+      ZO_MAX_FILE_SIZE_IN_MEMORY: "16"
+      ZO_MEM_TABLE_BUCKET_NUM: "1"
+      ZO_MEMORY_CACHE_ENABLED: "false"
+      ZO_MEMORY_CACHE_MAX_SIZE: "32"
+      ZO_MEMORY_CACHE_DATAFUSION_MAX_SIZE: "128"
+      ZO_DISK_CACHE_ENABLED: "false"
+      ZO_QUERY_THREAD_NUM: "1"
+      ZO_FILE_MOVE_THREAD_NUM: "1"
+      ZO_FILE_MERGE_THREAD_NUM: "1"
+    ports: ["127.0.0.1:5080:5080"]
+    volumes: ["openobserve:/data"]
+    restart: unless-stopped
+    logging: *logs
+volumes:
+  postgres:
+  openobserve:

@@ -1,7 +1,107 @@
 # Classroom VM validation
 
-The prototype targets x86-64 Linux on QEMU/KVM with UEFI, 2 vCPUs, 4096 MiB
-RAM, and a 20 GiB virtual disk. IT's production hypervisor is unspecified.
+The current target is x86-64 Linux on QEMU/KVM with UEFI, 4 vCPUs, 4096 MiB
+RAM, and a 20 GiB virtual disk. Earlier trials used 2 vCPUs. IT's production
+hypervisor is unspecified.
+
+## Four-vCPU QEMU baseline on 2026-12-01 Moscow
+
+A fresh overlay of the earlier 26.11 beta VSIX image booted under QEMU/KVM
+with 4 vCPUs and 4096 MiB RAM. The QEMU process inherited affinity to four
+host CPU threads. Authenticated SSH took **33.2 s**. CPUs `0-3` were online
+and accepted affinity, Docker 29.9.3 reported four CPUs and rootless mode,
+and Compose 5.7.1 was available. Both systemd managers had zero failed units.
+The guest powered off cleanly and its overlay passed `qemu-img check`.
+This baseline used the image with the bundled exercise.
+Evidence is in `.scratch/classroom-four-cpu-smoke.1JWUbY/guest/`.
+
+## Clone-first classroom image on 2026-12-01 Moscow
+
+- The standalone `exercises/observability` Git bundle was cloned locally.
+  On the Linux host with CPython 3.13.12 and the cached wheel set, `setup.py`
+  created mode `0600` credentials, kept them byte-for-byte on rerun, and
+  synced the locked environment. The lock check and four app unit tests
+  passed. Docker Compose 2.36.2 rendered `course-observability` with exactly
+  two published ports, `127.0.0.1:8080` and `127.0.0.1:5080`.
+- The shared module evaluated against the classroom nixpkgs pin with a
+  sample existing VM configuration. Its hostname, SSH port and 26.05
+  `system.stateVersion` were preserved. The configuration evaluated with
+  student SSH keys, local forwarding, rootless Docker and lingering enabled.
+  The optional QEMU image with the VS Code preload also evaluated.
+- The standard clone-first QCOW2 built at
+  `/nix/store/q8xjn8pqslacjnwb7k3adpgnj4vyi9vz-nixos-disk-image`.
+  The GC root is `.scratch/classroom-image-clone-first`.
+  `qemu-img check` found zero errors. The SHA-256 is
+  `a367bbd2f097bb14c869ee238f5a9969824b5dc7a524bd64b54614451681f301`.
+  The build emitted LKL directory-read diagnostics. Recursive verification
+  passed for all 735 paths in the running guest closure.
+- The standard clone booted under KVM with x86-64, 4 vCPUs, 4096 MiB RAM
+  and host affinity to CPU threads 0–3. Pinned SSH took **19.9 s**.
+  CPUs `0–3` accepted affinity, rootless Docker and Compose 5.7.1 were
+  available, and the student home contained no exercise checkout or
+  bundled example. The Docker image cache started empty.
+- The default QEMU DNS check failed on this host. A temporary IPv4 relay
+  to the host resolver enabled HTTPS to both registries, downloads of the
+  locked PyPI packages, and `git ls-remote` against a public GitHub repository.
+  The exercise itself was cloned from a local Git bundle in the desktop
+  VS Code 1.148.0 / Remote-SSH 0.128.0 integrated terminal. The setup rerun,
+  Compose render, lock check and four app unit tests passed.
+- The initial offline wheel test failed because the locked URL was absent
+  from uv's cache. Two terminal attempts were interrupted. The temporary
+  relay expired during an SSH retry, and concurrent diagnostic desktop
+  windows later exhausted guest memory and the kernel killed rootless
+  Docker. After a guest reboot, a single isolated window with Copilot
+  disabled started Compose from its integrated terminal. The four-service
+  build and both health endpoints took **249.4 s** with partial registry
+  layers cached from those attempts.
+- PostgreSQL records and their OpenObserve events survived Compose down/up.
+  The test verified AMD64 images, logging and service recovery, and all
+  three endpoints through one VS Code connection. The second checkout
+  served port 8181 alongside the first exercise's ports 8080 and 5080.
+  The five pinned editor extensions installed through the explicit server
+  CLI.
+- The first clone language probe still checked the old workspace at
+  activation. After correcting its entry point and closing the older
+  diagnostic windows, one isolated VS Code 1.148.0 window on the prepared
+  checkout passed in **7.7 s from probe activation**. It selected
+  `.venv/bin/python`, imported the locked dependencies, resolved
+  `psycopg.AsyncConnection` into the checkout's `.venv`, returned 95
+  completions including `AsyncClient`, and detected and cleared Markdown
+  MD001 after save. This measurement used the installed server, extensions,
+  and Python environment.
+- After a new guest boot, strict SSH host-key verification passed. Both
+  Git revisions and the sampled source hashes matched. The first
+  stack's endpoints, PostgreSQL record, matching OpenObserve event and
+  image IDs passed **26.7 s** after the reboot check began. Docker remained
+  rootless and both systemd managers had zero failed units. The second
+  exercise served port 8181 after a manual `docker compose up -d`. The
+  temporary DNS relay was absent. The guest powered off cleanly and
+  `qemu-img check` reported zero errors in the overlay.
+
+Evidence is in `.scratch/course-clone-first.rIyRIq/guest/`, including
+`closure-verification.log`, `outbound-access.log`, `oom-diagnostics.log`,
+`persist-and-forward.log`, `forwarded-report.json`,
+`language-resumed-report.json` and `final-overlay-check.log`.
+[Reproduction](../handoff.md#repeat-the-clone-first-validation)
+
+## Optional VirtioFS import on 2026-12-01 Moscow
+
+A fresh x86-64 KVM clone used the clone-first QCOW2, four vCPUs, 4096 MiB
+RAM and its own NoCloud seed and overlay. The host ran QEMU 8.2.2 with
+shared memfd guest memory and a `vhost-user-fs-pci` device. Virtiofsd
+1.14.0 served a synthetic host folder with `--readonly` and its default
+namespace sandbox over a private Unix socket.
+
+The admin mounted `course-import` at `/run/course-import` with
+`ro,nosuid,nodev,noexec`. The student copied the fixture into their home
+and its SHA-256 matched the host file. A guest root write failed with
+`Read-only file system`, and no new file appeared on the host. The admin
+unmounted the share, the guest powered off cleanly, the backend exited
+and `qemu-img check` reported zero errors. This tested an optional
+read-only import on one Linux host.
+
+Evidence and the host-specific boot command are in
+`.scratch/classroom-virtiofs.aV1Ff5/`.
 
 ## Full Compose exercise on NixOS 26.11 beta on 2026-12-01 Moscow
 
@@ -388,14 +488,14 @@ wheel set and the existing `uv.lock` on each clone.
 Use `.scratch/classroom-image-26.11-beta-vscode-baked/classroom-nixos.qcow2`
 as the read-only backing image when repeating the build-time preload checks.
 The [optional preload build and refresh procedure](README.md#optional-vs-code-server-preload)
-and [continuation handoff](../handoff.md) cover those trials. For standard-image
-testing, use `.scratch/classroom-image-26.11-beta-vscode/classroom-nixos.qcow2`.
-Build that variant on an x86-64 KVM builder with Nix daemon and signed-cache access.
+and [continuation handoff](../handoff.md) cover those trials. For current
+standard-image testing, use `.scratch/classroom-image-clone-first/classroom-nixos.qcow2`.
+To rebuild it, use an x86-64 KVM builder with Nix daemon and signed-cache access.
 
 ```sh
 XDG_CACHE_HOME="$PWD/.scratch/nix-cache" \
   nix --extra-experimental-features nix-command build --print-build-logs \
-  --file classroom-vm/default.nix image --out-link .scratch/classroom-image-26.11-beta-vscode
+  --file classroom-vm/default.nix image --out-link .scratch/classroom-image-clone-first
 ```
 
 Create fresh overlays, seeds, firmware variable stores and SSH keys for new

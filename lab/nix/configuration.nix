@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  nodeCloneFirst,
   pkgs,
   ...
 }:
@@ -20,7 +21,7 @@ let
       pkgs.coreutils
       pkgs.util-linux
     ];
-    text = builtins.readFile ../guest/provision.sh;
+    text = builtins.readFile (if nodeCloneFirst then ../guest/provision-ssh.sh else ../guest/provision.sh);
   };
   readiness = pkgs.writeShellApplication {
     name = "lab-ready";
@@ -38,7 +39,10 @@ let
       systemctl is-system-running --wait
       test -z "$(systemctl --failed --no-legend --plain)"
       docker info >/dev/null
-      test -w /home/student/lab
+      ${if nodeCloneFirst then ''
+        systemctl is-active --quiet lab-control.service
+        runuser -u student -- test -w /home/student
+      '' else "test -w /home/student/lab"}
       echo "NixOS, systemd, persistent storage, Docker and SSH are ready."
     '';
   };
@@ -224,15 +228,27 @@ in
     requires = [ "lab-storage.service" ];
     after = [ "lab-storage.service" ];
   };
-  environment.etc."lab/example".source = lib.cleanSourceWith {
-    src = ../example;
-    filter =
-      path: type:
-      !(builtins.elem (builtins.baseNameOf path) [
-        ".env"
-        ".venv"
-        "__pycache__"
-        ".pytest_cache"
-      ]);
+  # The pinned Node kernel uses this host-only transport for VM commands.
+  systemd.services.lab-control = lib.mkIf nodeCloneFirst {
+    wantedBy = [ "multi-user.target" ];
+    after = [ "local-fs.target" ];
+    serviceConfig = {
+      ExecStart = "/usr/bin/kwbox tty serve";
+      Restart = "on-failure";
+      Environment = "PATH=/run/current-system/sw/bin:/run/wrappers/bin:/usr/bin:/bin";
+    };
+  };
+  environment.etc."lab/example" = lib.mkIf (!nodeCloneFirst) {
+    source = lib.cleanSourceWith {
+      src = ../example;
+      filter =
+        path: type:
+        !(builtins.elem (builtins.baseNameOf path) [
+          ".env"
+          ".venv"
+          "__pycache__"
+          ".pytest_cache"
+        ]);
+    };
   };
 }

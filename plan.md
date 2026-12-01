@@ -2,79 +2,81 @@
 
 ## Objective
 
-Give students the same VS Code Remote-SSH workflow on a local VM or a remote
-VM assigned by IT. A fresh VM provides the tools and a persistent student home.
-Students clone each exercise repo inside the VM and use Docker Compose to run
-and stop its services.
+Give students the same VS Code Remote-SSH workflow on three targets. Students
+clone each exercise repo into a persistent home and use Docker Compose to run
+and stop its services. Assume at least four host CPU threads are available and
+configure four vCPUs per guest.
 
-The classroom reference is an x86-64 NixOS 26.11 beta guest with 2 vCPUs,
-4 GiB RAM, rootless Docker and per-clone NoCloud provisioning. The full local
-Compose exercise and desktop language checks passed in separate trials on
-the beta image. The combined Compose and desktop workflow used the earlier
-26.05 image. [Classroom validation](classroom-vm/VALIDATION.md)
+| Target | Guest and provisioning |
+| --- | --- |
+| Local QEMU/KVM | x86-64 classroom QCOW2, 4 GiB RAM and per-clone NoCloud provisioning |
+| Local Unkernel | ARM64 guest on Node Unkernel. Use the pinned 3 GiB prototype as the test baseline. |
+| Department-provided VM | IT provisions the guest and grants SSH access. Start the pilot at 4 GiB RAM. |
 
-Roomette (formerly Go Unkernel) and Unkernel are future targets. Their work
-remains paused until the user explicitly resumes it. Preserve the runtimes,
-pins and retained instances. [Laptop validation](lab/VALIDATION.md)
+The [shared NixOS student profile](course-vm/README.md) serves QEMU and managed
+NixOS guests. Unkernel needs its own boot and storage integration. Evaluate
+parity through the same exercise checkout, Compose commands and editor workflow.
 
 ## Remaining work
 
-### Reusable VM and clone-first exercises
+### Exercise distribution
 
-1. Extract a common NixOS module for the student account, SSH, Git, Docker
-   Compose, and VS Code Remote-SSH support. Use the stock-kernel profile for
-   local QEMU and conventional managed or existing VMs. Use the department's
-   image format and provisioning mechanism for the managed deployment. When
-   Roomette and Unkernel work resumes, reuse the module with their ARM64 boot,
-   storage, and Docker/BuildKit settings.
-2. Build a clean VM with student SSH access and persistent storage. Exercise
-   files arrive only through the student's Git clone. Remove the bundled
-   exercise and starter-copy logic from classroom `lab-init` and, when laptop
-   work resumes, from the laptop image and provisioning. Readiness checks
-   should verify SSH and that the student can use Docker before cloning.
-3. Put the Python code, Compose file, editor settings and any project setup
-   script in each exercise repo. Where a lab needs credentials, its setup
-   generates them in a local `.env` and preserves existing values on reruns.
-   The first exercise runs the application, PostgreSQL and OpenObserve. Later
-   repos can define their own services and ports.
-4. Have each exercise publish its own high ports on VM loopback. Give local
-   launchers a single host-loopback forward for SSH. Students use `docker compose ps`
-   and forward the exercise's published ports through the VS Code Ports panel.
-   Give concurrently running labs distinct Compose project names and
-   nonconflicting published ports.
-5. Keep the default checkout and Docker data on the VM's Linux disk. Assess
-   optional host-folder sharing for local file imports after the clone-first
-   workflow passes. Test VirtioFS on supported QEMU hosts and 9P with the
-   Unkernel NixOS guest when that work resumes. SSH file copy works as an
-   alternative for local and remote VMs.
+Choose the course Git host and publish each exercise repository once
+authorized. Provide the Git URLs and verify access from student accounts.
 
-### Acceptance test
+### Shared acceptance test
 
-1. Start a fresh VM and connect through desktop VS Code Remote-SSH. Verify
-   that the image ships without exercise files, then clone the first exercise
-   from the remote terminal, run its setup, and start it with
-   `docker compose up --build -d`.
+Use this checklist for fresh clone-first guests. The target sections below
+track the remaining checks. Repeat the checklist on an IT-provisioned VM
+when the pilot starts.
+
+1. Start a fresh VM, verify four online vCPUs and connect through desktop VS
+   Code Remote-SSH. Verify that the image ships without exercise files, then
+   clone the first exercise from the remote terminal, run its setup, and
+   start it with `docker compose up --build -d`. Verify Python completion
+   and definition lookup inside the checkout.
 2. Forward ports 8080 and 5080 for this exercise. Create a record through the
    app and find the matching `record.created` event in OpenObserve. Run
    `docker compose down`, start the stack again, and verify that the record
    and event persist. Reboot and verify SSH, the checkout, and both volumes.
 3. Clone and run a second exercise with a different published port. Reach
    it from the same VS Code connection using the same VM image and firewall
-   settings. Run this test on fresh QEMU and department VMs first. Repeat
-   it independently on Roomette and Unkernel when their work resumes.
+   settings.
+
+### Local QEMU
+
+Verify Git, registry and Python package access on additional supported
+host networks. Check when first use needs the IPv4 DNS relay.
+
+### Local Unkernel with four vCPUs
+
+1. Investigate recurring VS Code extension-host keepalive and
+   unacknowledged-message timeouts during ARM64 language startup. Check
+   whether the timeouts recur on the fresh clone-first image.
+   [ARM64 handoff](handoff.md#repeat-the-arm64-editor-diagnostics)
+2. Realize the clone-first root image on an ARM64-capable Nix builder and
+   boot it on a fresh disk. Verify an empty student workspace and the
+   existing crun adapter with Compose and embedded BuildKit.
+   [Build and staging](handoff.md#build-the-clone-first-node-unkernel-image)
+3. Measure cold and cached boot, Compose, first VS Code readiness and total
+   host memory with the editor and browser. Verify on an 8 GB laptop and test
+   launch, shutdown, editor access and persistence on Windows and macOS
+   before advertising those hosts.
 
 ### Department pilot
 
 1. Confirm the department's hypervisor, image format, provisioning interface,
-   private network, VM access lifecycle and course dates with IT.
-2. Choose a NixOS release supported through the course term. Verify the
-   2-vCPU, 4-GiB image and provisioning on the target platform, including
-   DNS and outbound access to the course repos, container registries,
-   Python dependencies, and desktop editor downloads.
+   private network, VM access lifecycle and course dates with IT. Ask whether
+   IT supplies an existing guest or imports a course image. Agree on how
+   students receive the SSH destination and trusted host identity.
+2. Confirm a Linux release supported through the course term. Verify the
+   4-vCPU, 4-GiB configuration on the target platform, including DNS and
+   outbound access to the course repos, container registries, Python
+   dependencies and desktop editor downloads.
 3. Measure CPU, memory, disk and network demand during a small concurrent
-   first-use pilot with Compose and desktop VS Code. Compare the standard and
-   preloaded images and verify an upgrade of the managed desktop, its server
-   and the catalog-pinned extensions.
+   first-use pilot with Compose and desktop VS Code. If IT uses course
+   images, compare the standard and preloaded images. Verify an upgrade of
+   the managed desktop, its server and the course extensions.
 
 Use dedicated test disks and preserve existing instances and GC roots. Keep
 checkpoints local, preserving externally staged changes and the existing

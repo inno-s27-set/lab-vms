@@ -1,12 +1,129 @@
-# Current continuation — QEMU classroom VM
+# Current continuation — course VMs
 
-Use QEMU/KVM for classroom guest tests. Roomette (formerly Go Unkernel) and
-Unkernel are postponed until the user explicitly resumes that work. Do not
-run the archived commands below or restart an Unkernel guest.
+Start with [the plan](plan.md) and [progress](progress.md). Use the
+[classroom build and clone instructions](classroom-vm/README.md) for QEMU/KVM
+and the [department handoff](course-vm/README.md#provision-a-department-vm)
+for IT-provisioned guests. NixOS guests use the shared student profile. The
+four-vCPU local Unkernel trial uses the Node runtime and a dedicated test
+disk. Roomette and the retained prototype instances stay archived.
+Students clone the [exercise](exercises/observability/README.md) inside
+the VM on every target.
 
-Start with [the plan](plan.md), [progress](progress.md) and the
-[build-time preload benchmark](classroom-vm/VALIDATION.md#build-time-vs-code-preload-on-2026-12-01-moscow).
-These are the NixOS 26.11 beta templates used for the local trials.
+## Repeat the clone-first validation
+
+The four-vCPU KVM clone in `.scratch/course-clone-first.rIyRIq/guest/`
+powered off after its reboot and persistence checks. The image GC root
+is `.scratch/classroom-image-clone-first`. The desktop forwarding report,
+language report and overlay check are in the same guest directory.
+[Validation evidence](classroom-vm/VALIDATION.md#clone-first-classroom-image-on-2026-12-01-moscow)
+
+For a repeat, use a fresh overlay and NoCloud seed and follow the
+[classroom boot procedure](classroom-vm/README.md#boot-a-local-qemu-clone).
+Use one isolated VS Code window to run `python3 setup.py` and the Compose
+exercise. The two local Git bundles are in the original suite directory.
+The suite's `clone-language-probe-corrected.vsix` targets
+`/home/student/observability`. Install it on the test guest after installing
+the course extensions. Create `.run-python-probe` in the checkout, then
+open or reload that folder in the remote window. Require `passed: true`,
+a psycopg definition in the checkout's `.venv`, and completion including
+`AsyncClient`. Reboot and check both checkouts and persisted data before
+powering off and verifying the overlay.
+
+The next network test uses another supported host network. Record DNS,
+Git, registry and Python package access with QEMU's default resolver first.
+If default DNS fails, retain the failing check and repeat with the
+temporary IPv4 relay during clone, setup and image pulls.
+
+The exercise bundles are local test inputs. Course Git hosting, student
+repository access and the department pilot are open. Preserve the existing
+Unkernel gitlink edit and `TODO.md` when preparing a local checkpoint.
+
+## Build the clone-first Node Unkernel image
+
+Use a Nix builder that can run `aarch64-linux` derivations. The root image
+uses the lab's existing NixOS pin. The launcher stages the kernel, data seed
+and npm runtime from the protected Node bundle. Start it with a new instance
+directory and use VS Code to forward the ports listed by each exercise.
+
+```sh
+nix --extra-experimental-features nix-command build --file lab/default.nix \
+  --arg nodeCloneFirst true image --out-link .scratch/node-clone-first-root
+suite=$(mktemp -d .scratch/node-clone-first.XXXXXX)
+python3 handoff/prepare-unkernel-four-cpu.py \
+  .scratch/gcroots/lab-bundle-two-cpu "$suite/launch" \
+  --root-image .scratch/node-clone-first-root
+(cd "$suite/launch" && npm ci --offline --no-audit --no-fund)
+node "$suite/launch/launcher.mjs" --instance "$suite/instance"
+```
+
+Before cloning, check ARM64, CPUs `0-3`, the empty student workspace, healthy
+system services, and the Docker/BuildKit crun path. Then run the shared
+acceptance test. The source evaluated on this x86-64 host. The Nix daemon
+requires an available ARM64 builder to realize the image.
+
+## Reproduce the four-vCPU Node Unkernel trial
+
+Stage a new wrapper from the protected two-vCPU Node output. It shares the
+immutable image and npm tarball and changes the launcher CPU count to four.
+Use a host with at least four available CPU threads, Node.js 24 or newer and
+unused loopback ports 2222, 8080 and 5080.
+
+```sh
+suite=$(mktemp -d .scratch/unkernel-four-cpu.XXXXXX)
+python3 handoff/prepare-unkernel-four-cpu.py \
+  .scratch/gcroots/lab-bundle-two-cpu "$suite/launch"
+(cd "$suite/launch" && npm ci --offline --no-audit --no-fund)
+node "$suite/launch/launcher.mjs" --instance "$suite/instance"
+```
+
+Connect with `ssh -F "$suite/instance/ssh_config" unkernel-lab`. Check that
+`/sys/devices/system/cpu/online` reads `0-3`, then clone the standalone
+exercise into `~/observability` and follow its README. The prototype still
+provides its historical exercise in `~/lab`. Use VS Code SSH forwarding for
+guest port 8080, since the prototype's direct host mapping for port 8080
+goes to guest port 80. Use the local ports shown by VS Code.
+
+Press Ctrl+C once to shut down. Check the clean exit and disk flush before
+running the same instance again. [Trial results](lab/VALIDATION.md)
+
+The completed cold trial and its logs are under
+`.scratch/unkernel-four-cpu.yfa44lrd/`. The record and OpenObserve event
+survived a Compose down/up cycle. The desktop editing and Compose terminal
+report passed. The language report shows native imports succeeded and the
+definition check timed out. For a fresh trial, use a new instance directory.
+For continued persistence testing on this disk, follow the
+[instance recovery procedure](lab/README.md#instance-files-and-recovery).
+At handoff the launcher PID was gone, `instances/test/running.lock`
+remained, and there was no clean-shutdown report. The staged
+`restart-check.sh` expects a clean prior run. A separate recovered copy
+is now available for the next test.
+
+## Repeat the ARM64 editor diagnostics
+
+The first recovered test at `.scratch/unkernel-four-cpu-recovery.UNJTpC/`
+showed persistence across a clean restart. Its launcher later exited
+with a stale lock. The earlier disks and locks are retained.
+
+A separate recovered copy at `.scratch/unkernel-four-cpu-editor.X3ey19/`
+passed desktop forwarding for all three endpoints, the Python definition
+and completion checks, and clean shutdown. Its `editor-data` profile
+used the existing ARM64 server, disabled Remote-SSH's local server and
+set a 120 s SSH setup timeout. The client still logged extension-host
+keepalive and unacknowledged-message timeouts during startup. A pinned
+SSH heartbeat stayed responsive through the same session.
+[Recovery and editor evidence](lab/VALIDATION.md#desktop-forwarding-on-a-separate-recovered-copy)
+
+For a repeat, use one isolated desktop window with a dedicated test disk.
+Collect the renderer and Pylance logs alongside a pinned SSH heartbeat.
+Match VS Code's reported port mappings against HTTP responses and require
+a fresh guest language report with `passed: true`. After testing,
+verify the launcher PID against its instance path, request one clean
+interrupt and check for `clean: true` and release of `running.lock`.
+
+## Earlier bundled-exercise trials
+
+The NixOS 26.11 beta templates below are from the earlier bundled exercise
+trials.
 
 - Standard image with the five pinned VSIX archives at
   `.scratch/classroom-image-26.11-beta-vscode/classroom-nixos.qcow2`.

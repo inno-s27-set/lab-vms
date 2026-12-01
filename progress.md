@@ -6,12 +6,91 @@ Read [the active plan](plan.md), [the continuation handoff](handoff.md) and
 
 ## Executive state
 
-- **Active test workflow.** Use QEMU/KVM for local classroom guest tests.
-  Roomette (formerly Go Unkernel) and Unkernel work is postponed until the user
-  explicitly resumes it. The Go runtime checkout is now `roomette/`, and the
-  archived laptop bundle still uses revision `0656b85`. Leave the old runtimes,
-  launchers and retained guests idle. The earlier Unkernel results and run
-  procedures below are historical.
+- **Clone-first source layout (2026-12-01 Moscow).** The reusable NixOS
+  student profile now lives in `course-vm/`. The classroom QEMU image imports
+  it and owns UEFI, NoCloud, access policy and the optional VS Code preload.
+  The image no longer references the exercise or installs `lab-init`.
+  `exercises/observability/` is standalone Git repository source. Its setup
+  creates private credentials, keeps them on reruns, and syncs the locked
+  Python environment. Compose publishes VM loopback ports 8080 and 5080.
+  The local Git clone, setup rerun, Compose render, lock check and four app
+  unit tests passed. The shared profile evaluated with an existing VM
+  configuration, and the optional preload image evaluated. The standard
+  clone-first QCOW2 built and passed `qemu-img check`. Its GC root is
+  `.scratch/classroom-image-clone-first`.
+  [Shared profile](course-vm/README.md) ·
+  [Exercise](exercises/observability/README.md) ·
+  [Validation](classroom-vm/VALIDATION.md#clone-first-classroom-image-on-2026-12-01-moscow)
+- **Four-vCPU clone-first QEMU run (2026-12-01 Moscow).** The fresh 4-GiB
+  overlay reached pinned SSH in 19.9 s. The empty workspace, rootless
+  Docker and all 735 running closure paths passed. The default resolver
+  failed and a temporary IPv4 relay enabled public Git, registry and
+  package access. The exercise cloned from the VS Code terminal and
+  downloaded its locked dependencies. After several diagnostic windows
+  exhausted guest memory, one isolated desktop window started the stack in
+  249.4 s with partial image layers cached. Records and events survived
+  Compose down/up. Both exercises and all three forwarded endpoints were
+  verified through the same desktop connection. A corrected probe in one
+  isolated window resolved the psycopg definition in the checkout's
+  `.venv` and returned 95 completions including `AsyncClient`. After a
+  reboot, pinned SSH, both checkouts, the PostgreSQL record and its
+  OpenObserve event survived. The second service needed a manual
+  Compose start. The guest powered off cleanly and its overlay passed
+  `qemu-img check`.
+  [Validation](classroom-vm/VALIDATION.md#clone-first-classroom-image-on-2026-12-01-moscow)
+- **Read-only QEMU file import (2026-12-01 Moscow).** A fresh 4-vCPU
+  clone imported a host fixture through VirtioFS on Linux. The file hash
+  matched, writes from guest root were rejected, and the clone powered
+  off with a clean overlay check.
+  [Validation](classroom-vm/VALIDATION.md#optional-virtiofs-import-on-2026-12-01-moscow)
+- **Course VM targets (2026-12-01 Moscow).** Local QEMU/KVM, local Node
+  Unkernel and department-provided VMs each target four guest vCPUs with
+  four host CPU threads available. The classroom image and managed NixOS
+  guests share the course profile. All targets use the same Git-based
+  exercise and VS Code Remote-SSH workflow. The Roomette launcher and
+  prior retained guests stay archived.
+  [Course plan](plan.md) · [Shared access instructions](course-vm/README.md)
+- **Four-vCPU QEMU baseline (2026-12-01 Moscow).** A fresh overlay of the
+  earlier 26.11 beta image booted with QEMU constrained to four host CPU
+  threads. Pinned SSH took 33.2 s. The guest reported vCPUs `0-3` and
+  rootless Docker, powered off cleanly and passed the QCOW2 integrity check.
+  [Validation](classroom-vm/VALIDATION.md#four-vcpu-qemu-baseline-on-2026-12-01-moscow)
+- **Four-vCPU Node Unkernel trial (2026-12-01 Moscow).** The pinned Node
+  bundle booted on a new data disk in 22.9 s. Pinned SSH confirmed four
+  online ARM64 vCPUs, affinity to each, a healthy systemd and Docker
+  reporting four CPUs. The standalone observability exercise cloned from a
+  local Git bundle and installed its locked ARM64 dependencies. Compose
+  rendering and four application unit tests passed. Cold Compose reached
+  all four services and both health endpoints in 6 min 29 s. The first
+  event delivery timed out, and a warm retry saved a searchable event.
+  Desktop Remote-SSH editing and its Compose terminal check passed. A
+  second exercise served port 8181, and the record and event survived a
+  Compose down/up cycle. The ARM64 Python probe selected the exercise's
+  `.venv` and imported its dependencies, then timed out waiting for
+  definition lookup. The interrupted launcher left a stale lock and no
+  clean-shutdown report. The trial used the archived image's bundled
+  example and system Docker daemon.
+  [Validation](lab/VALIDATION.md#four-vcpu-node-unkernel-trial--2026-12-01-moscow)
+- **Clean restart of the recovered Node trial (2026-12-01 Moscow).**
+  Journal recovery ran on a separate copy of the earlier test disk. The
+  copy powered off cleanly and returned to launcher readiness in 74.5 s.
+  Pinned SSH, the Git checkout and source hash, the PostgreSQL record, and
+  the matching OpenObserve event survived. The second exercise served again
+  after a manual start. The desktop reconnect repeatedly lost transport.
+  The launcher later exited with a stale lock. A separate recovered copy
+  reached readiness in 40.8 s. One isolated desktop window forwarded all
+  three endpoints and each returned HTTP 200. The same window resolved
+  the psycopg definition in the checkout's `.venv` and returned 95
+  completions. The renderer still logged extension-host timeouts and
+  reconnects. The recovered copy powered off cleanly and released its lock.
+  [Validation](lab/VALIDATION.md#desktop-forwarding-on-a-separate-recovered-copy)
+- **Clone-first Node image configuration (2026-12-01 Moscow).** The opt-in
+  image provisions SSH and a persistent student home. The launcher
+  keeps the pinned Node runtime, data seed and four-vCPU configuration.
+  Both Nix variants passed the configuration checks, and the staged
+  launcher passed its checksum checks with an archived image fixture. The
+  x86-64 daemon requires an ARM64 builder to realize the new image.
+  [Validation](lab/VALIDATION.md#clone-first-node-image-source-on-2026-12-01-moscow)
 - **Full Compose exercise on NixOS 26.11 beta (2026-12-01 Moscow).** A fresh
   standard 2-vCPU, 4-GiB KVM clone built and started the four-service stack
   in 207.5 s using a temporary IPv4 relay to the host resolver. Default QEMU
@@ -90,13 +169,17 @@ Read [the active plan](plan.md), [the continuation handoff](handoff.md) and
 
 ## Open work
 
-Confirm the department's target platform, provisioning and network with IT.
-Select a supported NixOS release for the course term, then validate the image
-and first-use resource demand on that platform. See [plan.md](plan.md).
+Verify classroom Git, registry and Python package access on additional
+supported host networks. On Node Unkernel, investigate the remote
+extension-host timeouts and build and test the clone-first image on
+an ARM64-capable builder. Host capacity and Windows/macOS validation remain
+open. Choose the course Git host and provide exercise URLs after authorized
+publication.
 
-The Unkernel laptop prototype's full cold/cached editor and browser workflow,
-one-CPU/SMP comparison, 8 GB capacity test and Windows/macOS validation are
-deferred. Their evidence stays in [the laptop validation log](lab/VALIDATION.md).
+Confirm the department's platform, provisioning and network with IT.
+Confirm a Linux release supported through the course term, then validate the
+clone-first workflow and first-use resource demand on four-vCPU department
+VMs. See [plan.md](plan.md).
 
 ## Archived evidence — Unkernel laptop prototype
 

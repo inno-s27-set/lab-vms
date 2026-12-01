@@ -4,9 +4,11 @@ Use QEMU/KVM for current local classroom guest tests. The
 [validation handoff](VALIDATION.md#resume-and-verify) records image and clone
 paths.
 
-The prototype uses a standard x86-64 NixOS VM with UEFI, a 20 GiB virtual disk,
-and a target of **2 vCPUs and 4 GiB RAM**. IT sets CPU and RAM on the VM.
-The single-vCPU laptop lab supplies the Compose exercise and editor setup.
+The target is a standard x86-64 NixOS VM with UEFI, a 20 GiB virtual disk,
+**4 vCPUs and 4 GiB RAM**. Use a host with at least four CPU threads available.
+IT sets CPU and RAM on department VMs.
+The image imports the [shared student profile](../course-vm/README.md).
+Students obtain exercise files by cloning each exercise's Git repository.
 The classroom image pins NixOS 26.11 beta and selects the pin's latest stable
 kernel, Linux 7.3.6. Fresh clones use `system.stateVersion = "26.11"`.
 See [validation status](VALIDATION.md).
@@ -16,8 +18,8 @@ See [validation status](VALIDATION.md).
 1. Confirm the hypervisor, CPU architecture, firmware, disk format, and
    provisioning mechanism with IT. This prototype produces a QCOW2 image for
    QEMU/KVM with UEFI, and accepts NoCloud metadata on a config drive. Use
-   the same [NixOS module](configuration.nix) with the appropriate platform
-   image and metadata integration if IT uses another hypervisor.
+   the [shared student profile](../course-vm/README.md) with the appropriate
+   platform image and metadata integration if IT uses another hypervisor.
    [NixOS image documentation](https://nixos.org/manual/nixos/stable/#sec-image-nixos-rebuild-build-image)
 2. Build on an x86-64 Nix builder with KVM. Run from the repository root.
    Retain the source revision, pinned input and SHA-256 with the artifact.
@@ -25,16 +27,16 @@ See [validation status](VALIDATION.md).
    ```sh
    mkdir -p .scratch
    nix --extra-experimental-features nix-command build \
-     --file classroom-vm/default.nix image --out-link .scratch/classroom-image-26.11-beta-vscode
-   sha256sum .scratch/classroom-image-26.11-beta-vscode/classroom-nixos.qcow2
+     --file classroom-vm/default.nix image --out-link .scratch/classroom-image-clone-first
+   sha256sum .scratch/classroom-image-clone-first/classroom-nixos.qcow2
    ```
 
 3. Import the unbooted image as a template. For every student, allocate a
    writable clone, distinct instance ID and hostname, and attach its NoCloud
    config drive. Use a campus-only network, VPN, or bastion for SSH and
    enforce cross-VM isolation at the hypervisor or network layer. The guest
-   firewall permits inbound TCP 22. The sample app and OpenObserve publish
-   on VM loopback for curl and VS Code port forwarding.
+   firewall permits inbound TCP 22. Each exercise specifies its own VM
+   loopback ports for VS Code forwarding.
    [NoCloud documentation](https://docs.cloud-init.io/en/latest/reference/datasources/nocloud.html)
 4. Maintain the image source and rollout separately from student disks. Apply
    security updates through IT and test an updated image before provisioning
@@ -53,7 +55,7 @@ Remote-SSH 0.128.0. The default image build ships the five VSIX archives.
 nix --extra-experimental-features nix-command build \
   --file classroom-vm/default.nix \
   --arg vscodePreload 'import ./classroom-vm/vscode-preload-pin.nix' \
-  image --out-link .scratch/classroom-image-26.11-beta-vscode-baked
+  image --out-link .scratch/classroom-image-clone-first-baked
 ```
 
 Nix checks both archive hashes, extracts the binaries and runs
@@ -126,11 +128,9 @@ scale, an existing SSH CA can sign host keys so clients can trust one host CA.
 
 The template contains no student private keys, shared passwords, or app
 credentials. The optional `lab-admin` account has sudo via an IT-managed key.
-Restrict and audit that key separately from student access. The starter creates
-random PostgreSQL and OpenObserve credentials in each student's `.env` with
-mode `0600`. Docker exposes these values to the student who owns the lab.
-IT service credentials belong in its secrets manager and should be provisioned
-at runtime, outside Nix expressions, the Nix store and the config drive.
+Restrict and audit that key separately from student access. Each exercise
+manages its own application credentials. Provision IT service credentials at
+runtime through its secrets manager.
 
 ### Boot a local QEMU clone
 
@@ -141,9 +141,9 @@ forwarded to host loopback for testing.
 ```sh
 test_dir=$(mktemp -d .scratch/classroom-qemu.XXXXXX)
 qemu-img create -f qcow2 -F qcow2 \
-  -b "$(realpath .scratch/classroom-image-26.11-beta-vscode/classroom-nixos.qcow2)" "$test_dir/disk.qcow2"
+  -b "$(realpath .scratch/classroom-image-clone-first/classroom-nixos.qcow2)" "$test_dir/disk.qcow2"
 cp /usr/share/OVMF/OVMF_VARS_4M.fd "$test_dir/ovmf-vars.fd"
-qemu-system-x86_64 -machine q35,accel=kvm -cpu host -smp 2 -m 4096 -nographic \
+qemu-system-x86_64 -machine q35,accel=kvm -cpu host -smp 4 -m 4096 -nographic \
   -drive if=pflash,unit=0,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
   -drive "if=pflash,unit=1,format=raw,file=$test_dir/ovmf-vars.fd" \
   -drive "if=virtio,format=qcow2,file=$test_dir/disk.qcow2" \
@@ -152,36 +152,26 @@ qemu-system-x86_64 -machine q35,accel=kvm -cpu host -smp 2 -m 4096 -nographic \
 ```
 
 Use `HostName 127.0.0.1` and `Port 2422` for this test. Compare the fingerprint
-with the console. Keep the writable firmware variables file with the clone's
-disk across restarts. Shut down through the optional admin account with
+with the console. On subsequent boots, run QEMU with the existing overlay,
+writable firmware variables file and seed. Shut down through the optional admin account with
 `sudo systemctl poweroff`, or send an ACPI shutdown from the hypervisor.
 
 ## Connect and do the exercise
 
-Add an SSH config entry on the student's laptop using their assigned address.
+Set up the `course-lab` SSH alias on the student's laptop using the assigned
+address. [Course VM access](../course-vm/README.md#connect-from-vs-code)
 
-```sshconfig
-Host course-lab
-    HostName lab-001.example.edu
-    User student
-    IdentityFile ~/.ssh/classroom_ed25519
-    IdentitiesOnly yes
-```
-
-For the managed classroom handoff, IT boots each clone and prepares the
-workspace as `student` over SSH. `lab-init` creates per-VM credentials.
+For the managed classroom handoff, IT boots each clone and checks the Docker
+daemon and Compose from the student SSH session.
 
 ```sh
-lab-init
-cd ~/lab
-UV_PROJECT_ENVIRONMENT="$PWD/.venv" uv sync --project app --locked --no-python-downloads
+ssh course-lab 'docker info --format "{{json .SecurityOptions}}" && docker compose version'
 ```
 
-Students using the matching desktop build open `/home/student/lab` on
-`course-lab` from VS Code with the Microsoft Remote-SSH extension. For a
-manually provisioned VM, run the workspace setup over SSH before connecting.
-The image provides nix-ld and libraries for the server that VS Code installs
-to match the desktop client.
+Check that Docker reports `name=rootless`. Connect to `course-lab` from VS
+Code with the Microsoft Remote-SSH extension. Open the remote terminal and
+clone the exercise Git URL supplied by the course. The image provides nix-ld
+and libraries for the VS Code server that matches the desktop client.
 [VS Code Remote-SSH documentation](https://code.visualstudio.com/docs/remote/ssh)
 
 On the standard image, run `lab-install-extensions` in the VS Code remote
@@ -190,23 +180,18 @@ Pylance, markdownlint, Debugpy, and Python Environments from the VSIX archives
 shipped in the image. The preloaded image includes the installed extensions.
 Subsequent connections reuse the extensions in the guest profile.
 
-Start the exercise in the remote terminal. The first run downloads the
-pinned container images and Python dependencies. Services you leave running
-come back after a guest reboot.
+For the first exercise, set `COURSE_EXERCISE_URL` to its Git URL and run these
+commands in the remote terminal. Then use **File: Open Folder** to open
+`/home/student/observability` and follow the exercise README.
 
 ```sh
-cd ~/lab
-docker compose up --build -d
-docker compose ps
-curl -fsS http://127.0.0.1:8080/health
-curl -fsS http://127.0.0.1:5080/healthz
-.venv/bin/python -c 'import httpx; print(httpx.get("http://127.0.0.1:8080/health").json())'
+git clone "$COURSE_EXERCISE_URL" ~/observability
 ```
 
-Use **Python: Select Interpreter** to choose the project's `.venv`. The VS Code
-**Ports** panel can forward remote port 8080 or 5080 to the laptop. Use
-`docker compose logs` to investigate a service. `docker compose down` stops
-the project and keeps its named volumes. `down -v` deletes their data.
+Each exercise lists its ports with `docker compose ps`. Use the VS Code
+**Ports** panel to forward them to the laptop. Keep checkouts and Docker
+data on the VM's persistent Linux disk.
+[Observability exercise source](../exercises/observability/README.md)
 
 Rootless Docker runs under the student UID, and the user service persists
 across logout. The student has no sudo rights or membership in the rootful
@@ -236,7 +221,7 @@ Remote-SSH, Python completion, Markdown lint, app port forwarding and the full
 Compose workload on the department's target hypervisor.
 
 Run a small concurrent pilot before the full class. At 200 VMs, the assignments
-total **400 vCPUs and 800 GiB of configured guest RAM**. IT should measure
+total **800 vCPUs and 800 GiB of configured guest RAM**. IT should measure
 physical CPU, memory, disk growth, and network demand while students first start
 Compose and VS Code together. The 20 GiB virtual disks add up to roughly 4 TiB
 of logical capacity. Thin provisioning changes physical use, and backups and
