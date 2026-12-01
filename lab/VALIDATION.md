@@ -4,6 +4,24 @@ The current local laptop target is four-vCPU Node Unkernel. The Roomette
 measurements below cover the older Go Unkernel prototype. Track the
 remaining acceptance work in [the course plan](../plan.md).
 
+## Public HTTPS Git clone on 2026-12-01 Moscow
+
+The pinned Node Unkernel prototype used Node.js 25.9.0, the
+`unkernel@0.2.0-261128-df6d726` package, the archived root image, and a fresh
+data disk. Pinned SSH confirmed ARM64 and four online vCPUs with 3072 MiB
+configured. From the student SSH session, Git 2.54.0 cloned the public
+repository by HTTPS with default networking in **3.184 s**.
+
+```sh
+git clone --depth 1 https://github.com/octocat/Hello-World.git ~/git-clone-smoke
+```
+
+The shallow checkout had a clean working tree and passed `git fsck --full`.
+Its HEAD matched the upstream `7fd1a60b01f91b314f59955a4e4d4e80d8edf11d`,
+and its README SHA-256 matched the QEMU checkout. The launcher flushed the
+disk, recorded `clean: true` and released its lock.
+Evidence is in `.scratch/git-clone-smoke.C81CK5/unkernel/`.
+
 ## Four-vCPU Node Unkernel trial — 2026-12-01 Moscow
 
 - On a Linux x86-64 host with eight logical CPUs and 31 GiB RAM, Node.js

@@ -4,6 +4,24 @@ The current target is x86-64 Linux on QEMU/KVM with UEFI, 4 vCPUs, 4096 MiB
 RAM, and a 20 GiB virtual disk. Earlier trials used 2 vCPUs. IT's production
 hypervisor is unspecified.
 
+## Public HTTPS Git clone on 2026-12-01 Moscow
+
+The standard clone-first image booted under KVM with x86-64, four vCPUs,
+4096 MiB RAM, a fresh QCOW2 overlay and a new NoCloud seed. From the
+student SSH session, Git 2.56.1 failed to resolve `github.com` with default
+DNS. With the temporary IPv4 DNS relay to the host resolver, the following
+clone took **1.605 s**.
+
+```sh
+git clone --depth 1 https://github.com/octocat/Hello-World.git ~/git-clone-smoke-relay
+```
+
+The shallow checkout had a clean working tree and passed `git fsck --full`.
+Its HEAD matched the upstream `7fd1a60b01f91b314f59955a4e4d4e80d8edf11d`,
+and its README SHA-256 matched the Node Unkernel checkout. The guest
+powered off cleanly and `qemu-img check` found zero errors.
+Evidence is in `.scratch/git-clone-smoke.C81CK5/qemu/`.
+
 ## Four-vCPU QEMU baseline on 2026-12-01 Moscow
 
 A fresh overlay of the earlier 26.11 beta VSIX image booted under QEMU/KVM

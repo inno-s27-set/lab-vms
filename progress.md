@@ -6,6 +6,15 @@ Read [the active plan](plan.md), [the continuation handoff](handoff.md) and
 
 ## Executive state
 
+- **Public HTTPS Git clone smoke test (2026-12-01 Moscow).** The student
+  account shallow-cloned `octocat/Hello-World` inside both fresh four-vCPU
+  guests. QEMU's default DNS failed, then the temporary IPv4 relay enabled
+  the clone in 1.605 s. The pinned ARM64 Node Unkernel prototype cloned
+  with default networking in 3.184 s. Both checkouts passed Git integrity
+  checks and matched the upstream commit and each other's README hash.
+  Both guests powered off cleanly.
+  [QEMU validation](classroom-vm/VALIDATION.md#public-https-git-clone-on-2026-12-01-moscow) ·
+  [Node Unkernel validation](lab/VALIDATION.md#public-https-git-clone-on-2026-12-01-moscow)
 - **Clone-first source layout (2026-12-01 Moscow).** The reusable NixOS
   student profile now lives in `course-vm/`. The classroom QEMU image imports
   it and owns UEFI, NoCloud, access policy and the optional VS Code preload.
