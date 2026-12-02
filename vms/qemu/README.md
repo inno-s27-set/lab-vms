@@ -29,8 +29,8 @@ See [validation status](VALIDATION.md).
 
    ```sh
    mkdir -p .scratch
-   nix --extra-experimental-features nix-command build \
-     --file vms/qemu/default.nix image --out-link .scratch/classroom-image-student-rebuild
+   nix --extra-experimental-features 'nix-command flakes' build path:./vms#qemu \
+     --out-link .scratch/classroom-image-student-rebuild
    sha256sum .scratch/classroom-image-student-rebuild/classroom-nixos.qcow2
    ```
 
@@ -48,17 +48,15 @@ See [validation status](VALIDATION.md).
 
 ### Optional VS Code Server preload
 
-Build with `vscodePreload` to install the server, Remote-SSH bootstrap and
+Build `qemu-vscode` to install the server, Remote-SSH bootstrap and
 five course extensions in the QCOW2 template. The local pin is VS Code
 1.148.0 Stable, commit `661626d0e72f97806550790a98fb87116c9db825`, tested with
 Remote-SSH 0.128.0. The default image build ships the five VSIX archives.
 [Preload pin](vscode-preload-pin.nix)
 
 ```sh
-nix --extra-experimental-features nix-command build \
-  --file vms/qemu/default.nix \
-  --arg vscodePreload 'import ./vms/qemu/vscode-preload-pin.nix' \
-  image --out-link .scratch/classroom-image-student-rebuild-baked
+nix --extra-experimental-features 'nix-command flakes' build path:./vms#qemu-vscode \
+  --out-link .scratch/classroom-image-student-rebuild-baked
 ```
 
 Nix checks both archive hashes, extracts the binaries and runs

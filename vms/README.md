@@ -4,6 +4,32 @@
 - [Local Node Unkernel](unkernel/README.md) runs the four-vCPU ARM64 trial.
 - [Department VM provisioning](department.md) covers the IT pilot and the shared [NixOS student profile](student.nix).
 
+## VM build flake
+
+Run the build commands from the repository root. The [flake](flake.nix) and
+its [lock file](flake.lock) pin nixpkgs separately for the x86-64 QEMU
+images and the ARM64 Node Unkernel image.
+
+| Package | System | Output |
+| --- | --- | --- |
+| `qemu` | `x86_64-linux` | Standard classroom QCOW2 |
+| `qemu-vscode` | `x86_64-linux` | Classroom QCOW2 with the pinned VS Code preload |
+| `node-unkernel` | `aarch64-linux` | Clone-first Node Unkernel ext4 root image |
+
+Evaluate all image and system outputs and the Node configuration assertions
+from either architecture.
+
+```sh
+nix --extra-experimental-features 'nix-command flakes' flake check \
+  --no-build --all-systems path:./vms
+```
+
+The flake exports `nixosConfigurations.classroom` and
+`nixosConfigurations.node-unkernel`, plus the `nixosModules.student` and
+`nixosModules.student-rebuild` modules for department flakes. The local
+images ship an editable `/etc/nixos/configuration.nix` and its pinned
+guest rebuild inputs.
+
 ## Connect from VS Code
 
 Use the SSH destination, account, public host fingerprint and any VPN or

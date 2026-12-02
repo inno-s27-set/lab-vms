@@ -16,6 +16,9 @@ The standard image built with a 20 GiB virtual disk and occupied 2.85 GiB
 on the host. `qemu-img check` found zero errors. The GC root is
 `.scratch/classroom-image-student-rebuild`. The image SHA-256 is
 `9cdeadf874c02e455c77d2f29015db85848675ee65a0c8e1e87378516ba6e621`.
+The [VM flake](../README.md#vm-build-flake) resolved the standard package to
+this same store image and `qemu-img check` passed again. Its preloaded
+package matched the direct preload recipe's derivation.
 
 - A fresh x86-64 UEFI KVM clone used 4 vCPUs, 4096 MiB of RAM, host
   threads 0–3, and a new NoCloud seed and QCOW2 overlay. Pinned SSH and
@@ -549,13 +552,13 @@ Use `.scratch/classroom-image-26.11-beta-vscode-baked/classroom-nixos.qcow2`
 as the read-only backing image when repeating the build-time preload checks.
 The [optional preload build and refresh procedure](README.md#optional-vs-code-server-preload)
 and [continuation handoff](../../handoff.md) cover those trials. For current
-standard-image testing, use `.scratch/classroom-image-clone-first/classroom-nixos.qcow2`.
+standard-image testing, use
+`.scratch/classroom-image-student-rebuild/classroom-nixos.qcow2`.
 To rebuild it, use an x86-64 KVM builder with Nix daemon and signed-cache access.
 
 ```sh
-XDG_CACHE_HOME="$PWD/.scratch/nix-cache" \
-  nix --extra-experimental-features nix-command build --print-build-logs \
-  --file vms/qemu/default.nix image --out-link .scratch/classroom-image-clone-first
+nix --extra-experimental-features 'nix-command flakes' build --print-build-logs \
+  path:./vms#qemu --out-link .scratch/classroom-image-student-rebuild
 ```
 
 Create fresh overlays, seeds, firmware variable stores and SSH keys for new

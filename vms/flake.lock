@@ -1,0 +1,38 @@
+{
+  "nodes": {
+    "qemu-nixpkgs": {
+      "flake": false,
+      "locked": {
+        "lastModified": 315532800,
+        "narHash": "sha256-X5tKguttU9qbILXpjtv+DNvmGy9mBEdeSDeMj+dCvcA=",
+        "type": "tarball",
+        "url": "https://releases.nixos.org/nixos/26.11/nixos-26.11beta598.8ffbc60b79e3/nixexprs.tar.xz"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://releases.nixos.org/nixos/26.11/nixos-26.11beta598.8ffbc60b79e3/nixexprs.tar.xz"
+      }
+    },
+    "root": {
+      "inputs": {
+        "qemu-nixpkgs": "qemu-nixpkgs",
+        "unkernel-nixpkgs": "unkernel-nixpkgs"
+      }
+    },
+    "unkernel-nixpkgs": {
+      "flake": false,
+      "locked": {
+        "lastModified": 315532800,
+        "narHash": "sha256-N/7kyclnRCYhFkDm/wd54JuWTAH+oj8iScl8jb9OcU4=",
+        "type": "tarball",
+        "url": "https://releases.nixos.org/nixos/26.05/nixos-26.05.15358.2ced669bc364/nixexprs.tar.xz"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://releases.nixos.org/nixos/26.05/nixos-26.05.15358.2ced669bc364/nixexprs.tar.xz"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

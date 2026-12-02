@@ -6,6 +6,14 @@ Read [the active plan](plan.md), [the continuation handoff](handoff.md) and
 
 ## Executive state
 
+- **VM build flake (2026-12-02 Moscow).** The flake locks the existing
+  QEMU and Node Unkernel nixpkgs sources and exports the standard QCOW2,
+  preloaded QCOW2 and ARM64 root image. The all-systems flake evaluation
+  passed. All three image derivations and both guest system derivations
+  matched the direct Nix builds. The standard QEMU package resolved to the
+  previously boot-tested QCOW2, which passed `qemu-img check`. The exported
+  student modules evaluated together for a department configuration, and
+  the archived Go assertions passed. [VM build commands](vms/README.md#vm-build-flake)
 - **ARM64 editor log review (2026-12-02 Moscow).** The first two timeouts
   on the recovered copy preceded Pylance client startup. The extension-host
   connection recovered after all three timeouts. The separate Remote Agent

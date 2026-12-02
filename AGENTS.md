@@ -13,9 +13,9 @@ instructions before working on a target. Inspect the source before claiming
 behavior.
 
 Use the [QEMU/KVM instructions](vms/qemu/README.md) for the classroom image.
-It imports `vms/student.nix` and has its own nixpkgs pin. Use dedicated test
-disks for the [four-vCPU Node Unkernel trial](vms/unkernel/README.md). The
-earlier Roomette launcher lives under `archive/roomette/`. Preserve all
+It imports `vms/student.nix` and has its own nixpkgs input in the VM flake.
+Use dedicated test disks for the [four-vCPU Node Unkernel trial](vms/unkernel/README.md).
+The earlier Roomette launcher lives under `archive/roomette/`. Preserve all
 historical runtime pins, disks and GC roots. Exercises arrive through
 student Git clones.
 
@@ -41,11 +41,11 @@ student Git clones.
 Run quick source checks from the umbrella repository:
 
 ```sh
-# Parse the classroom build
-nix-instantiate --parse vms/qemu/default.nix
+# Evaluate the VM flake outputs and both guest architectures
+nix --extra-experimental-features 'nix-command flakes' flake check \
+  --no-build --all-systems path:./vms
 
-# Evaluate the Node and archived Go guest configuration checks
-nix-instantiate --eval --strict --json vms/unkernel/check-config.nix
+# Evaluate the archived Go guest configuration checks separately
 nix-instantiate --eval --strict --json archive/roomette/maintainer/check-config.nix
 
 # Render the classroom Compose workload (needs a host Docker Compose CLI)

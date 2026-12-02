@@ -7,14 +7,14 @@ See [validation](VALIDATION.md) and the [shared Remote-SSH instructions](../READ
 ## Build the clone-first Node Unkernel image
 
 Use a Nix builder that can run `aarch64-linux` derivations. The root image
-uses the [ARM64 NixOS pin](nix/pinned-nixpkgs.nix). The staging script uses
+uses the [ARM64 nixpkgs input](../flake.lock). The staging script uses
 the kernel, data seed and npm runtime from the protected Node bundle. Start
 the launcher with a new instance directory and use VS Code to forward the
 ports listed by each exercise.
 
 ```sh
-nix --extra-experimental-features nix-command build --file vms/unkernel/default.nix image \
-  --out-link .scratch/node-clone-first-root
+nix --extra-experimental-features 'nix-command flakes' build \
+  path:./vms#packages.aarch64-linux.node-unkernel --out-link .scratch/node-clone-first-root
 suite=$(mktemp -d .scratch/node-clone-first.XXXXXX)
 python3 vms/unkernel/prepare-unkernel-four-cpu.py \
   .scratch/gcroots/lab-bundle-two-cpu "$suite/launch" \

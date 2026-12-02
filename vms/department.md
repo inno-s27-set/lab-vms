@@ -36,6 +36,11 @@ the host's provisioning mechanism. Here is an example with NixOS-managed keys.
 }
 ```
 
+If the department uses a flake, it can import `nixosModules.student` and
+`nixosModules.student-rebuild` from the [course VM flake](flake.nix) into
+its existing host configuration. The department selects the nixpkgs input
+for its own systems.
+
 Apply from the administrative account with `nixos-rebuild`. Leave the active
 configuration, its imports and the nixpkgs pin on the guest's persistent
 disk. For a non-flake configuration, use `/etc/nixos/configuration.nix`
