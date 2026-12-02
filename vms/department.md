@@ -1,4 +1,4 @@
-# Provision a department VM
+# Provision a department-provided VM
 
 Allocate four vCPUs and 4 GiB RAM per guest for the pilot and measure host
 capacity with concurrent first-use workloads.
@@ -27,7 +27,7 @@ bastion. Apply IT security updates and test new templates before expanding
 provisioning.
 
 If the department imports images, use an image for its hypervisor and add
-its provisioning mechanism. The [classroom image](qemu/README.md)
+its provisioning mechanism. The [QEMU image](qemu/README.md)
 is the QEMU/KVM implementation and adds NoCloud access provisioning. On an
 existing NixOS VM, keep the host's boot,
 storage, network, SSH access policy and `system.stateVersion`. Add the

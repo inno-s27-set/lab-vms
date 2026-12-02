@@ -11,8 +11,8 @@ four vCPUs per guest.
 
 | Target | Guest and provisioning |
 | --- | --- |
-| Local QEMU/KVM | x86-64 classroom QCOW2, 4 GiB RAM and per-clone NoCloud provisioning |
-| Local Unkernel | ARM64 guest on Node Unkernel. Use the pinned 3 GiB prototype as the test baseline. |
+| Local QEMU/KVM | x86-64 QCOW2, 4 GiB RAM and per-clone NoCloud provisioning |
+| Local Node Unkernel | ARM64 guest. Use the pinned 3 GiB prototype as the test baseline. |
 | Department-provided VM | IT provisions the guest and grants SSH access. Start the pilot at 4 GiB RAM. |
 
 Use the same exercise checkout, Compose commands and editor workflow on all

@@ -1,5 +1,5 @@
 {
-  description = "NixOS course VMs";
+  description = "NixOS VMs";
 
   inputs.nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
   inputs.nix-vscode-extensions = {
@@ -22,11 +22,11 @@
       };
     in
     {
-      packages.x86_64-linux.qemu = qemu.image;
-      packages.aarch64-linux.node-unkernel = node.image;
+      packages.x86_64-linux.qemu-image = qemu.image;
+      packages.aarch64-linux.node-unkernel-image = node.image;
 
       nixosConfigurations = {
-        classroom = qemu.system;
+        qemu = qemu.system;
         node-unkernel = node.system;
       };
 

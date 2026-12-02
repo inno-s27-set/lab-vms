@@ -8,7 +8,7 @@
 
   nixpkgs.hostPlatform = "x86_64-linux";
   virtualisation.diskSize = 20 * 1024;
-  image.baseName = "classroom-nixos";
+  image.baseName = "qemu-x86_64";
   boot.kernelParams = [ "console=ttyS0,115200n8" ];
   boot.initrd.availableKernelModules = [
     "virtio_pci"

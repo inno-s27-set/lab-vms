@@ -11,7 +11,7 @@ status in [progress.md](progress.md), and the relevant maintainer
 instructions before working on a target. Inspect the source before claiming
 behavior.
 
-Use the [QEMU/KVM instructions](vms/qemu/README.md) for the classroom image.
+Use the [QEMU/KVM instructions](vms/qemu/README.md) for the QEMU image.
 It imports `vms/student.nix` and shares the VM flake's nixpkgs input with
 Node Unkernel.
 Use dedicated test disks for the [four-vCPU Node Unkernel trial](vms/unkernel/README.md).
@@ -42,7 +42,7 @@ Run quick source checks from the umbrella repository:
 nix --extra-experimental-features 'nix-command flakes' flake check \
   --no-build --all-systems path:./vms
 
-# Render the classroom Compose workload (needs a host Docker Compose CLI)
+# Render the course Compose workload (needs a host Docker Compose CLI)
 (cd exercises/observability && POSTGRES_PASSWORD=validation-only \
   ZO_ROOT_USER_EMAIL=validation@lab.invalid \
   ZO_ROOT_USER_PASSWORD=validation-only docker compose config --quiet)
@@ -52,7 +52,7 @@ nix --extra-experimental-features 'nix-command flakes' flake check \
   uv run python -m unittest discover -s tests -v)
 ```
 
-Use the [classroom build and QEMU instructions](vms/qemu/README.md) and
+Use the [QEMU build and boot instructions](vms/qemu/README.md) and
 [maintainer handoff](handoff.md) to build the image and boot
 separate test clones. Each clone uses its own QCOW2 overlay and NoCloud seed.
 Forward SSH on host loopback, clone each exercise inside the VM, and open its
@@ -61,12 +61,12 @@ checkout through desktop VS Code Remote-SSH.
 ## Hard rules
 
 - **Guest architecture.** Verify images and native extensions on each target,
-  including x86-64 for the classroom guest and ARM64 for Node Unkernel.
+  including x86-64 for the QEMU guest and ARM64 for Node Unkernel.
 - **Pinned inputs.** The NixOS revision, Docker images and Python lock are
   pinned deliberately. Change pins and their hashes together, then rerun the
   relevant checks. Preserve the Node Unkernel kernel and base initramfs pins.
   Do not build from `vendor/` trees.
-- **Container runtime.** Test the classroom guest's rootless Docker. Preserve
+- **Container runtime.** Test the QEMU guest's rootless Docker. Preserve
   the Unkernel lab's crun adapter (`DOCKER_BUILDKIT_RUNC_COMMAND`), which
   its Docker Engine and embedded BuildKit require. Verify resource-limit
   enforcement before claiming it.

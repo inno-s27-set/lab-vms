@@ -23,6 +23,12 @@ resolves its archives, but its image build and boot remain pending on an
 ARM64 builder.
 [VM build flake](vms/README.md#vm-build-flake)
 
+The local image packages are `qemu-image` and `node-unkernel-image`, with
+guest configurations `qemu` and `node-unkernel`. An offline all-systems flake
+check passed. Evaluation confirmed the package and configuration names, the
+matching configurations in the packaged guest flake, and the QEMU builder's
+`qemu-x86_64.qcow2` filename. Validation was evaluation-only.
+
 The retired Go prototype and its maintainer probes were removed from the
 checkout. Local build artifacts and test evidence are retained under `.scratch/`.
 

@@ -1,4 +1,4 @@
-# NixOS classroom VM
+# Local QEMU/KVM VM
 
 The x86-64 QEMU/KVM guest uses UEFI, a 20 GiB virtual disk, **4 vCPUs and
 4 GiB RAM**. Use a host with at least four CPU threads available. The image
@@ -15,9 +15,9 @@ into its persistent home. [Validation status](VALIDATION.md)
 
    ```sh
    mkdir -p .scratch/shared-nixpkgs
-   nix --extra-experimental-features 'nix-command flakes' build path:./vms#qemu \
-     --out-link .scratch/shared-nixpkgs/qemu
-   sha256sum .scratch/shared-nixpkgs/qemu/classroom-nixos.qcow2
+   nix --extra-experimental-features 'nix-command flakes' build path:./vms#qemu-image \
+     --out-link .scratch/shared-nixpkgs/qemu-image
+   sha256sum .scratch/shared-nixpkgs/qemu-image/qemu-x86_64.qcow2
    ```
 
 2. Run `qemu-img check` on the QCOW2 before using it as an unbooted template.
@@ -28,15 +28,15 @@ into its persistent home. [Validation status](VALIDATION.md)
 
 ### VS Code Server preload
 
-The classroom image installs the server, Remote-SSH bootstrap and five course
+The QEMU image installs the server, Remote-SSH bootstrap and five course
 extensions in the QCOW2 template. The local pin is VS Code 1.148.0 Stable,
 commit `661626d0e72f97806550790a98fb87116c9db825`, tested with Remote-SSH
 0.128.0. [Preload pin](../vscode-preload.nix)
 
 ```sh
 mkdir -p .scratch/shared-nixpkgs
-nix --extra-experimental-features 'nix-command flakes' build path:./vms#qemu \
-  --out-link .scratch/shared-nixpkgs/qemu
+nix --extra-experimental-features 'nix-command flakes' build path:./vms#qemu-image \
+  --out-link .scratch/shared-nixpkgs/qemu-image
 ```
 
 Nix checks both archive hashes, extracts the binaries and installs the five
@@ -80,10 +80,10 @@ private key on their own device. IT maps the public key to the VM roster and
 generates the config drive itself.
 
 ```sh
-ssh-keygen -t ed25519 -f ~/.ssh/classroom_ed25519
+ssh-keygen -t ed25519 -f ~/.ssh/qemu_ed25519
 ```
 
-In Windows PowerShell, use `"$env:USERPROFILE\.ssh\classroom_ed25519"` as the path.
+In Windows PowerShell, use `"$env:USERPROFILE\.ssh\qemu_ed25519"` as the path.
 
 For NoCloud, the seed generator uses Python 3 and `xorriso` on the IT host.
 Give each clone a unique instance ID, stable across its reboots. Repeat
@@ -93,9 +93,9 @@ media. The normal console login uses locked passwords.
 
 ```sh
 python3 vms/qemu/make-seed.py \
-  --hostname lab-001 --instance-id course-2026-lab-001 \
+  --hostname qemu-001 --instance-id qemu-001 \
   --student-key /path/to/student.pub --admin-key /path/to/it-admin.pub \
-  --output .scratch/lab-001-seed.iso
+  --output .scratch/qemu-001-seed.iso
 ```
 
 OpenSSH reads root-owned per-account files under
@@ -124,15 +124,15 @@ uses the Debian and Ubuntu OVMF paths and the seed created above. Generate a
 new seed before booting each fresh clone. SSH listens on host loopback.
 
 ```sh
-test_dir=$(mktemp -d .scratch/classroom-qemu.XXXXXX)
+test_dir=$(mktemp -d .scratch/qemu.XXXXXX)
 qemu-img create -f qcow2 -F qcow2 \
-  -b "$(realpath .scratch/shared-nixpkgs/qemu/classroom-nixos.qcow2)" "$test_dir/disk.qcow2"
+  -b "$(realpath .scratch/shared-nixpkgs/qemu-image/qemu-x86_64.qcow2)" "$test_dir/disk.qcow2"
 cp /usr/share/OVMF/OVMF_VARS_4M.fd "$test_dir/ovmf-vars.fd"
 qemu-system-x86_64 -machine q35,accel=kvm -cpu host -smp 4 -m 4096 -nographic \
   -drive if=pflash,unit=0,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
   -drive "if=pflash,unit=1,format=raw,file=$test_dir/ovmf-vars.fd" \
   -drive "if=virtio,format=qcow2,file=$test_dir/disk.qcow2" \
-  -drive "media=cdrom,readonly=on,format=raw,file=.scratch/lab-001-seed.iso" \
+  -drive "media=cdrom,readonly=on,format=raw,file=.scratch/qemu-001-seed.iso" \
   -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:2422-:22
 ```
 
@@ -144,20 +144,19 @@ Run `qemu-img check` on the overlay after the guest stops.
 
 ## Connect and do the exercise
 
-Set up the `course-lab` SSH alias on the student's laptop using the assigned
-address. [Course VM access](../README.md#connect-from-vs-code)
-
-For the managed classroom handoff, IT boots each clone and checks the Docker
-daemon and Compose from the student SSH session.
+For a local clone, use the `qemu-local` SSH alias. For a department-provided
+VM, use the SSH destination supplied by IT. Check the Docker daemon and
+Compose from the student SSH session. IT runs this check on each QEMU clone
+before handing it over. [VM access](../README.md#connect-from-vs-code)
 
 ```sh
-ssh course-lab 'docker info --format "{{json .SecurityOptions}}" && docker compose version'
+ssh qemu-local 'docker info --format "{{json .SecurityOptions}}" && docker compose version'
 ```
 
-Check that Docker reports `name=rootless`. Connect to `course-lab` from VS
-Code with the Microsoft Remote-SSH extension. Open the remote terminal and
-clone the exercise Git URL supplied by the course. The image provides nix-ld
-and libraries for the VS Code server that matches the desktop client.
+Check that Docker reports `name=rootless`. Connect to the same SSH destination
+from VS Code with the Microsoft Remote-SSH extension. Open the remote terminal
+and clone the exercise Git URL supplied by the course. The image provides
+nix-ld and libraries for the VS Code server that matches the desktop client.
 [VS Code Remote-SSH documentation](https://code.visualstudio.com/docs/remote/ssh)
 
 The image already contains Python, Pylance, markdownlint, Debugpy, and Python
@@ -165,12 +164,12 @@ Environments in the student profile. There is no extension-install step:
 connect with Remote-SSH, use **Developer: Reload Window** if the desktop has
 cached an older profile, and subsequent connections reuse the guest profile.
 
-For the first exercise, set `COURSE_EXERCISE_URL` to its Git URL and run these
+For the first exercise, set `EXERCISE_URL` to its Git URL and run these
 commands in the remote terminal. Then use **File: Open Folder** to open
 `/home/student/observability` and follow the exercise README.
 
 ```sh
-git clone "$COURSE_EXERCISE_URL" ~/observability
+git clone "$EXERCISE_URL" ~/observability
 ```
 
 Each exercise lists its ports with `docker compose ps`. Use the VS Code

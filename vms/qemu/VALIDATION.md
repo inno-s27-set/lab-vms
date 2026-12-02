@@ -1,4 +1,4 @@
-# Classroom VM validation
+# QEMU/KVM VM validation
 
 The current target is x86-64 QEMU/KVM with UEFI, four vCPUs, 4096 MiB RAM
 and a 20 GiB virtual disk. The department hypervisor remains open.
@@ -7,8 +7,8 @@ and a 20 GiB virtual disk. The department hypervisor remains open.
 ## Preload-only image on 2026-12-02 Moscow
 
 The standard image and the runtime `lab-install-extensions` path were retired.
-The single `qemu` package now always gets the shared preload through
-`vms/student.nix`, so QEMU and department guests use the same extension set.
+The `qemu` package at the time of this run included the shared preload
+through `vms/student.nix`. QEMU and department guests use the same extension set.
 The ARM64 preload derivation resolves the ARM64 server and CLI archives; it
 was inspected on x86-64 but not built or booted without an ARM64 builder.
 

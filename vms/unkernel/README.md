@@ -1,4 +1,4 @@
-# Local Node Unkernel
+# Local Node Unkernel VM
 
 The ARM64 trial uses the pinned Node runtime with four vCPUs and 3072 MiB
 of guest memory. Use a host with at least four available CPU threads,
@@ -20,7 +20,7 @@ to forward the ports listed by each exercise.
 ```sh
 mkdir -p .scratch
 nix --extra-experimental-features 'nix-command flakes' build \
-  path:./vms#packages.aarch64-linux.node-unkernel --out-link .scratch/node-clone-first-root
+  path:./vms#packages.aarch64-linux.node-unkernel-image --out-link .scratch/node-clone-first-root
 suite=$(mktemp -d .scratch/node-clone-first.XXXXXX)
 python3 vms/unkernel/prepare-unkernel-four-cpu.py \
   .scratch/gcroots/lab-bundle-two-cpu "$suite/launch" \
