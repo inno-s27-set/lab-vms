@@ -34,7 +34,11 @@ checkout. Local build artifacts and test evidence are retained under `.scratch/`
 
 Students clone course repositories inside the guest, with host file sharing
 disabled. Source review confirmed that the documented QEMU boot command and
-pinned Node launcher attach virtual disks for guest storage.
+pinned Node launcher attach virtual disks for guest storage. Offline
+evaluation on 2026-12-03 Moscow confirmed that neither local NixOS
+configuration declares host-directory mounts or automounts. The Node
+Unkernel `/home` bind mount uses its persistent guest disk. The department
+platform still needs the guest mount check during the pilot.
 [Student file workflow](vms/README.md#get-the-exercise-files)
 
 The observability exercise passed local Git clone, setup rerun, Compose

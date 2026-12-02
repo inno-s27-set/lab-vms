@@ -31,8 +31,9 @@ track the remaining checks. Repeat the checklist on an IT-provisioned VM
 when the pilot starts.
 
 1. Confirm host file sharing is disabled in the VM launch or hypervisor
-   configuration. Start a fresh VM, verify four online vCPUs and connect
-   through desktop VS Code Remote-SSH. Verify that the image ships without
+   configuration. Start a fresh VM and use `findmnt` inside the guest to
+   verify that no host directories are mounted. Verify four online vCPUs and
+   connect through desktop VS Code Remote-SSH. Verify that the image ships without
    exercise files and that the five course extensions are already present in
    the guest profile. From the remote terminal, clone the first exercise
    from its course Git URL into the guest's persistent home, run its setup,
