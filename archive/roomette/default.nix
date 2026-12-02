@@ -1,4 +1,4 @@
-{ nixpkgsPath ? import ((import ./nix/unkernel-source.nix) + "/nix/pinned-nixpkgs.nix") }:
+{ nixpkgsPath ? import ./nix/pinned-nixpkgs.nix }:
 let
   unkernelSource = import ./nix/unkernel-source.nix;
   vm = import (unkernelSource + "/nix/build-image.nix") {

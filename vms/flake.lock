@@ -1,35 +1,24 @@
 {
   "nodes": {
-    "qemu-nixpkgs": {
-      "flake": false,
+    "nixpkgs": {
       "locked": {
-        "lastModified": 315532800,
-        "narHash": "sha256-X5tKguttU9qbILXpjtv+DNvmGy9mBEdeSDeMj+dCvcA=",
-        "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/26.11/nixos-26.11beta598.8ffbc60b79e3/nixexprs.tar.xz"
+        "lastModified": 1796121032,
+        "narHash": "sha256-ktTR7WJl5cgkvMsqlU7QSa49E9jg8R6MwjbjVrbWNc4=",
+        "owner": "nixos",
+        "repo": "nixpkgs",
+        "rev": "3fa8acbc070dd90e4fca0ddf94ed5d7a891c889b",
+        "type": "github"
       },
       "original": {
-        "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/26.11/nixos-26.11beta598.8ffbc60b79e3/nixexprs.tar.xz"
+        "owner": "nixos",
+        "ref": "nixos-26.11",
+        "repo": "nixpkgs",
+        "type": "github"
       }
     },
     "root": {
       "inputs": {
-        "qemu-nixpkgs": "qemu-nixpkgs",
-        "unkernel-nixpkgs": "unkernel-nixpkgs"
-      }
-    },
-    "unkernel-nixpkgs": {
-      "flake": false,
-      "locked": {
-        "lastModified": 315532800,
-        "narHash": "sha256-N/7kyclnRCYhFkDm/wd54JuWTAH+oj8iScl8jb9OcU4=",
-        "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/26.05/nixos-26.05.15358.2ced669bc364/nixexprs.tar.xz"
-      },
-      "original": {
-        "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/26.05/nixos-26.05.15358.2ced669bc364/nixexprs.tar.xz"
+        "nixpkgs": "nixpkgs"
       }
     }
   },

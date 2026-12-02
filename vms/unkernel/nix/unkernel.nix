@@ -13,7 +13,8 @@
       kernel.enable = false;
       initrd.enable = false;
       loader.grub.enable = false;
-      bootspec.enable = false;
+      # NixOS 26.11 always writes boot metadata. Keep the older archive behavior.
+      bootspec.enable = lib.mkIf (lib.versionOlder lib.trivial.release "26.11") false;
       modprobeConfig.enable = false;
     };
     fileSystems."/" = {

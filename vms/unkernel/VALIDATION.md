@@ -2,6 +2,16 @@
 
 Track the remaining acceptance work in [the course plan](../../plan.md).
 
+## Shared nixpkgs pin on 2026-12-02 Moscow
+
+All Node configuration assertions passed on the x86-64 host against the
+shared `nixos-26.11` revision `3fa8acbc070d`. NixOS 26.11 always generates
+boot metadata. The Node guest uses the launcher's kernel and
+base initramfs, the crun adapter, and `system.stateVersion = "26.05"`.
+The packaged starter reproduced the image system derivation, and an edit
+produced a different generation. The x86-64 host has no ARM64 builder
+configured. Image realization and the guest rebuild trial remain open.
+
 ## Student rebuild configuration on 2026-12-02 Moscow
 
 The clone-first Node configuration evaluated with the pinned ARM64

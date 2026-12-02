@@ -11,9 +11,11 @@ the VM on every target.
 
 ## Continue student NixOS rebuild validation
 
-The 2026-12-02 Moscow changes are in the working tree. Review `git status`
-before checkpointing. `TODO.md` was already untracked. Use only new test
-overlays and data disks. The retained templates and instances were kept.
+Review `git status` before checkpointing. `TODO.md` was already untracked.
+Use only new test overlays and data disks. The retained templates and
+instances were kept. The current VM flake uses one locked `nixos-26.11`
+revision for QEMU and Node Unkernel. Use the build commands in each VM
+README to obtain images for the shared revision.
 
 Both local images install `/etc/nixos/configuration.nix` with its imports
 and grant guest sudo to `student`. The QEMU starter imports
@@ -31,7 +33,13 @@ Nix generation and roots the baked init and closure for fallback. The
 archived Go configuration leaves this option disabled. The Node package,
 kernel and base initramfs still use the retained bundle.
 
-1. The standard QEMU image at `.scratch/classroom-image-student-rebuild`
+1. Check the standard and preloaded builds for the shared pin under
+   `.scratch/shared-nixpkgs/`. If an output link is absent, resume the
+   corresponding build using the [QEMU instructions](vms/qemu/README.md#build-and-provision).
+   Run `qemu-img check` on both templates. Pass `.scratch/shared-nixpkgs/qemu`
+   to the smoke script below and use a separate overlay for the preload check.
+
+   The earlier standard QEMU image at `.scratch/classroom-image-student-rebuild`
    passed the rebuild workflow on a fresh four-vCPU, 4096 MiB KVM overlay.
    See the [QEMU rebuild evidence](vms/qemu/VALIDATION.md#student-rebuild-configuration-on-2026-12-02-moscow).
    The updated preloaded variant still needs a fresh boot to check its

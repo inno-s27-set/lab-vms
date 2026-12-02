@@ -26,10 +26,10 @@ It needs Go 1.26 or newer, Git and Node.js 24 or newer. Students need only Node,
 OpenSSH and VS Code; no Go toolchain, npm dependencies or host Docker.
 Keep the generated bundle local; do not publish it without authorization.
 
-`archive/roomette/default.nix` pins NixOS 26.05 revision
+The [archived NixOS pin](../nix/pinned-nixpkgs.nix) uses 26.05 revision
 `2ced669bc364aaadc953d5891c0d3edb6f521a00`, including the extracted source hash.
 The bundle includes the archived source and the shared ARM64 image modules
-from `vms/unkernel/`, with their pinned nixpkgs input. An x86_64 host needs an
+from `vms/unkernel/`. An x86_64 host needs an
 ARM builder or separately configured binfmt environment for the image build.
 
 The native runner is built against a clean Roomette checkout at

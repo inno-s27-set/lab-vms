@@ -49,9 +49,11 @@ when the pilot starts.
 
 ### Local QEMU
 
-When next boot-testing the preloaded variant, verify that it ships the
-same editable NixOS configuration and pinned rebuild inputs as the standard
-image. [Continuation](handoff.md#continue-student-nixos-rebuild-validation)
+Finish the standard and preloaded QCOW2 builds from the shared `nixos-26.11`
+lock and check both disks with `qemu-img check`. Run the guest rebuild check
+on a fresh standard-image overlay. Boot a separate preloaded overlay and
+verify the editable configuration, bundled nixpkgs, and VS Code preload.
+[Continuation](handoff.md#continue-student-nixos-rebuild-validation)
 
 Verify Git, registry and Python package access on additional supported
 host networks. Include the Nix binary cache and check when first use needs
@@ -63,8 +65,9 @@ the IPv4 DNS relay.
    unacknowledged-message timeouts. Compare fresh editor profiles with
    Python and Pylance disabled and enabled on the clone-first ARM64 image.
    [ARM64 handoff](handoff.md#repeat-the-arm64-editor-diagnostics)
-2. Realize the clone-first root image on an ARM64-capable Nix builder and
-   boot it on a fresh disk. Verify an empty student workspace and the
+2. Realize the clone-first root image from the shared `nixos-26.11` lock on
+   an ARM64-capable Nix builder and boot it on a fresh disk. Verify an empty
+   student workspace and the
    existing crun adapter with Compose and embedded BuildKit.
    [Build and staging](vms/unkernel/README.md#build-the-clone-first-node-unkernel-image)
    Run the rebuild check on that disk. Confirm the initial profile exists,

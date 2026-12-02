@@ -6,9 +6,10 @@
 
 ## VM build flake
 
-Run the build commands from the repository root. The [flake](flake.nix) and
-its [lock file](flake.lock) pin nixpkgs separately for the x86-64 QEMU
-images and the ARM64 Node Unkernel image.
+Run the build commands from the repository root. The x86-64 QEMU images
+and the ARM64 Node Unkernel image share the [flake's](flake.nix)
+`github:nixos/nixpkgs/nixos-26.11` input. The [lock file](flake.lock) pins
+the exact revision for both architectures.
 
 | Package | System | Output |
 | --- | --- | --- |
@@ -27,8 +28,9 @@ nix --extra-experimental-features 'nix-command flakes' flake check \
 The flake exports `nixosConfigurations.classroom` and
 `nixosConfigurations.node-unkernel`, plus the `nixosModules.student` and
 `nixosModules.student-rebuild` modules for department flakes. The local
-images ship an editable `/etc/nixos/configuration.nix` and its pinned
-guest rebuild inputs.
+images ship an editable `/etc/nixos/configuration.nix` and the locked
+nixpkgs source in the guest store. The guest's `NIX_PATH` points to that
+source for plain `nixos-rebuild`. Builds may use the Nix binary cache.
 
 ## Connect from VS Code
 

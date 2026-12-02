@@ -7,7 +7,8 @@ See [validation](VALIDATION.md) and the [shared Remote-SSH instructions](../READ
 ## Build the clone-first Node Unkernel image
 
 Use a Nix builder that can run `aarch64-linux` derivations. The root image
-uses the [ARM64 nixpkgs input](../flake.lock). The staging script uses
+uses the same [NixOS 26.11 input](../flake.lock) as QEMU and keeps
+`system.stateVersion = "26.05"`. The staging script uses
 the kernel, data seed and npm runtime from the protected Node bundle. Start
 the launcher with a new instance directory and use VS Code to forward the
 ports listed by each exercise.

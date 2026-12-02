@@ -4,6 +4,20 @@ The current target is x86-64 Linux on QEMU/KVM with UEFI, 4 vCPUs, 4096 MiB
 RAM, and a 20 GiB virtual disk. Earlier trials used 2 vCPUs. IT's production
 hypervisor is unspecified.
 
+## Shared nixpkgs pin on 2026-12-02 Moscow
+
+The standard and preloaded QEMU configurations evaluated against
+`nixos-26.11` revision `3fa8acbc070d` with the same system derivation.
+The packaged starter reproduced that derivation. A marker edit produced
+a new generation. The VS Code 1.148.0 preload derivation built with all
+five pinned extensions.
+
+The image builds were started with output links at
+`.scratch/shared-nixpkgs/qemu` and `.scratch/shared-nixpkgs/qemu-vscode`.
+Their build logs are in the same directory. Verify the outputs and run the
+guest checks on fresh overlays as described in the
+[continuation](../../handoff.md#continue-student-nixos-rebuild-validation).
+
 ## Student rebuild configuration on 2026-12-02 Moscow
 
 The standard and preloaded QEMU image derivations evaluated with the same
@@ -551,14 +565,16 @@ wheel set and the existing `uv.lock` on each clone.
 Use `.scratch/classroom-image-26.11-beta-vscode-baked/classroom-nixos.qcow2`
 as the read-only backing image when repeating the build-time preload checks.
 The [optional preload build and refresh procedure](README.md#optional-vs-code-server-preload)
-and [continuation handoff](../../handoff.md) cover those trials. For current
-standard-image testing, use
+and [continuation handoff](../../handoff.md) cover those trials. The earlier
+guest rebuild run used
 `.scratch/classroom-image-student-rebuild/classroom-nixos.qcow2`.
-To rebuild it, use an x86-64 KVM builder with Nix daemon and signed-cache access.
+For current standard-image testing, build the shared pin on an x86-64 KVM
+builder with Nix daemon and signed-cache access.
 
 ```sh
+mkdir -p .scratch/shared-nixpkgs
 nix --extra-experimental-features 'nix-command flakes' build --print-build-logs \
-  path:./vms#qemu --out-link .scratch/classroom-image-student-rebuild
+  path:./vms#qemu --out-link .scratch/shared-nixpkgs/qemu
 ```
 
 Create fresh overlays, seeds, firmware variable stores and SSH keys for new

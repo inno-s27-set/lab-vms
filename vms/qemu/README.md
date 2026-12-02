@@ -12,8 +12,8 @@ includes editable NixOS source in `/etc/nixos` with the same nixpkgs pin
 used to build it. Use one VM per student. The `student` account is a guest
 administrator through sudo. [Maintainer rebuild check](../README.md#verify-guest-rebuilds)
 Students obtain exercise files by cloning each exercise's Git repository.
-The classroom image pins NixOS 26.11 beta and selects the pin's latest stable
-kernel, Linux 7.3.6. Fresh clones use `system.stateVersion = "26.11"`.
+The classroom image uses the shared [NixOS 26.11 pin](../flake.lock) and
+selects its latest stable kernel. Fresh clones use `system.stateVersion = "26.11"`.
 See [validation status](VALIDATION.md).
 
 ## Build and provision
@@ -28,10 +28,10 @@ See [validation status](VALIDATION.md).
    Retain the source revision, pinned input and SHA-256 with the artifact.
 
    ```sh
-   mkdir -p .scratch
+   mkdir -p .scratch/shared-nixpkgs
    nix --extra-experimental-features 'nix-command flakes' build path:./vms#qemu \
-     --out-link .scratch/classroom-image-student-rebuild
-   sha256sum .scratch/classroom-image-student-rebuild/classroom-nixos.qcow2
+     --out-link .scratch/shared-nixpkgs/qemu
+   sha256sum .scratch/shared-nixpkgs/qemu/classroom-nixos.qcow2
    ```
 
 3. Import the unbooted image as a template. For every student, allocate a
@@ -55,8 +55,9 @@ Remote-SSH 0.128.0. The default image build ships the five VSIX archives.
 [Preload pin](vscode-preload-pin.nix)
 
 ```sh
+mkdir -p .scratch/shared-nixpkgs
 nix --extra-experimental-features 'nix-command flakes' build path:./vms#qemu-vscode \
-  --out-link .scratch/classroom-image-student-rebuild-baked
+  --out-link .scratch/shared-nixpkgs/qemu-vscode
 ```
 
 Nix checks both archive hashes, extracts the binaries and runs
@@ -142,7 +143,7 @@ forwarded to host loopback for testing.
 ```sh
 test_dir=$(mktemp -d .scratch/classroom-qemu.XXXXXX)
 qemu-img create -f qcow2 -F qcow2 \
-  -b "$(realpath .scratch/classroom-image-student-rebuild/classroom-nixos.qcow2)" "$test_dir/disk.qcow2"
+  -b "$(realpath .scratch/shared-nixpkgs/qemu/classroom-nixos.qcow2)" "$test_dir/disk.qcow2"
 cp /usr/share/OVMF/OVMF_VARS_4M.fd "$test_dir/ovmf-vars.fd"
 qemu-system-x86_64 -machine q35,accel=kvm -cpu host -smp 4 -m 4096 -nographic \
   -drive if=pflash,unit=0,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \

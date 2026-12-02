@@ -13,7 +13,8 @@ instructions before working on a target. Inspect the source before claiming
 behavior.
 
 Use the [QEMU/KVM instructions](vms/qemu/README.md) for the classroom image.
-It imports `vms/student.nix` and has its own nixpkgs input in the VM flake.
+It imports `vms/student.nix` and shares the VM flake's nixpkgs input with
+Node Unkernel.
 Use dedicated test disks for the [four-vCPU Node Unkernel trial](vms/unkernel/README.md).
 The earlier Roomette launcher lives under `archive/roomette/`. Preserve all
 historical runtime pins, disks and GC roots. Exercises arrive through

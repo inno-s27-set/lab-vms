@@ -6,8 +6,21 @@ Read [the active plan](plan.md), [the continuation handoff](handoff.md) and
 
 ## Executive state
 
-- **VM build flake (2026-12-02 Moscow).** The flake locks the existing
-  QEMU and Node Unkernel nixpkgs sources and exports the standard QCOW2,
+- **Shared nixpkgs pin (2026-12-02 Moscow).** QEMU and clone-first Node
+  Unkernel share `nixos-26.11` at `3fa8acbc070d`. All flake outputs
+  evaluated on x86-64. The packaged starters reproduced their image system
+  derivations through the guest's Nix search path, and an edit changed
+  both derivations. Node's `system.stateVersion` is still `26.05`. The
+  archived Go 26.05 pin is now under its own source directory, and the
+  archived system and root image derivations matched their baselines.
+  The VS Code 1.148.0 preload built with all five pinned extensions. Both
+  QCOW2 builds were started under `.scratch/shared-nixpkgs/`. Disk integrity
+  and fresh-guest checks are pending. Node image realization needs an ARM64
+  builder before its guest rebuild and rollback trial.
+  [QEMU validation](vms/qemu/VALIDATION.md#shared-nixpkgs-pin-on-2026-12-02-moscow) ·
+  [Node validation](vms/unkernel/VALIDATION.md#shared-nixpkgs-pin-on-2026-12-02-moscow)
+- **Initial VM build flake (2026-12-02 Moscow).** The flake locked the then-current
+  QEMU and Node Unkernel nixpkgs sources and exported the standard QCOW2,
   preloaded QCOW2 and ARM64 root image. The all-systems flake evaluation
   passed. All three image derivations and both guest system derivations
   matched the direct Nix builds. The standard QEMU package resolved to the
@@ -187,8 +200,8 @@ Read [the active plan](plan.md), [the continuation handoff](handoff.md) and
   completion, definition lookup and Markdown lint passed. The matching
   VS Code Server and SSH bootstrap were staged for the test.
   [Classroom validation](vms/qemu/VALIDATION.md#catalog-pinned-vs-code-extensions-on-2026-12-01-moscow)
-- **Classroom NixOS 26.11 beta (2026-12-01 Moscow).** The classroom build has its own
-  `26.11beta598.8ffbc60b79e3` pin, selects Linux 7.3.6 and uses 26.11 state
+- **Classroom NixOS 26.11 beta (2026-12-01 Moscow).** The classroom build used its own
+  `26.11beta598.8ffbc60b79e3` pin, selected Linux 7.3.6 and used 26.11 state
   defaults for fresh clones. The original beta image passed disk checks,
   and a fresh 2-vCPU, 4-GiB KVM clone passed NoCloud, SSH,
   rootless Docker build and reboot checks, Compose rendering and all four app

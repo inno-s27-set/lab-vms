@@ -1,26 +1,18 @@
 {
   description = "NixOS course VMs";
 
-  inputs = {
-    qemu-nixpkgs = {
-      url = "https://releases.nixos.org/nixos/26.11/nixos-26.11beta598.8ffbc60b79e3/nixexprs.tar.xz";
-      flake = false;
-    };
-    unkernel-nixpkgs = {
-      url = "https://releases.nixos.org/nixos/26.05/nixos-26.05.15358.2ced669bc364/nixexprs.tar.xz";
-      flake = false;
-    };
-  };
+  inputs.nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
 
   outputs =
-    { qemu-nixpkgs, unkernel-nixpkgs, ... }:
+    { nixpkgs, ... }:
     let
-      qemu = import ./qemu { nixpkgsPath = qemu-nixpkgs.outPath; };
+      nixpkgsPath = nixpkgs.outPath;
+      qemu = import ./qemu { inherit nixpkgsPath; };
       qemuVscode = import ./qemu {
-        nixpkgsPath = qemu-nixpkgs.outPath;
+        inherit nixpkgsPath;
         vscodePreload = import ./qemu/vscode-preload-pin.nix;
       };
-      node = import ./unkernel { nixpkgsPath = unkernel-nixpkgs.outPath; };
+      node = import ./unkernel { inherit nixpkgsPath; };
       nodeConfig = import ./unkernel/nix/check-config.nix {
         lab = node;
         nodeCloneFirst = true;
