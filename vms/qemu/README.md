@@ -4,7 +4,7 @@ The x86-64 QEMU/KVM guest uses UEFI, a 20 GiB virtual disk, **4 vCPUs and
 4 GiB RAM**. Use a host with at least four CPU threads available. The image
 uses the shared [NixOS 26.11 pin](../flake.lock) and sets
 `system.stateVersion = "26.11"` for new guests. It includes rootless Docker,
-Compose and editable NixOS source in `/etc/nixos`. The `student` account
+Compose and an editable NixOS flake in `/etc/nixos`. The `student` account
 has guest sudo. Each student gets a dedicated VM and clones their exercises
 into its persistent home. [Validation status](VALIDATION.md)
 
@@ -32,7 +32,7 @@ Build `qemu-vscode` to install the server, Remote-SSH bootstrap and
 five course extensions in the QCOW2 template. The local pin is VS Code
 1.148.0 Stable, commit `661626d0e72f97806550790a98fb87116c9db825`, tested with
 Remote-SSH 0.128.0. The default image build ships the five VSIX archives.
-[Preload pin](vscode-preload-pin.nix)
+[Preload pin](../flake.nix)
 
 ```sh
 mkdir -p .scratch/shared-nixpkgs
@@ -60,8 +60,8 @@ sha256sum server-linux-x64.tar.gz cli-linux-x64.tar.gz
 ```
 
 Update `version`, `commit`, `channel` and the two SHA-256 values together in
-the pin. Rebuild the image, then use fresh clones to check that the managed
-desktop reuses both binaries with downloads disabled and that a different
+the VM flake. Rebuild the image, then use fresh clones to check that the
+managed desktop reuses both binaries with downloads disabled and that a different
 desktop can transfer its matching server with local downloads enabled. Check
 the five installed versions and verify Python completion and Markdown lint
 with both desktops. Record the desktop and Remote-SSH versions, the image
@@ -184,12 +184,12 @@ journal. Decide how to handle shared NAT or bastion addresses during the pilot
 so a ban does not disrupt an entire class.
 [Docker rootless documentation](https://docs.docker.com/engine/security/rootless/)
 
-The classroom extension module pins the Marketplace catalog and
+The VM flake pins the Marketplace catalog. The classroom extension module
 hash-checks the Linux x86-64 or universal VSIX files during the image build.
 `lab-install-extensions` can install them without Marketplace access.
 Retest the set against the managed desktop and matching server when
 updating either pin. [Extension module](vscode-extensions.nix) ·
-[Catalog pin](vscode-catalog.nix)
+[Catalog pin](../flake.lock)
 
 ## Pilot before rolling out 200 VMs
 

@@ -36,9 +36,10 @@ system services, and the Docker/BuildKit crun path. Then run the
 evaluated on the x86-64 host. Image realization and the clone-first boot
 remain open.
 
-The clone-first image contains editable NixOS source in `/etc/nixos` and
-grants the `student` account sudo inside its dedicated VM. At launch the
-image init reads the generation selected in the persistent system profile.
+The clone-first image enables flakes, ships the editable VM flake in
+`/etc/nixos`, and grants the `student` account sudo inside its dedicated VM.
+At launch the image init reads the generation selected in the persistent
+system profile.
 The launcher supplies the kernel and base initramfs. Validate the
 [guest rebuild workflow](../README.md#verify-guest-rebuilds) before handing
 out this image. Use a clean shutdown and relaunch the same instance for

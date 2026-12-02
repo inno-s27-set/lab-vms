@@ -1,4 +1,10 @@
-{ config, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  vscodeCatalog,
+  ...
+}:
 let
   # Use a stable store name when this same source is imported again in the guest.
   nixpkgsSource = builtins.path {
@@ -7,13 +13,20 @@ let
   };
 in
 {
-  imports = [ ./student-rebuild.nix ];
-
-  nix.channel.enable = false;
-  nix.nixPath = [
-    "nixpkgs=${nixpkgsSource}"
-    "nixos-config=/etc/nixos/configuration.nix"
+  imports = [
+    ./configuration.nix
+    ./student-rebuild.nix
   ];
+
+  _module.args.vscodeCatalog = lib.mkDefault (import ./qemu/vscode-catalog.nix);
+  # Locked flake inputs can resolve from the guest store on first use.
+  system.extraDependencies = [ vscodeCatalog ];
+  nix.channel.enable = false;
+  nix.settings.experimental-features = [
+    "nix-command"
+    "flakes"
+  ];
+  nix.nixPath = [ "nixpkgs=${nixpkgsSource}" ];
   # Keep the pin in scope when sudo drops the login environment.
   nix.settings.nix-path = config.nix.nixPath;
 }

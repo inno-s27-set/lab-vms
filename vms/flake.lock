@@ -1,5 +1,22 @@
 {
   "nodes": {
+    "nix-vscode-extensions": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796023375,
+        "narHash": "sha256-CUX4GPVZY9+mthzh8zTDwh4KWMYNCa5QZF/E0zzyxls=",
+        "owner": "nix-community",
+        "repo": "nix-vscode-extensions",
+        "rev": "8689236c7e2da35d2fa4d69cc5db50220f745477",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "nix-vscode-extensions",
+        "rev": "8689236c7e2da35d2fa4d69cc5db50220f745477",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1796121032,
@@ -18,6 +35,7 @@
     },
     "root": {
       "inputs": {
+        "nix-vscode-extensions": "nix-vscode-extensions",
         "nixpkgs": "nixpkgs"
       }
     }

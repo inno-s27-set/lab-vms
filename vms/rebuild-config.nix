@@ -1,26 +1,18 @@
-{
-  pkgs,
-  module,
-  files,
-}:
-let
-  source = pkgs.lib.fileset.toSource {
-    root = ./.;
-    fileset = pkgs.lib.fileset.unions (
-      [ ./student-rebuild.nix ./pinned-rebuild.nix ] ++ files
-    );
-  };
-in
-pkgs.runCommand "course-nixos-configuration" { } ''
-  mkdir -p "$out"
-  cp -r ${source}/. "$out/"
-  cat > "$out/configuration.nix" <<'EOF'
-  { pkgs, ... }:
-  {
-    imports = [ ./${module} ];
-
-    # Add your packages and NixOS settings here.
-    # environment.systemPackages = [ pkgs.hello ];
-  }
-  EOF
-''
+lib:
+lib.fileset.toSource {
+  root = ./.;
+  fileset = lib.fileset.unions [
+    ./flake.nix
+    ./flake.lock
+    ./configuration.nix
+    ./pinned-nixpkgs.nix
+    ./pinned-rebuild.nix
+    ./rebuild-config.nix
+    ./student.nix
+    ./student-rebuild.nix
+    (lib.fileset.fileFilter (file: file.hasExt "nix") ./qemu)
+    (lib.fileset.fileFilter (file: file.hasExt "nix") ./unkernel)
+    ./unkernel/guest/crun.sh
+    ./unkernel/guest/provision-ssh.sh
+  ];
+}

@@ -66,10 +66,6 @@ in
   };
   services.resolved.enable = true;
   documentation.enable = false;
-  nix.settings.experimental-features = [
-    "nix-command"
-    "flakes"
-  ];
   users.users.student = {
     isNormalUser = true;
     uid = 1000;

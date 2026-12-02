@@ -46,15 +46,12 @@ when the pilot starts.
 
 ## Local QEMU
 
-Finish the standard and preloaded QCOW2 builds from the shared `nixos-26.11`
-lock and check both disks with `qemu-img check`. Run the guest rebuild check
-on a fresh standard-image overlay. Boot a separate preloaded overlay and
-verify the editable configuration, bundled nixpkgs, and VS Code preload.
-[Continuation](handoff.md#continue-student-nixos-rebuild-validation)
-
-Verify Git, registry and Python package access on additional supported
-host networks. Include the Nix binary cache and check when first use needs
-the IPv4 DNS relay.
+Repeat outbound Git, registry and Python package access on additional
+supported host networks with the shared-pin images. Include the Nix binary
+cache and check when first use needs the IPv4 DNS relay. Repeat the desktop
+Remote-SSH, forwarding, language and Markdown checks with the preloaded
+image.
+[Continuation](handoff.md#repeat-the-qemu-exercise-checks)
 
 ## Local Unkernel with four vCPUs
 
@@ -66,9 +63,9 @@ the IPv4 DNS relay.
    an ARM64-capable Nix builder and boot it on a fresh disk. Verify an empty
    student workspace and the crun adapter with Compose and embedded BuildKit.
    [Build and staging](vms/unkernel/README.md#build-the-clone-first-node-unkernel-image)
-   Run the rebuild check on that disk. Confirm the initial profile exists,
-   the next launch selects the switched generation, and rollback boots the
-   original generation. Check that a missing profile falls back to the
+   Run the rebuild check with the installed flake. Confirm the initial profile
+   exists, the next launch selects the switched generation, and rollback boots
+   the original generation. Check that a missing profile falls back to the
    image generation on a separate disposable instance.
 3. Measure cold and cached boot, Compose, first VS Code readiness and total
    host memory with the editor and browser. Verify on an 8 GB laptop and test

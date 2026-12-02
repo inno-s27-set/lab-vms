@@ -4,6 +4,55 @@ The current target is x86-64 QEMU/KVM with UEFI, four vCPUs, 4096 MiB RAM
 and a 20 GiB virtual disk. The department hypervisor remains open.
 [Acceptance plan](../../plan.md#local-qemu)
 
+## Guest flake on 2026-12-02 Moscow
+
+The all-systems flake check passed offline with substituters disabled. The
+standard and preloaded image recipes both reference the same VM flake and
+lock for `/etc/nixos`. Offline evaluation from the packaged tree reproduced
+both system derivations and picked up a marker edit to `configuration.nix`.
+Both configurations enable `nix-command` and `flakes` and reference the
+locked nixpkgs and catalog sources.
+
+The VS Code 1.148.0 preload built with x86-64 server and bootstrap binaries.
+Its profile contains Python 2026.10.0, Pylance 2026.4.1, markdownlint 0.63.1,
+Debugpy 2026.6.0, and Python Environments 1.44.0. Build and source checks are
+in `.scratch/guest-flake-validation/`.
+
+## Packaged images and guest rebuild on 2026-12-02 Moscow
+
+The standard and preloaded images built from the shared pin as
+`.scratch/shared-nixpkgs/qemu` (SHA-256
+`2192c3a97fc89e22bbe9cbeff871479a6ce1eb0a9312188b1684de47ffa4287a`,
+2.9 GiB) and `.scratch/shared-nixpkgs/qemu-vscode` (SHA-256
+`e8e522e0996b2d1d250c295772c12ab51f1c3551f092337c043df0bc2539fb3f`,
+3.8 GiB). Both templates passed `qemu-img check`.
+
+Two fresh four-vCPU, 4096 MiB KVM overlays with separate NoCloud seeds
+reached pinned SSH in **51.7 s** (standard) and **22.7 s** (preloaded) on
+this host. In both guests, `/etc/nixos/flake.nix` and `flake.lock` matched
+the source, `nix flake archive --offline` resolved the locked nixpkgs and
+catalog sources from the guest store, and the packaged configuration
+toplevel matched `/run/booted-system`. The preloaded guest's writable
+`~/.vscode-server` profile contained the pinned VS Code 1.148.0 server,
+bootstrap and all five course extensions.
+
+On the standard guest, the student cloned the exercise, created a
+rootless Compose volume and added a `configuration.nix` marker with
+`sudoedit`. `nixos-rebuild test --flake /etc/nixos#classroom` activated it
+while generation 1 stayed selected; `switch` created generation 2. The
+test build fetched 11 cache paths through the temporary IPv4 relay because
+the default guest resolver failed; switch and rollback downloaded nothing.
+Generation 2 booted after restart. `switch --rollback` returned to
+generation 1, removed the marker, and survived another restart. Both
+restarts preserved pinned SSH, the source edit, the exercise revision and
+the Docker volume, and both systemd managers reported zero failed units.
+The overlays passed `qemu-img check` after clean shutdown.
+
+Evidence is in `.scratch/guest-flake-validation/qemu-smoke.log`,
+`.scratch/guest-flake-validation/qemu-vscode-smoke.log`,
+`.scratch/qemu-student-rebuild.pDQAE1/` and
+`.scratch/qemu-student-rebuild.ZdHR76/`.
+
 ## Shared nixpkgs pin on 2026-12-02 Moscow
 
 Both QEMU configurations evaluated against `nixos-26.11` revision
@@ -11,9 +60,9 @@ Both QEMU configurations evaluated against `nixos-26.11` revision
 starter reproduced that derivation, and a marker edit changed it. The
 VS Code 1.148.0 preload derivation built with all five pinned extensions.
 
-The standard and preloaded image builds started under
-`.scratch/shared-nixpkgs/`. Check the build logs and output links, then
-verify both QCOW2 files and boot separate overlays for the acceptance checks.
+Both images were later realized, checked with `qemu-img check` and booted
+on fresh overlays in the section above. Their links and build logs are
+under `.scratch/shared-nixpkgs/`.
 [Continuation](../../handoff.md#continue-student-nixos-rebuild-validation)
 
 ## Student rebuild configuration on 2026-12-02 Moscow

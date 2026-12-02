@@ -1,6 +1,10 @@
-{ lib, pkgs, ... }:
+{
+  lib,
+  pkgs,
+  vscodeCatalog,
+  ...
+}:
 let
-  catalog = import ./vscode-catalog.nix;
   marketplace = pkgs.nix-vscode-extensions.vscode-marketplace-release;
   extensions = [
     marketplace.ms-python.python
@@ -18,7 +22,7 @@ let
   );
 in
 {
-  nixpkgs.overlays = [ (import (catalog + "/nix/overlay.nix")) ];
+  nixpkgs.overlays = [ (import (vscodeCatalog + "/nix/overlay.nix")) ];
 
   environment.systemPackages = [
     (pkgs.writeShellApplication {

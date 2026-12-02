@@ -1,6 +1,7 @@
 {
   nixpkgsPath,
   modules,
+  specialArgs ? { },
   provisionScript ? null,
   readinessCheck ? null,
   configurationFiles ? null,
@@ -8,7 +9,9 @@
 let
   system = import (nixpkgsPath + "/nixos/lib/eval-config.nix") {
     system = "aarch64-linux";
-    specialArgs = if provisionScript == null then { } else { inherit provisionScript readinessCheck; };
+    specialArgs =
+      specialArgs
+      // (if provisionScript == null then { } else { inherit provisionScript readinessCheck; });
     modules = [ ./configuration.nix ] ++ modules;
   };
   image = system.pkgs.callPackage (nixpkgsPath + "/nixos/lib/make-ext4-fs.nix") {

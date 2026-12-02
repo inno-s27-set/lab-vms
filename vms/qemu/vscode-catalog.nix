@@ -1,7 +1,9 @@
-if builtins.pathExists ./vscode-catalog then
-  ./vscode-catalog
-else
-  builtins.fetchTarball {
-    url = "https://codeload.github.com/nix-community/nix-vscode-extensions/tar.gz/8689236c7e2da35d2fa4d69cc5db50220f745477";
-    sha256 = "sha256-CUX4GPVZY9+mthzh8zTDwh4KWMYNCa5QZF/E0zzyxls=";
-  }
+let
+  lock = builtins.fromJSON (builtins.readFile ../flake.lock);
+  inherit (lock.nodes.${lock.nodes.${lock.root}.inputs.nix-vscode-extensions}) locked;
+in
+# Direct Nix imports use the flake's catalog revision and hash.
+builtins.fetchTarball {
+  url = "https://codeload.github.com/${locked.owner}/${locked.repo}/tar.gz/${locked.rev}";
+  sha256 = locked.narHash;
+}

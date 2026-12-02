@@ -9,8 +9,10 @@
 Run the build commands from the repository root. The x86-64 QEMU images
 and the ARM64 Node Unkernel image share the [flake's](flake.nix)
 `github:nixos/nixpkgs/nixos-26.11` input. The [lock file](flake.lock) pins
-the exact revision for both architectures. Both guest configurations set
-`system.stateVersion = "26.11"` for new instances.
+nixpkgs and the `nix-vscode-extensions` catalog. The flake also pins the
+x86-64 VS Code Server and Remote-SSH bootstrap archives for `qemu-vscode`.
+Both guest configurations set `system.stateVersion = "26.11"` for new
+instances.
 
 | Package | System | Output |
 | --- | --- | --- |
@@ -26,12 +28,17 @@ nix --extra-experimental-features 'nix-command flakes' flake check \
   --no-build --all-systems path:./vms
 ```
 
-The flake exports `nixosConfigurations.classroom` and
-`nixosConfigurations.node-unkernel`, plus the `nixosModules.student` and
-`nixosModules.student-rebuild` modules for department flakes. The local
-images ship an editable `/etc/nixos/configuration.nix` and the locked
-nixpkgs source in the guest store. The guest's `NIX_PATH` points to that
-source for plain `nixos-rebuild`. Builds may use the Nix binary cache.
+The flake exports `nixosModules.student` and `nixosModules.student-rebuild`
+for department flakes. The local images enable `nix-command` and `flakes`
+and ship the VM flake, its lock file and an editable `configuration.nix`
+in `/etc/nixos`. The locked sources are included in the guest Nix store.
+Use the configuration name that matches the image when rebuilding.
+
+| Image package | NixOS configuration |
+| --- | --- |
+| `qemu` | `classroom` |
+| `qemu-vscode` | `classroom-vscode` |
+| `node-unkernel` | `node-unkernel` |
 
 ## Connect from VS Code
 
@@ -59,21 +66,31 @@ volumes on the VM's persistent disk.
 ## Verify guest rebuilds
 
 Use a fresh dedicated guest with the student administration module, its
-NixOS source on disk, and access to the configured Nix binary cache. On a
-non-flake guest, connect as `student` and edit `/etc/nixos/configuration.nix`
-with `sudoedit`. Add this setting inside the configuration module to make
-the change observable.
+NixOS source on disk, and access to the configured Nix binary cache.
+Connect as `student` and edit `/etc/nixos/configuration.nix` with `sudoedit`.
+Add this setting inside the configuration module to make the change
+observable.
 
 ```nix
 environment.etc."course-rebuild-check".text = "rebuild passed\n";
 ```
 
-Run `sudo nixos-rebuild test` and read `/etc/course-rebuild-check`. Check
-that `/nix/var/nix/profiles/system` still selects the original generation.
-Then run `sudo nixos-rebuild switch` and check that the profile selects the
-new generation. After a clean restart, reconnect over SSH and verify that
+On the standard QEMU image, use the following commands. Substitute
+`classroom-vscode` for the preloaded image or `node-unkernel` for the ARM64
+image. On a non-flake department VM, use `sudo nixos-rebuild test` and
+`sudo nixos-rebuild switch`.
+
+```sh
+sudo nixos-rebuild test --flake /etc/nixos#classroom
+cat /etc/course-rebuild-check
+```
+
+Check that `/nix/var/nix/profiles/system` still selects the original
+generation. Then run `sudo nixos-rebuild switch --flake /etc/nixos#classroom`
+and check that the profile selects the new generation. After a clean
+restart, reconnect over SSH and verify that
 `/run/booted-system` resolves to the new generation, the marker still
 exists, and Docker and any existing exercise data are intact. Run
-`sudo nixos-rebuild switch --rollback`, restart again, and verify that the
-original generation boots. The configuration file keeps your source edits
-across rollback.
+`sudo nixos-rebuild switch --rollback --flake /etc/nixos#classroom`, restart
+again, and verify that the original generation boots and the source edits
+remain. On a non-flake department VM, use `sudo nixos-rebuild switch --rollback`.

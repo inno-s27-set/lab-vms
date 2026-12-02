@@ -7,46 +7,38 @@ for maintainer tooling.
 
 ## Continue student NixOS rebuild validation
 
-The shared NixOS 26.11 image recipes are in the [VM flake](vms/flake.nix).
-The packaged `/etc/nixos/configuration.nix` uses the image's locked nixpkgs
-source even when invoked through sudo. QEMU ships the pinned editor catalog
-with the rebuild inputs. Node Unkernel initializes its system profile on
+The local images ship the [VM flake](vms/flake.nix) and its lock file in
+`/etc/nixos`, with the pinned nixpkgs and editor catalog in the guest store.
+Rebuild with `sudo nixos-rebuild` and the configuration name for the image.
+[Guest rebuild check](vms/README.md#verify-guest-rebuilds)
+Node Unkernel initializes its system profile on
 persistent storage and uses the selected generation when its `init` is
 available. Otherwise it starts the baked generation.
 
-1. Check the build logs and look for the standard and preloaded image links
-   under `.scratch/shared-nixpkgs/`. Resume any missing image with the
-   [QEMU build commands](vms/qemu/README.md#build-and-provision) and run
-   `qemu-img check` on both templates.
-2. Use a fresh standard overlay for the [rebuild, restart and rollback check](vms/README.md#verify-guest-rebuilds).
-   This host has an optional smoke script. Run it from the repository root
-   with an unused loopback port and the standard image output directory.
+The 2026-12-02 shared-pin standard image passed the packaged-flake
+rebuild, switch, reboot and rollback check on a fresh overlay, including
+offline input resolution and a rootless Compose volume across both boots.
+The preloaded image passed the offline flake check and exposed the writable
+five-extension profile. Both images passed `qemu-img check`. Evidence is in
+[QEMU validation](vms/qemu/VALIDATION.md#packaged-images-and-guest-rebuild-on-2026-12-02-moscow)
+and `.scratch/guest-flake-validation/`. The remaining QEMU network and
+desktop checks are in the section below.
 
-   ```sh
-   bash .scratch/rebuild-validation/qemu-smoke.sh 25437 .scratch/shared-nixpkgs/qemu
-   ```
-
-   The helper creates an overlay and seed, clones from a local Git bundle,
-   checks a rootless Compose volume across both reboots, and uses a temporary
-   IPv4 relay if guest DNS cannot resolve the Nix cache. The earlier run
-   passed on `.scratch/classroom-image-student-rebuild`.
-   [QEMU rebuild evidence](vms/qemu/VALIDATION.md#student-rebuild-configuration-on-2026-12-02-moscow)
-3. Boot a separate preloaded overlay. Verify the editable configuration and
-   packaged nixpkgs, then run the [VS Code preload checks](vms/qemu/README.md#optional-vs-code-server-preload).
-4. On an ARM64-capable builder, realize and stage the
+1. On an ARM64-capable builder, realize and stage the
    [clone-first Node image](vms/unkernel/README.md#build-the-clone-first-node-unkernel-image).
    Verify profile initialization, switch and rollback by cleanly stopping
    and relaunching the same instance. Verify fallback on a separate
    disposable instance with a missing system profile. Check pinned SSH,
    persistent data and Compose build with the crun adapter.
-5. When IT supplies the pilot VM, use the
+2. When IT supplies the pilot VM, use the
    [department provisioning instructions](vms/department.md) and repeat the
    rebuild check with that platform's boot, network and recovery setup.
 
 ## Repeat the QEMU exercise checks
 
-Use a fresh [QEMU clone](vms/qemu/README.md#boot-a-local-qemu-clone) and one
-isolated desktop window. The local reproduction inputs are under
+Use a fresh [QEMU clone](vms/qemu/README.md#boot-a-local-qemu-clone) from
+the current shared-pin preloaded image and one isolated desktop window. The
+local reproduction inputs are under
 `.scratch/course-clone-first.rIyRIq/`, including both Git bundles and
 `clone-language-probe-corrected.vsix` for `/home/student/observability`.
 Install the probe after the course extensions, create `.run-python-probe`

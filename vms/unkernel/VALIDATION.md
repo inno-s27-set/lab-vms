@@ -2,6 +2,18 @@
 
 Track the remaining acceptance work in the [course plan](../../plan.md#local-unkernel-with-four-vcpus).
 
+## Guest flake on 2026-12-02 Moscow
+
+The all-systems flake check passed on x86-64. The ARM64 image recipe
+references the shared VM flake and lock for `/etc/nixos`. An offline source
+check confirmed that the packaged `node-unkernel` configuration reproduces
+the host system derivation, enables `nix-command` and `flakes`, and changes
+the derivation when `configuration.nix` is edited. Both locked inputs are
+referenced by the system.
+
+Image realization and in-guest checks are pending on an ARM64-capable
+builder. Source evidence is in `.scratch/guest-flake-validation/source-check.log`.
+
 ## Shared nixpkgs pin on 2026-12-02 Moscow
 
 The clone-first ARM64 configuration passed the all-systems flake check on
