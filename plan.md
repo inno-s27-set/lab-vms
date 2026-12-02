@@ -58,8 +58,27 @@ Repeat outbound Git, registry and Python package access on additional
 supported host networks with the shared-pin image. Include the Nix binary
 cache and check when first use needs the IPv4 DNS relay. Repeat the desktop
 Remote-SSH forwarding, Python completion and definition lookup, and
-Markdown checks with the preloaded image.
+Markdown checks with the preloaded image. Repeat cold Compose startup to
+check first OpenObserve event delivery and guest shutdown while the stack
+is running.
 [Continuation](handoff.md#repeat-the-qemu-exercise-checks)
+
+### Reduce the QEMU base image
+
+1. If the base needs to shrink further, test using the store copy of the VS Code
+   profile to seed the writable student home before SSH starts. Compare base
+   size, first-boot time to SSH, and per-clone overlay growth. Test disabling
+   `documentation.doc.enable` separately while keeping local man pages.
+   Consider pruning kernel modules only if more savings are needed, and
+   verify QEMU boot, NoCloud provisioning, and rootless Docker on fresh clones.
+2. If further savings are needed after outbound access is verified on supported
+   networks, test fetching the locked nixpkgs and VS Code extension catalog
+   sources on the first rebuild. Keep both sources bundled until then. Compare
+   compressed image size and first rebuild time on a fresh clone without the
+   sources in its store, and verify switch, reboot, and rollback.
+   [Guest rebuild check](vms/README.md#verify-guest-rebuilds)
+
+[Compression measurements](vms/qemu/VALIDATION.md#qcow2-compression-trial-on-2026-12-03-moscow)
 
 ## Local Unkernel with four vCPUs
 

@@ -16,7 +16,8 @@ in
   image = import (nixpkgsPath + "/nixos/lib/make-disk-image.nix") {
     inherit lib config pkgs;
     inherit (config.virtualisation) diskSize;
-    inherit (config.image) baseName format;
+    inherit (config.image) baseName;
+    format = "qcow2-compressed";
     partitionTableType = "efi";
     copyChannel = false;
     contents = [

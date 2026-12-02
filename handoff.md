@@ -65,6 +65,11 @@ Check both checkouts and their data after reboot, then power off and check
 the overlay.
 [Clone-first evidence](vms/qemu/VALIDATION.md#clone-first-classroom-image-on-2026-12-01-moscow)
 
+On a fresh compressed clone, check the first `record.created` event after
+cold Compose startup. Time guest shutdown with the stack still running
+and keep the serial log through the student user manager's stop deadline.
+[Compressed image evidence](vms/qemu/VALIDATION.md#compressed-flake-image)
+
 On another supported host network, record default resolver access to Git,
 the registries, the Python package index and the Nix cache. If DNS fails,
 save the failing check and repeat with the temporary IPv4 relay.
