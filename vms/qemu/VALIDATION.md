@@ -68,7 +68,9 @@ under `.scratch/shared-nixpkgs/`.
 ## Student rebuild configuration on 2026-12-02 Moscow
 
 The previous standard image, at `.scratch/classroom-image-student-rebuild`,
-passed `qemu-img check` and used 2.85 GiB on the host. A fresh four-vCPU,
+passed `qemu-img check` and used 2.85 GiB on the host. That image and its GC
+root were retired on 2026-12-02; the current standard image is
+`.scratch/shared-nixpkgs/qemu`. A fresh four-vCPU,
 4096 MiB KVM overlay with its own NoCloud seed reached pinned SSH in
 **29.3 s**. The student cloned the exercise from a local Git bundle and
 used `sudoedit` to edit `/etc/nixos/configuration.nix`. The guest's default
@@ -122,9 +124,11 @@ image below.
   reported zero failed units. The guest powered off cleanly and its
   overlay passed `qemu-img check`.
 
-The GC root is `.scratch/classroom-image-clone-first`. The passing
-forwarding and language reports, DNS and memory diagnostics, and final
-overlay check are in `.scratch/course-clone-first.rIyRIq/guest/`. The
+The GC root was `.scratch/classroom-image-clone-first`; it was retired on
+2026-12-02, and the current standard and preloaded images are under
+`.scratch/shared-nixpkgs/`. The passing forwarding and language reports,
+DNS and memory diagnostics, and final overlay check are in
+`.scratch/course-clone-first.rIyRIq/guest/`. The
 public Git smoke logs are in `.scratch/git-clone-smoke.C81CK5/qemu/`.
 [Reproduction](../../handoff.md#repeat-the-qemu-exercise-checks)
 
