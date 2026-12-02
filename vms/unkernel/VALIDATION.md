@@ -132,4 +132,5 @@ including `forwarded-http.json`, `python-report.json`,
 The extension-host connection recovered after each timeout. The extension
 host logged an existing workspace lock on the recovered profile. The cause
 of the stalls and their behavior on a fresh clone-first image remain open.
+The Python hover provider and visible tooltip checks are pending on ARM64.
 [Next diagnostics](../../handoff.md#repeat-the-arm64-editor-diagnostics)

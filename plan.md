@@ -33,8 +33,9 @@ when the pilot starts.
    Code Remote-SSH. Verify that the image ships without exercise files and
    that the five course extensions are already present in the guest profile.
    Then clone the first exercise from the remote terminal, run its setup, and
-   start it with `docker compose up --build -d`. Verify Python completion
-   and definition lookup inside the checkout.
+   start it with `docker compose up --build -d`. Verify Python completion,
+   definition lookup, and [hover](handoff/README.md#python-hover) inside
+   the checkout.
 2. Forward ports 8080 and 5080 for this exercise. Create a record through the
    app and find the matching `record.created` event in OpenObserve. Run
    `docker compose down`, start the stack again, and verify that the record
@@ -52,8 +53,8 @@ when the pilot starts.
 Repeat outbound Git, registry and Python package access on additional
 supported host networks with the shared-pin image. Include the Nix binary
 cache and check when first use needs the IPv4 DNS relay. Repeat the desktop
-Remote-SSH, forwarding, language and Markdown checks with the preloaded
-image.
+Remote-SSH forwarding, Python completion and definition lookup, and
+Markdown checks with the preloaded image.
 [Continuation](handoff.md#repeat-the-qemu-exercise-checks)
 
 ## Local Unkernel with four vCPUs

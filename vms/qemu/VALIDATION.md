@@ -30,6 +30,27 @@ overlay passed `qemu-img check`. Evidence is in
 `.scratch/preload-only/qemu-smoke.sh` and
 `.scratch/preload-only/qemu-test.Qyp0TL/`.
 
+### Python hovers on a fresh four-vCPU clone
+
+On 2026-12-02 Moscow, desktop VS Code 1.148.0 and Remote-SSH 0.128.0
+connected to a fresh x86-64 overlay of the preload-only image with four
+vCPUs and 4096 MiB RAM. The observability checkout matched the exercise
+source tree and setup populated its locked `.venv` through the temporary
+IPv4 DNS relay. Python 2026.10.0 and Pylance 2026.4.1 came from the guest
+preload.
+
+The hover report passed **7.511 s after probe activation** and **12.2 s
+after desktop launch**. The hover provider returned signatures for
+`database` in **5.975 s**, `httpx.AsyncClient` in **0.611 s**, and
+`psycopg.AsyncConnection` in **0.020 s**. The mouse tooltip displayed
+all three signatures. A second isolated profile with a Python-specific
+`editor.hover.enabled` value of `off` produced `passed: false` and reported
+the disabled setting. The exercise source remained clean, both systemd
+managers had zero failed units, and the overlay passed `qemu-img check`
+after poweroff. Reports and screenshots are in
+`.scratch/qemu-hover.7mDqy5/`.
+[Hover check](../../handoff/README.md#python-hover)
+
 ## Guest flake on 2026-12-02 Moscow
 
 The all-systems flake check passed offline with substituters disabled. The

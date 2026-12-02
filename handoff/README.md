@@ -7,7 +7,7 @@ running them. Keep generated identities, credentials and raw logs local.
 
 | Helper | Use |
 | --- | --- |
-| [VS Code probe](vscode-probe/) | Save a remote edit and verify an integrated-terminal command or the four-service Compose stack |
+| [VS Code probe](vscode-probe/) | Check Python hovers or verify a remote edit and an integrated-terminal command |
 | [Memory sampler](lab-memory-sample.mjs) | Sample host process-tree RSS and PSS and available host memory |
 | [Container smoke test](lab-container-smoke.sh) | Check ARM64 Docker pulls, networking and builds |
 | [Node SDK probe](lab-nixos-probe.mjs) | Check boot and provisioning with the historical Node bundle |
@@ -27,6 +27,36 @@ probe's filesystem deadline, which defaults to 180000 ms.
 Require a fresh report with `passed: true` and each asserted observation.
 For the clone-first checkout, use the workspace-specific language probe
 described in the [maintainer handoff](../handoff.md#repeat-the-qemu-exercise-checks).
+
+### Python hover
+
+Clone the observability exercise on the test guest and run its setup to
+prepare the locked `.venv`. Use the preloaded Python and Pylance extensions.
+Open the checkout as the workspace root in the isolated desktop profile.
+For example, with `test_dir` set to the absolute path of the configured
+profile's test directory and `ssh_alias` set to its Remote-SSH destination,
+run this from the repository root.
+
+```sh
+UNKERNEL_LAB_VSCODE_AUTORUN=1 \
+UNKERNEL_LAB_VSCODE_HOVER=1 \
+UNKERNEL_LAB_VSCODE_REPORT="$test_dir/hover-01.json" \
+  code --new-window --user-data-dir "$test_dir/editor-data" \
+    --extensions-dir "$test_dir/editor-extensions" \
+    --extensionDevelopmentPath="$PWD/handoff/vscode-probe" \
+    --folder-uri "vscode-remote://ssh-remote+${ssh_alias}/home/student/observability"
+```
+
+Hover mode opens `app/main.py` and checks the effective hover setting and
+provider output for `database`, `httpx.AsyncClient`, and
+`psycopg.AsyncConnection`. Each symbol has up to 120 s to return matching
+content. The host-side report records elapsed seconds and returned content
+for each symbol. Require a fresh `startedAt`, `passed: true`, and three
+passing entries in `hover.results`. Use a new report path for each run.
+To check the visible tooltip, also hover over each symbol in the editor
+and confirm that the tooltip replaces “Loading…” with the Python signature.
+Hold the configured modifier if `editor.hover.enabled` is
+`onKeyboardModifier`.
 
 ## Host memory sampling
 

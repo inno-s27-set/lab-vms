@@ -24,10 +24,11 @@ exports.run = async () => {
   };
   save({stage: 'test-started'});
   try {
+    const hoverOnly = process.env.UNKERNEL_LAB_VSCODE_HOVER === '1';
     assert.equal(vscode.env.remoteName, 'ssh-remote');
     const root = vscode.workspace.workspaceFolders?.[0]?.uri;
     assert.equal(root?.scheme, 'vscode-remote');
-    assert.equal(root.path, '/home/student/lab');
+    if (!hoverOnly) assert.equal(root.path, '/home/student/lab');
     observations.remote = root.toString();
     save({stage: 'remote-workspace'});
     const source = vscode.Uri.joinPath(root, 'app/main.py');
@@ -54,6 +55,12 @@ exports.run = async () => {
     assert.equal(document.languageId, 'python');
     save({stage: 'remote-document-opened'});
     await within(vscode.window.showTextDocument(document), 'Show remote document');
+    if (hoverOnly) {
+      const {checkHover} = require('./hover.cjs');
+      await checkHover(document, observations, save, within);
+      save({passed: true, stage: 'complete'});
+      return;
+    }
     const marker = '# actual VS Code Remote-SSH edit probe';
     if (process.env.UNKERNEL_LAB_VSCODE_RECONNECT) {
       assert.ok(document.getText().includes(marker));

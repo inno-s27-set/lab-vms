@@ -58,8 +58,11 @@ local reproduction inputs are under
 Install the probe after the course extensions, create `.run-python-probe`
 in the checkout, and open or reload the folder. Require a fresh
 `passed: true` report with a psycopg definition in the checkout's `.venv`
-and completion including `AsyncClient`. Check both checkouts and their
-data after reboot, then power off and check the overlay.
+and completion including `AsyncClient`. The
+[Python hover probe](handoff/README.md#python-hover) passed separately on
+the preload-only image.
+Check both checkouts and their data after reboot, then power off and check
+the overlay.
 [Clone-first evidence](vms/qemu/VALIDATION.md#clone-first-classroom-image-on-2026-12-01-moscow)
 
 On another supported host network, record default resolver access to Git,
@@ -72,9 +75,10 @@ Use the clone-first image on dedicated test disks and compare fresh VS Code
 profiles with Python and Pylance disabled and enabled. Run one isolated
 window at a time. Collect timestamped renderer, extension-host and Pylance
 logs alongside a pinned SSH heartbeat. Check HTTP through each reported
-port forward and require a fresh passing language report. After each trial,
-verify the launcher's instance path, interrupt it once and check for
-`clean: true` and release of `running.lock`.
+port forward and require fresh passing language and
+[hover reports](handoff/README.md#python-hover) with Python and Pylance
+enabled. After each trial, verify the launcher's instance path, interrupt
+it once and check for `clean: true` and release of `running.lock`.
 
 The recovered prototype in `.scratch/unkernel-four-cpu-editor.X3ey19/`
 reused an installed ARM64 server with the Remote-SSH local server disabled
