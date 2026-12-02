@@ -8,7 +8,6 @@
 {
   config,
   lib,
-  modulesPath,
   pkgs,
   ...
 }:
@@ -79,27 +78,12 @@ in
     }
   ];
 
-  image.modules.qemu-efi =
-    { config, pkgs, ... }:
-    {
-      # The pinned qemu-efi module does not expose the image builder's contents argument.
-      system.build.image = lib.mkForce (
-        import (modulesPath + "/../lib/make-disk-image.nix") {
-          inherit lib config pkgs;
-          inherit (config.virtualisation) diskSize;
-          inherit (config.image) baseName format;
-          partitionTableType = if config.image.efiSupport then "efi" else "legacy";
-          contents = [
-            {
-              source = profile;
-              target = agent;
-              user = toString student.uid;
-              group = toString config.users.groups.${student.group}.gid;
-              # Restore owner write access after copying from the Nix store.
-              mode = "Du=rwx,Dgo=,Fu=rwX,Fgo=";
-            }
-          ];
-        }
-      );
-    };
+  system.build.labVscodePreload = {
+    source = profile;
+    target = agent;
+    user = toString student.uid;
+    group = toString config.users.groups.${student.group}.gid;
+    # Restore owner write access after copying from the Nix store.
+    mode = "Du=rwx,Dgo=,Fu=rwX,Fgo=";
+  };
 }

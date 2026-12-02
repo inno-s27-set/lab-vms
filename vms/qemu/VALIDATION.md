@@ -4,6 +4,48 @@ The current target is x86-64 Linux on QEMU/KVM with UEFI, 4 vCPUs, 4096 MiB
 RAM, and a 20 GiB virtual disk. Earlier trials used 2 vCPUs. IT's production
 hypervisor is unspecified.
 
+## Student rebuild configuration on 2026-12-02 Moscow
+
+The standard and preloaded QEMU image derivations evaluated with the same
+system closure. The evaluated configuration retained systemd-boot, its ESP
+mount and the pinned nixpkgs path and included passwordless sudo for
+`student`. Evaluating the packaged starter produced the image system
+derivation. A marker edit evaluated to a new derivation.
+
+The standard image built with a 20 GiB virtual disk and occupied 2.85 GiB
+on the host. `qemu-img check` found zero errors. The GC root is
+`.scratch/classroom-image-student-rebuild`. The image SHA-256 is
+`9cdeadf874c02e455c77d2f29015db85848675ee65a0c8e1e87378516ba6e621`.
+
+- A fresh x86-64 UEFI KVM clone used 4 vCPUs, 4096 MiB of RAM, host
+  threads 0–3, and a new NoCloud seed and QCOW2 overlay. Pinned SSH and
+  the initial generation check took **29.3 s**. The student cloned the
+  observability exercise from a local Git bundle into the empty workspace.
+- The default resolver could not resolve `cache.nixos.org`. A temporary
+  IPv4 relay enabled the rebuild to fetch 11 signed cache paths totaling
+  1.8 MiB downloaded. The source and the VS Code catalog came from the
+  image. The student used `sudoedit` to add the marker. `nixos-rebuild
+  test` activated it and kept generation 1 selected. `switch` selected
+  generation 2, and `/run/booted-system` confirmed it after restart.
+- `nixos-rebuild switch --rollback` selected generation 1. The second
+  restart booted it and the runtime marker was gone. Both restarts
+  preserved pinned SSH, passwordless student sudo, the nixpkgs path, the
+  Git revision and the source edit. Compose 5.7.1 ran a local BusyBox
+  container under rootless Docker and read back the named-volume marker
+  after both restarts. Both systemd managers reported zero failed units.
+- The guest powered off cleanly, and `qemu-img check` found zero errors in
+  its overlay. Evidence is in `.scratch/qemu-student-rebuild.hQucq8/` and
+  `.scratch/rebuild-validation/qemu-smoke-final.log`. The Compose fixture
+  used a dedicated test volume. The full observability stack and desktop
+  VS Code were exercised on the prior clone-first image below.
+
+An earlier attempt stopped on an unsupported BusyBox applet in the test
+fixture. A second attempt stopped when the temporary DNS relay failed to
+resolve the cache hostname. The completed run checked the relay before
+using it and used a shell read for the volume marker. The updated
+preloaded variant still needs a fresh boot check.
+See [continuation](../../handoff.md#continue-student-nixos-rebuild-validation).
+
 ## Public HTTPS Git clone on 2026-12-01 Moscow
 
 The standard clone-first image booted under KVM with x86-64, four vCPUs,

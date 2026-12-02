@@ -21,9 +21,12 @@ let
       && !(builtins.hasAttr "om" config.users.users);
     persistentRegistration =
       builtins.length (lib.splitString "nix-store --load-db" registration) == 2
-      && !(lib.hasInfix "nix-env" registration)
       && lib.hasInfix "if ! " registration
       && lib.hasInfix "/nix/var/nix/.lab-registered; then" registration;
+    systemProfile =
+      config.lab.bootFromSystemProfile == nodeCloneFirst
+      && (lib.hasInfix "nix-env --profile /nix/var/nix/profiles/system" registration) == nodeCloneFirst
+      && (lib.hasInfix "ln -sfn /run/current-system /nix/var/nix/profiles/system" registration) != nodeCloneFirst;
     storageRequired =
       builtins.all
         (

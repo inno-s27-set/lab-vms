@@ -42,22 +42,35 @@ when the pilot starts.
 3. Clone and run a second exercise with a different published port. Reach
    it from the same VS Code connection using the same VM image and firewall
    settings.
+4. On a dedicated VM, verify the student can edit the installed NixOS
+   configuration, test, switch, reboot into the selected generation, and
+   roll back while keeping SSH and exercise data available.
+   [Rebuild check](vms/README.md#verify-guest-rebuilds)
 
 ### Local QEMU
 
+When next boot-testing the preloaded variant, verify that it ships the
+same editable NixOS configuration and pinned rebuild inputs as the standard
+image. [Continuation](handoff.md#continue-student-nixos-rebuild-validation)
+
 Verify Git, registry and Python package access on additional supported
-host networks. Check when first use needs the IPv4 DNS relay.
+host networks. Include the Nix binary cache and check when first use needs
+the IPv4 DNS relay.
 
 ### Local Unkernel with four vCPUs
 
 1. Investigate recurring VS Code extension-host keepalive and
-   unacknowledged-message timeouts during ARM64 language startup. Check
-   whether the timeouts recur on the fresh clone-first image.
+   unacknowledged-message timeouts. Compare fresh editor profiles with
+   Python and Pylance disabled and enabled on the clone-first ARM64 image.
    [ARM64 handoff](handoff.md#repeat-the-arm64-editor-diagnostics)
 2. Realize the clone-first root image on an ARM64-capable Nix builder and
    boot it on a fresh disk. Verify an empty student workspace and the
    existing crun adapter with Compose and embedded BuildKit.
    [Build and staging](vms/unkernel/README.md#build-the-clone-first-node-unkernel-image)
+   Run the rebuild check on that disk. Confirm the initial profile exists,
+   the next launch selects the switched generation, and rollback boots the
+   original generation. Check that a missing profile falls back to the
+   image generation on a separate disposable instance.
 3. Measure cold and cached boot, Compose, first VS Code readiness and total
    host memory with the editor and browser. Verify on an 8 GB laptop and test
    launch, shutdown, editor access and persistence on Windows and macOS
@@ -68,8 +81,10 @@ host networks. Check when first use needs the IPv4 DNS relay.
 1. Confirm the department's hypervisor, image format, provisioning interface,
    private network, VM access lifecycle and course dates with IT. Ask whether
    IT supplies an existing guest or imports a course image. Agree on how
-   students receive the SSH destination and trusted host identity.
-2. Confirm a Linux release supported through the course term. Verify the
+   students receive the SSH destination and trusted host identity. Confirm
+   one dedicated VM per student, guest sudo, editable NixOS source and an
+   IT recovery route.
+2. Confirm a NixOS release supported through the course term. Verify the
    4-vCPU, 4-GiB configuration on the target platform, including DNS and
    outbound access to the course repos, container registries, Python
    dependencies and desktop editor downloads.

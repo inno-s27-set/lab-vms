@@ -1,13 +1,14 @@
 {
   nixpkgsPath,
   modules,
-  provisionScript,
-  readinessCheck,
+  provisionScript ? null,
+  readinessCheck ? null,
+  configurationFiles ? null,
 }:
 let
   system = import (nixpkgsPath + "/nixos/lib/eval-config.nix") {
     system = "aarch64-linux";
-    specialArgs = { inherit provisionScript readinessCheck; };
+    specialArgs = if provisionScript == null then { } else { inherit provisionScript readinessCheck; };
     modules = [ ./configuration.nix ] ++ modules;
   };
   image = system.pkgs.callPackage (nixpkgsPath + "/nixos/lib/make-ext4-fs.nix") {
@@ -22,6 +23,9 @@ let
       ln -s ${system.config.system.build.labInit} ./files/sbin/init
       printf 'nixoslab\n' > ./files/usr/lib/kw-distro
       printf '%s\n' '${builtins.baseNameOf system.config.system.build.toplevel}' > ./files/usr/lib/kw-image
+    '' + system.pkgs.lib.optionalString (configurationFiles != null) ''
+      mkdir -p ./files/etc/nixos
+      cp -r --no-preserve=mode ${configurationFiles}/. ./files/etc/nixos/
     '';
   };
 in

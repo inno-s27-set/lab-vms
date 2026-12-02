@@ -7,7 +7,10 @@ paths.
 The target is a standard x86-64 NixOS VM with UEFI, a 20 GiB virtual disk,
 **4 vCPUs and 4 GiB RAM**. Use a host with at least four CPU threads available.
 IT sets CPU and RAM on department VMs.
-The image imports the [shared student profile](../department.md#nixos).
+The image imports the [shared student profile](../department.md#nixos) and
+includes editable NixOS source in `/etc/nixos` with the same nixpkgs pin
+used to build it. Use one VM per student. The `student` account is a guest
+administrator through sudo. [Maintainer rebuild check](../README.md#verify-guest-rebuilds)
 Students obtain exercise files by cloning each exercise's Git repository.
 The classroom image pins NixOS 26.11 beta and selects the pin's latest stable
 kernel, Linux 7.3.6. Fresh clones use `system.stateVersion = "26.11"`.
@@ -27,8 +30,8 @@ See [validation status](VALIDATION.md).
    ```sh
    mkdir -p .scratch
    nix --extra-experimental-features nix-command build \
-     --file vms/qemu/default.nix image --out-link .scratch/classroom-image-clone-first
-   sha256sum .scratch/classroom-image-clone-first/classroom-nixos.qcow2
+     --file vms/qemu/default.nix image --out-link .scratch/classroom-image-student-rebuild
+   sha256sum .scratch/classroom-image-student-rebuild/classroom-nixos.qcow2
    ```
 
 3. Import the unbooted image as a template. For every student, allocate a
@@ -55,7 +58,7 @@ Remote-SSH 0.128.0. The default image build ships the five VSIX archives.
 nix --extra-experimental-features nix-command build \
   --file vms/qemu/default.nix \
   --arg vscodePreload 'import ./vms/qemu/vscode-preload-pin.nix' \
-  image --out-link .scratch/classroom-image-clone-first-baked
+  image --out-link .scratch/classroom-image-student-rebuild-baked
 ```
 
 Nix checks both archive hashes, extracts the binaries and runs
@@ -141,7 +144,7 @@ forwarded to host loopback for testing.
 ```sh
 test_dir=$(mktemp -d .scratch/classroom-qemu.XXXXXX)
 qemu-img create -f qcow2 -F qcow2 \
-  -b "$(realpath .scratch/classroom-image-clone-first/classroom-nixos.qcow2)" "$test_dir/disk.qcow2"
+  -b "$(realpath .scratch/classroom-image-student-rebuild/classroom-nixos.qcow2)" "$test_dir/disk.qcow2"
 cp /usr/share/OVMF/OVMF_VARS_4M.fd "$test_dir/ovmf-vars.fd"
 qemu-system-x86_64 -machine q35,accel=kvm -cpu host -smp 4 -m 4096 -nographic \
   -drive if=pflash,unit=0,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
@@ -194,9 +197,9 @@ data on the VM's persistent Linux disk.
 [Observability exercise source](../../exercises/observability/README.md)
 
 Rootless Docker runs under the student UID, and the user service persists
-across logout. The student has no sudo rights or membership in the rootful
-Docker group. Rootless Compose supports the sample's high ports and named
-volumes. Allow SSH local forwards for VS Code and use Fail2ban on the SSH
+across logout. The student uses sudo for NixOS configuration and runs
+Compose in the student session. Rootless Compose supports the sample's high
+ports and named volumes. Allow SSH local forwards for VS Code and use Fail2ban on the SSH
 journal. Decide how to handle shared NAT or bastion addresses during the pilot
 so a ban does not disrupt an entire class.
 [Docker rootless documentation](https://docs.docker.com/engine/security/rootless/)

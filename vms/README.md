@@ -26,3 +26,25 @@ Host**. In the remote terminal, clone the Git URL supplied by the course,
 open the checkout and follow the exercise README. Use the VS Code **Ports**
 panel for the listed application ports. Keep the checkout and Docker
 volumes on the VM's persistent disk.
+
+## Verify guest rebuilds
+
+Use a fresh dedicated guest with the student administration module, its
+NixOS source on disk, and access to the configured Nix binary cache. On a
+non-flake guest, connect as `student` and edit `/etc/nixos/configuration.nix`
+with `sudoedit`. Add this setting inside the configuration module to make
+the change observable.
+
+```nix
+environment.etc."course-rebuild-check".text = "rebuild passed\n";
+```
+
+Run `sudo nixos-rebuild test` and read `/etc/course-rebuild-check`. Check
+that `/nix/var/nix/profiles/system` still selects the original generation.
+Then run `sudo nixos-rebuild switch` and check that the profile selects the
+new generation. After a clean restart, reconnect over SSH and verify that
+`/run/booted-system` resolves to the new generation, the marker still
+exists, and Docker and any existing exercise data are intact. Run
+`sudo nixos-rebuild switch --rollback`, restart again, and verify that the
+original generation boots. The configuration file keeps your source edits
+across rollback.

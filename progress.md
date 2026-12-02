@@ -6,6 +6,31 @@ Read [the active plan](plan.md), [the continuation handoff](handoff.md) and
 
 ## Executive state
 
+- **ARM64 editor log review (2026-12-02 Moscow).** The first two timeouts
+  on the recovered copy preceded Pylance client startup. The extension-host
+  connection recovered after all three timeouts. The separate Remote Agent
+  Host stopped retrying, and the Python probe passed afterward. The recovered
+  profile logged an existing workspace lock. Compare fresh profiles with
+  Python and Pylance disabled and enabled on the clone-first image.
+  [Timeout timeline](vms/unkernel/VALIDATION.md#timeout-timeline-reviewed-on-2026-12-02-moscow)
+- **Student NixOS rebuilds (2026-12-02 Moscow).** The updated standard QEMU
+  QCOW2 built and passed its integrity check. A fresh four-vCPU, 4096 MiB
+  KVM overlay reached pinned SSH in 29.3 s. The student edited
+  `/etc/nixos/configuration.nix` with `sudoedit`, activated the edit with
+  `nixos-rebuild test`, selected the new generation with `switch`, and
+  booted it. Rollback booted the original generation. Student sudo, pinned
+  SSH, the Git checkout, the edited source and a rootless Compose test
+  volume survived both reboots. The clone powered off cleanly and the
+  overlay passed `qemu-img check`. A temporary IPv4 DNS relay enabled the
+  guest to fetch the build inputs from the signed Nix cache.
+  [QEMU evidence](vms/qemu/VALIDATION.md#student-rebuild-configuration-on-2026-12-02-moscow)
+- **Rebuild source checks (2026-12-02 Moscow).** Both QEMU variants, Node
+  Unkernel, the archived Go configuration and the department student admin
+  module evaluated. The packaged QEMU and Node starters matched their
+  image system derivations, and the marker edit changed both derivations.
+  The archived Go system and root image derivations matched their baseline.
+  The updated preloaded QEMU boot and the ARM64 image build and guest trial
+  remain open. [Continuation](handoff.md#continue-student-nixos-rebuild-validation)
 - **Repository layout (2026-12-02 Moscow).** QEMU and Node Unkernel now
   live under `vms/` with the shared student profile and department
   instructions. The Roomette launcher and bundled exercise moved to
@@ -191,8 +216,9 @@ Read [the active plan](plan.md), [the continuation handoff](handoff.md) and
 
 ## Open work
 
-Verify classroom Git, registry and Python package access on additional
-supported host networks. On Node Unkernel, investigate the remote
+Boot-test the updated preloaded classroom image and verify classroom Git,
+registry, Python package and Nix cache access on additional supported host
+networks. On Node Unkernel, investigate the remote
 extension-host timeouts and build and test the clone-first image on
 an ARM64-capable builder. Host capacity and Windows/macOS validation remain
 open. Choose the course Git host and provide exercise URLs after authorized

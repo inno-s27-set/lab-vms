@@ -3,18 +3,22 @@
 Allocate four vCPUs and 4 GiB RAM per guest for the pilot and measure host
 capacity with concurrent first-use workloads.
 
-If IT supplies an existing Linux VM, confirm the student account has a
+Use a dedicated NixOS VM per student for the system configuration exercises.
+If IT supplies an existing VM, confirm the student account has a
 persistent home, key-based SSH with local forwarding, rootless Docker with
 Compose, Git, Python 3.13, uv and a working VS Code Remote-SSH server.
 Use the department's supported packages and account provisioning.
 
 ### NixOS
 
-Import [student.nix](student.nix) into NixOS on a dedicated course VM. It creates a `student`
+Import [student.nix](student.nix) into the course VM. It creates a `student`
 account with a locked password and enables SSH with local forwarding, rootless
 Docker with a lingering user service, Compose, Git, Python 3.13, uv and the
 runtime libraries used by VS Code Remote-SSH. The VM keeps the student's
 checkouts, editor state and Docker data under the persistent home directory.
+Import [student-rebuild.nix](student-rebuild.nix) to give that account guest
+administrator access through sudo. Keep each student VM isolated from peers
+at the hypervisor or network layer.
 
 If the department imports images, use an image for its hypervisor and add
 its provisioning mechanism. The [classroom image](qemu/README.md)
@@ -26,17 +30,25 @@ the host's provisioning mechanism. Here is an example with NixOS-managed keys.
 
 ```nix
 {
-  imports = [ ./student.nix ];
+  imports = [ ./student.nix ./student-rebuild.nix ];
 
   users.users.student.openssh.authorizedKeys.keyFiles = [ ./student.pub ];
 }
 ```
 
-Apply from the administrative account with `nixos-rebuild`. Verify student
-SSH access, then run these checks as the student.
+Apply from the administrative account with `nixos-rebuild`. Leave the active
+configuration, its imports and the nixpkgs pin on the guest's persistent
+disk. For a non-flake configuration, use `/etc/nixos/configuration.nix`
+and configure the root Nix search path for the pin. For a flake in
+`/etc/nixos`, give the student its configuration name and use
+`sudo nixos-rebuild switch --flake /etc/nixos#NAME`. Provide console or
+snapshot recovery through IT for changes that disrupt SSH or boot.
+
+Verify student SSH access, then run these checks as the student.
 
 ```sh
 getconf _NPROCESSORS_ONLN
+sudo -n true
 docker info --format '{{json .SecurityOptions}}'
 docker compose version
 ```
@@ -49,4 +61,5 @@ Verify that the guest can reach the course Git repositories, container
 registries and Python package index. The extension archives ship with the
 classroom image. On an existing VM, verify desktop VS Code can install its
 matching server and the course's recommended extensions. Run the
-[department pilot](../plan.md#department-pilot) on the actual platform.
+[department pilot](../plan.md#department-pilot) and the
+[rebuild check](README.md#verify-guest-rebuilds) on the actual platform.

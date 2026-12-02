@@ -9,6 +9,64 @@ disk. Roomette and the retained prototype instances stay archived.
 Students clone the [exercise](exercises/observability/README.md) inside
 the VM on every target.
 
+## Continue student NixOS rebuild validation
+
+The 2026-12-02 Moscow changes are in the working tree. Review `git status`
+before checkpointing. `TODO.md` was already untracked. Use only new test
+overlays and data disks. The retained templates and instances were kept.
+
+Both local images install `/etc/nixos/configuration.nix` with its imports
+and grant guest sudo to `student`. The QEMU starter imports
+[`vms/qemu/system.nix`](vms/qemu/system.nix), which shares the UEFI, root
+and ESP settings between image build and in-guest evaluation. The QEMU
+image also ships the pinned editor catalog so an unchanged editor setup
+can evaluate without fetching the catalog in the guest. Both local targets
+set the pinned nixpkgs on the login search path and in `nix.conf` for sudo.
+Keep the nixpkgs store name stable across repeated rebuilds.
+
+For Node Unkernel, [`unkernel.nix`](vms/unkernel/nix/unkernel.nix) chooses
+the persisted system profile at boot and falls back to the baked generation
+if its `init` is unavailable. The registration service initializes a real
+Nix generation and roots the baked init and closure for fallback. The
+archived Go configuration leaves this option disabled. The Node package,
+kernel and base initramfs still use the retained bundle.
+
+1. The standard QEMU image at `.scratch/classroom-image-student-rebuild`
+   passed the rebuild workflow on a fresh four-vCPU, 4096 MiB KVM overlay.
+   See the [QEMU rebuild evidence](vms/qemu/VALIDATION.md#student-rebuild-configuration-on-2026-12-02-moscow).
+   The updated preloaded variant still needs a fresh boot to check its
+   packaged rebuild inputs. Use the [preloaded build command](vms/qemu/README.md#optional-vs-code-server-preload).
+
+   To repeat the [shared rebuild check](vms/README.md#verify-guest-rebuilds)
+   on this host, run `.scratch/rebuild-validation/qemu-smoke.sh` with Bash,
+   an unused loopback SSH port and the desired image output directory.
+   It creates a new overlay and seed and checks the Git revision and a
+   rootless Compose volume across both reboots. It uses a temporary IPv4
+   relay if default guest DNS cannot resolve the Nix cache.
+2. Realize the [Node root image](vms/unkernel/README.md#build-the-clone-first-node-unkernel-image)
+   with an ARM64-capable Nix builder. The x86-64 daemon returned a platform
+   mismatch for ARM64 derivations. Stage the new root image with the pinned
+   Node bundle and a fresh instance. Run the shared check using a clean
+   launcher stop and relaunch of the same instance for each boot. Check
+   profile initialization, fallback on a separate disposable instance,
+   Docker with the crun adapter, SSH and data persistence.
+3. Apply the [department provisioning instructions](vms/department.md)
+   on the pilot guest when IT supplies it. Keep the department boot and
+   network modules, the exact input pin and the VM's configuration on its
+   persistent disk. Run the shared rebuild check on the actual platform.
+
+Both QEMU variants and the Node, archived Go and department module checks
+evaluated against the pinned inputs. The host-local expression
+`.scratch/rebuild-validation/evaluate.nix` also checked the local Nix search
+paths, the student sudo rule, and parity of the two QEMU system closures.
+The companion `source-smoke.sh` passed. It evaluated the QEMU package and
+the files produced by the ARM64 configuration package's build command.
+The unedited starters matched their image system derivations. A marker
+edit changed each derivation. The archived Go system and root image
+derivations matched the pre-rebuild baseline. The outputs are in
+`.scratch/rebuild-validation/source-smoke-final.log` and
+`.scratch/rebuild-validation/arm-config-final.log`.
+
 ## Repeat the clone-first validation
 
 The four-vCPU KVM clone in `.scratch/course-clone-first.rIyRIq/guest/`
@@ -57,8 +115,12 @@ keepalive and unacknowledged-message timeouts during startup. A pinned
 SSH heartbeat stayed responsive through the same session.
 [Recovery and editor evidence](vms/unkernel/VALIDATION.md#desktop-forwarding-on-a-separate-recovered-copy)
 
-For a repeat, use one isolated desktop window with a dedicated test disk.
-Collect the renderer and Pylance logs alongside a pinned SSH heartbeat.
+The first two extension-host timeouts preceded Pylance client startup.
+The recovered guest also logged an existing VS Code workspace lock. Compare
+fresh editor profiles on dedicated clone-first test disks with Python and
+Pylance disabled and enabled. Use one isolated desktop window at a time.
+Collect timestamped renderer, extension-host and Pylance logs alongside a
+timestamped pinned SSH heartbeat. [Timeout timeline](vms/unkernel/VALIDATION.md#timeout-timeline-reviewed-on-2026-12-02-moscow)
 Match VS Code's reported port mappings against HTTP responses and require
 a fresh guest language report with `passed: true`. After testing,
 verify the launcher PID against its instance path, request one clean

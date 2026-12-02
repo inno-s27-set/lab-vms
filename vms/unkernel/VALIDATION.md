@@ -2,6 +2,17 @@
 
 Track the remaining acceptance work in [the course plan](../../plan.md).
 
+## Student rebuild configuration on 2026-12-02 Moscow
+
+The clone-first Node configuration evaluated with the pinned ARM64
+nixpkgs, sudo and profile selection. Evaluating the packaged config files
+on the host produced the image system derivation. Adding the marker
+setting produced a new derivation. The archived Go system and root image
+derivations matched the pre-rebuild baseline. The attempted image build failed on
+the x86-64 Nix daemon with a platform mismatch for ARM64 derivations.
+Image realization and the guest rebuild, reboot and rollback checks are
+pending. See [continuation](../../handoff.md#continue-student-nixos-rebuild-validation).
+
 ## Public HTTPS Git clone on 2026-12-01 Moscow
 
 The pinned Node Unkernel prototype used Node.js 25.9.0, the
@@ -121,6 +132,25 @@ browser remains unmeasured.
 Evidence includes `forwarded-http.json`, `python-report.json`,
 `python-language-server.log`, `ssh-heartbeat.log`, `guest-editor-state.log`,
 `clean-shutdown.json`, `final-fsck.log` and the isolated desktop logs.
+
+### Timeout timeline reviewed on 2026-12-02 Moscow
+
+On the recovered editor copy, the renderer logged an extension-host
+keepalive timeout at 20:53:07 Moscow after 22.939 s without received data.
+It logged two further extension-host timeouts at 20:53:43 and 20:54:34,
+with 94 and 28 unacknowledged messages, respectively. The extension-host
+connection recovered after each timeout. The guest logged Pylance activation
+at 20:54:14 and Pylance's client startup at 20:54:55, after the first two
+timeouts. Pylance subsequently logged an 8.628 s parse of `builtins.pyi`.
+The remote extension host also logged an existing workspace lock on this
+recovered profile. The renderer's Remote Agent Host connection gave up
+after ten retries at 20:56:51. The separate Python probe passed at about
+20:57:09, and all three forwarded ports responded again afterward.
+
+Compare fresh editor profiles with Python and Pylance disabled and enabled
+to determine whether the extension-host stalls recur before language
+startup. The combined logs establish the order on the recovered copy.
+The cause and fresh clone-first image behavior remain open.
 
 ## Clone-first Node image source on 2026-12-01 Moscow
 

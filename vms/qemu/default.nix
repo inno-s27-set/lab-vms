@@ -5,26 +5,41 @@
 let
   system = import (nixpkgsPath + "/nixos/lib/eval-config.nix") {
     system = "x86_64-linux";
-    modules = [
-      ./configuration.nix
-      {
-        virtualisation.diskSize = 20 * 1024;
-        image.modules.qemu-efi = {
-          image.baseName = "classroom-nixos";
-          boot.kernelParams = [ "console=ttyS0,115200n8" ];
-          boot.initrd.availableKernelModules = [
-            "virtio_pci"
-            "virtio_blk"
-            "virtio_scsi"
-            "sd_mod"
-          ];
-        };
-      }
-    ]
+    modules = [ ./system.nix ]
     ++ (if vscodePreload == null then [ ] else [ (import ./vscode-preload.nix vscodePreload) ]);
+  };
+  inherit (system) config pkgs;
+  inherit (pkgs) lib;
+  configurationFiles = import ../rebuild-config.nix {
+    inherit pkgs;
+    module = "qemu/system.nix";
+    files = [
+      ../student.nix
+      ./configuration.nix
+      ./system.nix
+      ./vscode-catalog.nix
+      ./vscode-extensions.nix
+    ];
   };
 in
 {
   inherit system;
-  image = system.config.system.build.images.qemu-efi;
+  image = import (nixpkgsPath + "/nixos/lib/make-disk-image.nix") {
+    inherit lib config pkgs;
+    inherit (config.virtualisation) diskSize;
+    inherit (config.image) baseName format;
+    partitionTableType = "efi";
+    copyChannel = false;
+    contents = [
+      {
+        source = configurationFiles;
+        target = "/etc/nixos";
+        mode = "Du=rwx,Dgo=rx,Fu=rw,Fgo=r";
+      }
+      {
+        source = import ./vscode-catalog.nix;
+        target = "/etc/nixos/qemu/vscode-catalog";
+      }
+    ] ++ lib.optional (vscodePreload != null) config.system.build.labVscodePreload;
+  };
 }
