@@ -10,6 +10,10 @@ lib.fileset.toSource {
     ./rebuild-config.nix
     ./student.nix
     ./student-rebuild.nix
+    ./vscode.nix
+    ./vscode-catalog.nix
+    ./vscode-extensions.nix
+    ./vscode-preload.nix
     (lib.fileset.fileFilter (file: file.hasExt "nix") ./qemu)
     (lib.fileset.fileFilter (file: file.hasExt "nix") ./unkernel)
     ./unkernel/guest/crun.sh

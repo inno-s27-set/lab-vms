@@ -6,7 +6,8 @@ capacity with concurrent first-use workloads.
 Use a dedicated NixOS VM per student for the system configuration exercises.
 If IT supplies an existing VM, confirm the student account has a
 persistent home, key-based SSH with local forwarding, rootless Docker with
-Compose, Git, Python 3.13, uv and a working VS Code Remote-SSH server.
+Compose, Git, Python 3.13 and uv. Import the student module to preinstall the
+pinned VS Code Server, Remote-SSH bootstrap and five course extensions.
 Use the department's supported packages and account provisioning.
 
 ### NixOS
@@ -14,8 +15,11 @@ Use the department's supported packages and account provisioning.
 Import [student.nix](student.nix) into the course VM. It creates a `student`
 account with a locked password and enables SSH with local forwarding, rootless
 Docker with a lingering user service, Compose, Git, Python 3.13, uv and the
-runtime libraries used by VS Code Remote-SSH. The VM keeps the student's
-checkouts, editor state and Docker data under the persistent home directory.
+runtime libraries used by VS Code Remote-SSH. It also imports the pinned
+[VS Code preload](vscode-preload.nix), which seeds the matching server,
+Remote-SSH bootstrap and five extensions into the student home on first boot.
+x86-64 and ARM64 guests are supported. The VM keeps the student's checkouts,
+editor state and Docker data under the persistent home directory.
 Import [student-rebuild.nix](student-rebuild.nix) to give that account guest
 administrator access through sudo. Isolate student VMs at the hypervisor or
 network layer and make SSH available through the campus network, VPN or
@@ -24,19 +28,26 @@ provisioning.
 
 If the department imports images, use an image for its hypervisor and add
 its provisioning mechanism. The [classroom image](qemu/README.md)
-is the QEMU/KVM implementation and adds NoCloud access provisioning and
-VS Code extension archives. On an existing NixOS VM, keep the host's boot,
+is the QEMU/KVM implementation and adds NoCloud access provisioning. On an
+existing NixOS VM, keep the host's boot,
 storage, network, SSH access policy and `system.stateVersion`. Add the
 module to the host's NixOS source and give `student` the public key through
 the host's provisioning mechanism. Here is an example with NixOS-managed keys.
 
 ```nix
 {
-  imports = [ ./student.nix ./student-rebuild.nix ];
+  imports = [
+    /path/to/set/vms/student.nix
+    /path/to/set/vms/student-rebuild.nix
+  ];
 
   users.users.student.openssh.authorizedKeys.keyFiles = [ ./student.pub ];
 }
 ```
+
+The student module imports `vscode.nix`, which resolves the pinned catalog and
+preload modules from the same `vms/` directory. Keep those files together, or
+import the flake outputs below.
 
 If the department uses a flake, it can import `nixosModules.student` and
 `nixosModules.student-rebuild` from the [course VM flake](flake.nix) into
@@ -65,8 +76,8 @@ An existing SSH policy must permit local port forwarding for the student
 account. Give the student the SSH address,
 port, username, trusted host fingerprint and any access instructions.
 Verify that the guest can reach the course Git repositories, container
-registries and Python package index. The extension archives ship with the
-classroom image. On an existing VM, verify desktop VS Code can install its
-matching server and the course's recommended extensions. Run the
+registries and Python package index. Check that
+`~/.vscode-server/extensions/extensions.json` lists the five course extensions
+and that desktop VS Code reuses the preinstalled server. Run the
 [department pilot](../plan.md#department-pilot) and the
 [rebuild check](README.md#verify-guest-rebuilds) on the actual platform.

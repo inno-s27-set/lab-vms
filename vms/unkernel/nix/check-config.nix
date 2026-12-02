@@ -42,6 +42,10 @@ let
           "sshd"
           "sshd-keygen"
         ];
+    vscodePreload =
+      config.system.build ? labVscodePreload
+      && builtins.elem "sshd.service" config.systemd.services.lab-vscode-preload.before
+      && builtins.elem "home.mount" config.systemd.services.lab-vscode-preload.after;
   };
   failed = builtins.attrNames (lib.filterAttrs (_: passed: !passed) checks);
 in

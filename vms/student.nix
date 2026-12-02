@@ -1,6 +1,8 @@
 { lib, pkgs, ... }:
 
 {
+  imports = [ ./vscode.nix ];
+
   users.users.student = {
     isNormalUser = true;
     shell = pkgs.zsh;

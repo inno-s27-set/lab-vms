@@ -46,7 +46,10 @@ let
   };
 in
 {
-  imports = [ ./unkernel.nix ];
+  imports = [
+    ./unkernel.nix
+    ../../vscode.nix
+  ];
   nixpkgs.hostPlatform = "aarch64-linux";
   system.stateVersion = "26.11";
   networking = {

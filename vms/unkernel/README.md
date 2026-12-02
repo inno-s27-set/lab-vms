@@ -10,10 +10,12 @@ and the [shared Remote-SSH instructions](../README.md#connect-from-vs-code).
 
 Use a Nix builder that can run `aarch64-linux` derivations. The root image
 uses the same [NixOS 26.11 pin](../flake.lock) as QEMU and sets
-`system.stateVersion = "26.11"` for new guests. The staging script uses
-the kernel, data seed and npm runtime from the protected Node bundle. Start
-the launcher with a new instance directory and use VS Code to forward the
-ports listed by each exercise.
+`system.stateVersion = "26.11"` for new guests. It includes the pinned ARM64
+VS Code Server, Remote-SSH bootstrap and five course extensions. A first-boot
+service seeds them into the persistent student home before SSH starts. The
+staging script uses the kernel, data seed and npm runtime from the protected
+Node bundle. Start the launcher with a new instance directory and use VS Code
+to forward the ports listed by each exercise.
 
 ```sh
 mkdir -p .scratch
@@ -39,7 +41,8 @@ remain open.
 The clone-first image enables flakes, ships the editable VM flake in
 `/etc/nixos`, and grants the `student` account sudo inside its dedicated VM.
 At launch the image init reads the generation selected in the persistent
-system profile.
+system profile. The preload is seeded once; an existing student profile is
+left untouched.
 The launcher supplies the kernel and base initramfs. Validate the
 [guest rebuild workflow](../README.md#verify-guest-rebuilds) before handing
 out this image. Use a clean shutdown and relaunch the same instance for

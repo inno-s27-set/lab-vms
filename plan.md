@@ -2,10 +2,12 @@
 
 ## Objective
 
-Give students the same VS Code Remote-SSH workflow on three targets. Students
-clone each exercise repo into a persistent home and use Docker Compose to run
-and stop its services. Assume at least four host CPU threads are available and
-configure four vCPUs per guest.
+Give students the same VS Code Remote-SSH workflow on three targets. Every
+image ships the pinned VS Code Server, Remote-SSH bootstrap and five course
+extensions; students do not install extensions. Students clone each exercise
+repo into a persistent home and use Docker Compose to run and stop its
+services. Assume at least four host CPU threads are available and configure
+four vCPUs per guest.
 
 | Target | Guest and provisioning |
 | --- | --- |
@@ -28,8 +30,9 @@ track the remaining checks. Repeat the checklist on an IT-provisioned VM
 when the pilot starts.
 
 1. Start a fresh VM, verify four online vCPUs and connect through desktop VS
-   Code Remote-SSH. Verify that the image ships without exercise files, then
-   clone the first exercise from the remote terminal, run its setup, and
+   Code Remote-SSH. Verify that the image ships without exercise files and
+   that the five course extensions are already present in the guest profile.
+   Then clone the first exercise from the remote terminal, run its setup, and
    start it with `docker compose up --build -d`. Verify Python completion
    and definition lookup inside the checkout.
 2. Forward ports 8080 and 5080 for this exercise. Create a record through the
@@ -47,7 +50,7 @@ when the pilot starts.
 ## Local QEMU
 
 Repeat outbound Git, registry and Python package access on additional
-supported host networks with the shared-pin images. Include the Nix binary
+supported host networks with the shared-pin image. Include the Nix binary
 cache and check when first use needs the IPv4 DNS relay. Repeat the desktop
 Remote-SSH, forwarding, language and Markdown checks with the preloaded
 image.
@@ -87,8 +90,8 @@ image.
    Verify DNS and outbound access to course repos, container registries,
    Python dependencies and desktop editor downloads.
 3. Measure CPU, memory, disk and network demand during a small concurrent
-   first-use pilot with Compose and desktop VS Code. If IT uses course
-   images, compare the standard and preloaded images. Verify Python tooling
+   first-use pilot with Compose and desktop VS Code. If IT uses course images,
+   verify that the same preloaded image serves the pilot. Verify Python tooling
    and Markdown lint through a real Remote-SSH window, then check an upgrade
    of the managed desktop, its server and the course extensions.
 

@@ -5,6 +5,11 @@ for current evidence. Run new tests on dedicated disks. Keep retained
 instances and GC roots in place. Use the [probe guide](handoff/README.md)
 for maintainer tooling.
 
+The standard image and its runtime `lab-install-extensions` path are retired.
+Every supported image now ships the pinned VS Code Server, Remote-SSH
+bootstrap and five course extensions. `vms/vscode-preload.nix` is the shared
+pin and seed service; `vms/student.nix` imports it for department VMs.
+
 ## Continue student NixOS rebuild validation
 
 The local images ship the [VM flake](vms/flake.nix) and its lock file in
@@ -15,13 +20,22 @@ Node Unkernel initializes its system profile on
 persistent storage and uses the selected generation when its `init` is
 available. Otherwise it starts the baked generation.
 
-The 2026-12-02 shared-pin standard image passed the packaged-flake
-rebuild, switch, reboot and rollback check on a fresh overlay, including
-offline input resolution and a rootless Compose volume across both boots.
-The preloaded image passed the offline flake check and exposed the writable
-five-extension profile. Both images passed `qemu-img check`. Evidence is in
+Before the preload-only consolidation, the 2026-12-02 shared-pin standard
+image passed the packaged-flake rebuild, switch, reboot and rollback check on
+a fresh overlay, including offline input resolution and a rootless Compose
+volume across both boots. The preloaded image passed the offline flake check
+and exposed the writable five-extension profile. Both images passed
+`qemu-img check`. Evidence is in
 [QEMU validation](vms/qemu/VALIDATION.md#packaged-images-and-guest-rebuild-on-2026-12-02-moscow)
-and `.scratch/guest-flake-validation/`. The remaining QEMU network and
+and `.scratch/guest-flake-validation/`.
+
+The preload-only image built on 2026-12-02 as
+`.scratch/preload-only/qemu`, passed `qemu-img check`, and gave a fresh
+four-vCPU guest all five extensions in a writable student profile. The
+first-boot seed unit restored the profile after the baked copy was removed.
+Evidence is in
+[QEMU validation](vms/qemu/VALIDATION.md#preload-only-image-on-2026-12-02-moscow)
+and `.scratch/preload-only/qemu-test.Qyp0TL/`. The remaining QEMU network and
 desktop checks are in the section below.
 
 1. On an ARM64-capable builder, realize and stage the
@@ -37,7 +51,7 @@ desktop checks are in the section below.
 ## Repeat the QEMU exercise checks
 
 Use a fresh [QEMU clone](vms/qemu/README.md#boot-a-local-qemu-clone) from
-the current shared-pin preloaded image and one isolated desktop window. The
+the current shared-pin image and one isolated desktop window. The
 local reproduction inputs are under
 `.scratch/course-clone-first.rIyRIq/`, including both Git bundles and
 `clone-language-probe-corrected.vsix` for `/home/student/observability`.

@@ -1,16 +1,12 @@
 {
   nixpkgsPath ? import ./pinned-nixpkgs.nix,
   specialArgs ? { },
-  vscodePreload ? null,
 }:
 let
   system = import (nixpkgsPath + "/nixos/lib/eval-config.nix") {
     inherit specialArgs;
     system = "x86_64-linux";
-    modules = [
-      ./system.nix
-    ]
-    ++ (if vscodePreload == null then [ ] else [ (import ./vscode-preload.nix vscodePreload) ]);
+    modules = [ ./system.nix ];
   };
   inherit (system) config pkgs;
   inherit (pkgs) lib;
@@ -29,7 +25,7 @@ in
         target = "/etc/nixos";
         mode = "Du=rwx,Dgo=rx,Fu=rw,Fgo=r";
       }
-    ]
-    ++ lib.optional (vscodePreload != null) config.system.build.labVscodePreload;
+      config.system.build.labVscodePreload
+    ];
   };
 }

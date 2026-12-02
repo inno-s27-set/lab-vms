@@ -18,7 +18,7 @@ in
     ./student-rebuild.nix
   ];
 
-  _module.args.vscodeCatalog = lib.mkDefault (import ./qemu/vscode-catalog.nix);
+  _module.args.vscodeCatalog = lib.mkDefault (import ./vscode-catalog.nix);
   # Locked flake inputs can resolve from the guest store on first use.
   system.extraDependencies = [ vscodeCatalog ];
   nix.channel.enable = false;

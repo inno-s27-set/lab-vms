@@ -4,10 +4,7 @@
   ...
 }:
 {
-  imports = [
-    ../student.nix
-    ./vscode-extensions.nix
-  ];
+  imports = [ ../student.nix ];
 
   system.stateVersion = "26.11";
   boot.kernelPackages = pkgs.linuxPackages_latest;

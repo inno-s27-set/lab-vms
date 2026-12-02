@@ -2,6 +2,22 @@
 
 Track the remaining acceptance work in the [course plan](../../plan.md#local-unkernel-with-four-vcpus).
 
+## Preload integration on 2026-12-02 Moscow
+
+The ARM64 configuration now imports the shared `vms/vscode.nix` module. The
+all-systems flake check passed, and the Node configuration assertions include
+the `lab-vscode-preload` unit ordering before SSH and after `home.mount`.
+`nix build --dry-run` for `packages.aarch64-linux.node-unkernel` resolves the
+ARM64 `server-linux-arm64`, `cli-linux-arm64`, preload profile and
+`lab-seed-vscode` derivations. The preload profile derivation reports
+`aarch64-linux` and references the ARM64 archives.
+
+The seed path was exercised on the x86-64 QEMU guest by deleting the baked
+profile and restarting the unit; it restored five extensions and student
+ownership. Image realization, first boot and the extension check on ARM64
+remain pending on an ARM64-capable builder. Source evidence is in
+`.scratch/preload-only/qemu-test.Qyp0TL/seed-check.log`.
+
 ## Guest flake on 2026-12-02 Moscow
 
 The all-systems flake check passed on x86-64. The ARM64 image recipe

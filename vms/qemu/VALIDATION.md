@@ -4,6 +4,32 @@ The current target is x86-64 QEMU/KVM with UEFI, four vCPUs, 4096 MiB RAM
 and a 20 GiB virtual disk. The department hypervisor remains open.
 [Acceptance plan](../../plan.md#local-qemu)
 
+## Preload-only image on 2026-12-02 Moscow
+
+The standard image and the runtime `lab-install-extensions` path were retired.
+The single `qemu` package now always gets the shared preload through
+`vms/student.nix`, so QEMU and department guests use the same extension set.
+The ARM64 preload derivation resolves the ARM64 server and CLI archives; it
+was inspected on x86-64 but not built or booted without an ARM64 builder.
+
+The image built as `.scratch/preload-only/qemu` with SHA-256
+`29f3241f837d56bfde7909cbd9cd63824d13edc7d8db280738755090ad038ad8`
+(4,999,741,440 bytes; 20 GiB virtual capacity). `qemu-img check` found no
+errors. A fresh four-vCPU, 4096 MiB KVM overlay with a separate NoCloud seed
+reached pinned SSH in **57 s**. The student profile was owned by
+`student:users` with mode `0700`, listed all five course extensions, and the
+pinned CLI reported `code 1.148.0 (commit
+661626d0e72f97806550790a98fb87116c9db825)`. `lab-vscode-preload` was active
+and `systemctl is-system-running --wait` reported `running` with no failed
+units.
+
+Renaming `.vscode-server` and restarting `lab-vscode-preload` re-seeded the
+profile with five extensions and student ownership, covering the first-boot
+path used by Node Unkernel and department guests. After a clean poweroff the
+overlay passed `qemu-img check`. Evidence is in
+`.scratch/preload-only/qemu-smoke.sh` and
+`.scratch/preload-only/qemu-test.Qyp0TL/`.
+
 ## Guest flake on 2026-12-02 Moscow
 
 The all-systems flake check passed offline with substituters disabled. The
@@ -69,7 +95,7 @@ under `.scratch/shared-nixpkgs/`.
 
 The previous standard image, at `.scratch/classroom-image-student-rebuild`,
 passed `qemu-img check` and used 2.85 GiB on the host. That image and its GC
-root were retired on 2026-12-02; the current standard image is
+root were retired on 2026-12-02; the then-current standard image was
 `.scratch/shared-nixpkgs/qemu`. A fresh four-vCPU,
 4096 MiB KVM overlay with its own NoCloud seed reached pinned SSH in
 **29.3 s**. The student cloned the exercise from a local Git bundle and
@@ -125,8 +151,10 @@ image below.
   overlay passed `qemu-img check`.
 
 The GC root was `.scratch/classroom-image-clone-first`; it was retired on
-2026-12-02, and the current standard and preloaded images are under
-`.scratch/shared-nixpkgs/`. The passing forwarding and language reports,
+2026-12-02. The current preload-only image is under `.scratch/preload-only/`;
+the older standard and preloaded templates remain under
+`.scratch/shared-nixpkgs/` for historical evidence. The passing forwarding
+and language reports,
 DNS and memory diagnostics, and final overlay check are in
 `.scratch/course-clone-first.rIyRIq/guest/`. The
 public Git smoke logs are in `.scratch/git-clone-smoke.C81CK5/qemu/`.
@@ -145,7 +173,7 @@ matched the build output, a canary survived reboot, and both overlays passed
 **3.79 GiB** on the host. Evidence is in
 `.scratch/classroom-baked-benchmark.6FsZx1/`. Retest the current
 four-vCPU build and the managed desktop version with fresh overlays.
-[Preload checks](README.md#optional-vs-code-server-preload)
+[Preload checks](README.md#vs-code-server-preload)
 
 ## Per-VM provisioning baseline on 2026-11-30
 
