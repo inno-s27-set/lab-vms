@@ -4,20 +4,21 @@ Track the remaining acceptance work in the [course plan](../../plan.md#local-unk
 
 ## Shared nixpkgs pin on 2026-12-02 Moscow
 
-The clone-first ARM64 configuration passed its assertions on x86-64
-against `nixos-26.11` revision `3fa8acbc070d`. It keeps
-`system.stateVersion = "26.05"` and uses the launcher's kernel and base
-initramfs. The packaged starter reproduced the image system derivation,
+The clone-first ARM64 configuration passed the all-systems flake check on
+x86-64 against `nixos-26.11` revision `3fa8acbc070d`. The evaluated release and
+`system.stateVersion` both read `26.11`. It uses the launcher's kernel and
+base initramfs. The packaged starter reproduced the image system derivation,
 and a marker edit changed it. Configuration checks confirmed that the
 clone-first image omits the bundled exercise and configures the crun
 adapter for Docker and embedded BuildKit. Earlier staging checks used the
 retained root image as a fixture and passed checksum verification, offline
 npm installation and six instance tests.
 
-The x86-64 daemon rejected the ARM64 `check-sshd-config` derivation with a
-platform mismatch. Image realization, a fresh boot, rebuild and rollback,
-and Compose with the current image are pending. Verify Docker resource
-limit enforcement before treating the Compose budgets as enforced limits.
+An earlier build attempt reached the ARM64 `check-sshd-config` derivation,
+which the x86-64 daemon rejected with a platform mismatch. Image realization,
+a fresh boot, rebuild and rollback, and Compose with the current image are
+pending. Verify Docker resource limit enforcement before treating the
+Compose budgets as enforced limits.
 [Build and staging](README.md#build-the-clone-first-node-unkernel-image)
 
 ## Four-vCPU Node Unkernel trial on 2026-12-01 Moscow

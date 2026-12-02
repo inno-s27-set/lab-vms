@@ -10,8 +10,10 @@ Updated 2026-12-02 Moscow. See the [remaining work](plan.md) and
 | Department VMs | The shared student and rebuild modules evaluated together with a sample department configuration. [Provisioning](vms/department.md) | Agree on the platform and access with IT, then run the concurrent pilot on that platform. |
 
 Both local image recipes share the [nixpkgs lock](vms/flake.lock) at
-`3fa8acbc070d`. Their packaged starters reproduced the image system
-derivations, and a marker edit changed each derivation.
+`3fa8acbc070d` and set `system.stateVersion = "26.11"`. The all-systems
+flake check passed without building the images. Both packaged starters
+reproduced their image system derivations, and a marker edit changed each
+derivation.
 [VM build flake](vms/README.md#vm-build-flake)
 
 The retired Go prototype and its maintainer probes were removed from the

@@ -9,7 +9,8 @@
 Run the build commands from the repository root. The x86-64 QEMU images
 and the ARM64 Node Unkernel image share the [flake's](flake.nix)
 `github:nixos/nixpkgs/nixos-26.11` input. The [lock file](flake.lock) pins
-the exact revision for both architectures.
+the exact revision for both architectures. Both guest configurations set
+`system.stateVersion = "26.11"` for new instances.
 
 | Package | System | Output |
 | --- | --- | --- |

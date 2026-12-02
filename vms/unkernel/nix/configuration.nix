@@ -48,7 +48,7 @@ in
 {
   imports = [ ./unkernel.nix ];
   nixpkgs.hostPlatform = "aarch64-linux";
-  system.stateVersion = "26.05";
+  system.stateVersion = "26.11";
   networking = {
     hostName = "unkernel-lab";
     useDHCP = false;
