@@ -15,8 +15,9 @@ Use the [QEMU/KVM instructions](vms/qemu/README.md) for the QEMU image.
 It imports `vms/student.nix` and shares the VM flake's nixpkgs input with
 Node Unkernel.
 Use dedicated test disks for the [four-vCPU Node Unkernel trial](vms/unkernel/README.md).
-Preserve retained runtime pins, disks and GC roots. Exercises arrive through
-student Git clones.
+Preserve retained runtime pins, disks and GC roots. Keep host file sharing
+disabled on course VMs. Students clone the course repositories inside the
+guest and work from its persistent disk.
 
 ## What this repository is
 

@@ -63,10 +63,22 @@ the trusted value before accepting it.
 Connect to the same alias in desktop VS Code with **Remote-SSH: Connect to
 Host**. The guest profile already contains the pinned Python, Pylance,
 markdownlint, Debugpy and Python Environments extensions; there is no install
-step. In the remote terminal, clone the Git URL supplied by the course, open
-the checkout and follow the exercise README. Use the VS Code **Ports** panel
-for the listed application ports. Keep the checkout and Docker volumes on the
-VM's persistent disk.
+step.
+
+### Get the exercise files
+
+Course VMs keep host file sharing disabled. In the VS Code remote terminal,
+set `EXERCISE_URL` to the Git URL supplied by the course and clone it into
+the guest's persistent home.
+
+```sh
+cd ~
+git clone "$EXERCISE_URL"
+```
+
+Open the checkout in the Remote-SSH window and follow the exercise README.
+Use the VS Code **Ports** panel for the listed application ports. Keep the
+checkout and Docker volumes on the VM's persistent disk.
 
 ## Verify guest rebuilds
 

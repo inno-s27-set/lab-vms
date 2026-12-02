@@ -1,6 +1,6 @@
 # Course lab status
 
-Updated 2026-12-02 Moscow. See the [remaining work](plan.md) and
+Updated 2026-12-03 Moscow. See the [remaining work](plan.md) and
 [maintainer handoff](handoff.md).
 
 | Target | Latest evidence | Open checks |
@@ -31,6 +31,11 @@ matching configurations in the packaged guest flake, and the QEMU builder's
 
 The retired Go prototype and its maintainer probes were removed from the
 checkout. Local build artifacts and test evidence are retained under `.scratch/`.
+
+Students clone course repositories inside the guest, with host file sharing
+disabled. Source review confirmed that the documented QEMU boot command and
+pinned Node launcher attach virtual disks for guest storage.
+[Student file workflow](vms/README.md#get-the-exercise-files)
 
 The observability exercise passed local Git clone, setup rerun, Compose
 render, Python lock and application unit checks. Its course Git URL and

@@ -21,7 +21,8 @@ three targets. See [current status](progress.md).
 ## Exercise distribution
 
 Choose the course Git host and publish each exercise repository once
-authorized. Provide the Git URLs and verify access from student accounts.
+authorized. Provide the Git URLs and verify that student accounts can clone
+them from inside each VM.
 
 ## Shared acceptance test
 
@@ -29,13 +30,15 @@ Use this checklist for fresh clone-first guests. The target sections below
 track the remaining checks. Repeat the checklist on an IT-provisioned VM
 when the pilot starts.
 
-1. Start a fresh VM, verify four online vCPUs and connect through desktop VS
-   Code Remote-SSH. Verify that the image ships without exercise files and
-   that the five course extensions are already present in the guest profile.
-   Then clone the first exercise from the remote terminal, run its setup, and
-   start it with `docker compose up --build -d`. Verify Python completion,
-   definition lookup, and [hover](handoff/README.md#python-hover) inside
-   the checkout.
+1. Confirm host file sharing is disabled in the VM launch or hypervisor
+   configuration. Start a fresh VM, verify four online vCPUs and connect
+   through desktop VS Code Remote-SSH. Verify that the image ships without
+   exercise files and that the five course extensions are already present in
+   the guest profile. From the remote terminal, clone the first exercise
+   from its course Git URL into the guest's persistent home, run its setup,
+   and start it with `docker compose up --build -d`. Verify Python
+   completion, definition lookup, and [hover](handoff/README.md#python-hover)
+   inside the checkout.
 2. Forward ports 8080 and 5080 for this exercise. Create a record through the
    app and find the matching `record.created` event in OpenObserve. Run
    `docker compose down`, start the stack again, and verify that the record

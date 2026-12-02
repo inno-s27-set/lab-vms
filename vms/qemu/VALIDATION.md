@@ -208,7 +208,10 @@ in `.scratch/classroom-hostname-smoke/` and `.scratch/classroom-smoke/`.
 Repeat the access checks with the current student sudo policy on the
 department platform. [Department pilot](../../plan.md#department-pilot)
 
-## Optional VirtioFS import on 2026-12-01 Moscow
+## Historical VirtioFS experiment on 2026-12-01 Moscow
+
+The supported workflow uses Git clones inside the guest.
+[Student file workflow](../README.md#get-the-exercise-files)
 
 On a fresh four-vCPU, 4096 MiB KVM overlay, QEMU 8.2.2 used shared memfd
 guest memory and a `vhost-user-fs-pci` device. Virtiofsd 1.14.0 served a
