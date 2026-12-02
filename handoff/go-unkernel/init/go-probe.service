@@ -1,9 +1,0 @@
-[Unit]
-Description=Isolated Go runtime experiment
-After=docker.service sshd.service register-nix-paths.service
-
-[Service]
-Type=simple
-ExecStart=/bin/sh /run/kw-lower/go-probe.sh
-StandardOutput=journal+console
-StandardError=journal+console

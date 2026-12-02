@@ -8,11 +8,9 @@ running them. Keep generated identities, credentials and raw logs local.
 | Helper | Use |
 | --- | --- |
 | [VS Code probe](vscode-probe/) | Save a remote edit and verify an integrated-terminal command or the four-service Compose stack |
-| [Python and hover probes](python-probe/README.md) | Check interpreter selection, native imports, definitions, completion and hover in the archived workspace |
 | [Memory sampler](lab-memory-sample.mjs) | Sample host process-tree RSS and PSS and available host memory |
-| [Stack check](lab-stack-check.py), [event check](lab-observe-check.py) | Verify app writes, event search, service recovery and restart persistence from the archived guest project |
-| [Container smoke test](lab-container-smoke.sh), [Node SDK probe](lab-nixos-probe.mjs), [ARM build helper](lab-build-arm.sh) | Legacy host-specific helpers for the archived image and runtime |
-| [Go runtime experiment](go-unkernel/README.md) | Reproduce the separate Go runtime trial with a dedicated disk |
+| [Container smoke test](lab-container-smoke.sh) | Check ARM64 Docker pulls, networking and builds |
+| [Node SDK probe](lab-nixos-probe.mjs) | Check boot and provisioning with the historical Node bundle |
 
 ## Desktop Remote-SSH probe
 

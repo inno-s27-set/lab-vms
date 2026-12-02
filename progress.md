@@ -11,9 +11,11 @@ Updated 2026-12-02 Moscow. See the [remaining work](plan.md) and
 
 Both local image recipes share the [nixpkgs lock](vms/flake.lock) at
 `3fa8acbc070d`. Their packaged starters reproduced the image system
-derivations, and a marker edit changed each derivation. The archived
-Roomette system and root image derivations matched their historical
-baseline. [VM build flake](vms/README.md#vm-build-flake)
+derivations, and a marker edit changed each derivation.
+[VM build flake](vms/README.md#vm-build-flake)
+
+The retired Go prototype and its maintainer probes were removed from the
+checkout. Local build artifacts and test evidence are retained under `.scratch/`.
 
 The observability exercise passed local Git clone, setup rerun, Compose
 render, Python lock and application unit checks. Its course Git URL and

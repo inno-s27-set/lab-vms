@@ -9,5 +9,3 @@ exercise repository inside the guest, and run its services with Docker Compose.
   student setup and workload instructions.
 - [Plan](plan.md), [progress](progress.md), and [handoff](handoff.md) track
   acceptance criteria, test evidence, and the next maintainer runs.
-- [Roomette archive](archive/roomette/README.md) contains the earlier Go
-  Unkernel prototype.

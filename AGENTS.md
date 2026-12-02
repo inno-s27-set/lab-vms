@@ -1,7 +1,6 @@
 # AGENTS.md
 
-Guidance for AI coding agents in this checkout. Read any closer guide when
-working inside the Roomette submodule.
+Guidance for AI coding agents in this checkout.
 
 ## Active lab workflow
 
@@ -16,8 +15,7 @@ Use the [QEMU/KVM instructions](vms/qemu/README.md) for the classroom image.
 It imports `vms/student.nix` and shares the VM flake's nixpkgs input with
 Node Unkernel.
 Use dedicated test disks for the [four-vCPU Node Unkernel trial](vms/unkernel/README.md).
-The earlier Roomette launcher lives under `archive/roomette/`. Preserve all
-historical runtime pins, disks and GC roots. Exercises arrive through
+Preserve retained runtime pins, disks and GC roots. Exercises arrive through
 student Git clones.
 
 ## What this repository is
@@ -34,8 +32,6 @@ student Git clones.
 | `vms/qemu/` | QEMU/KVM image, provisioning, instructions and validation |
 | `vms/unkernel/` | ARM64 image, four-vCPU Node launcher staging and validation |
 | `exercises/` | Standalone exercise source, one directory per Git repository |
-| `archive/roomette/` | Archived Go launcher, bundled exercise and validation |
-| `roomette/` | Roomette runtime submodule used by the archive |
 
 ## Commands
 
@@ -45,9 +41,6 @@ Run quick source checks from the umbrella repository:
 # Evaluate the VM flake outputs and both guest architectures
 nix --extra-experimental-features 'nix-command flakes' flake check \
   --no-build --all-systems path:./vms
-
-# Evaluate the archived Go guest configuration checks separately
-nix-instantiate --eval --strict --json archive/roomette/maintainer/check-config.nix
 
 # Render the classroom Compose workload (needs a host Docker Compose CLI)
 (cd exercises/observability && POSTGRES_PASSWORD=validation-only \
@@ -71,8 +64,8 @@ checkout through desktop VS Code Remote-SSH.
   including x86-64 for the classroom guest and ARM64 for Node Unkernel.
 - **Pinned inputs.** The NixOS revision, Docker images and Python lock are
   pinned deliberately. Change pins and their hashes together, then rerun the
-  relevant checks. Preserve the paused Go Unkernel and kernel/base initramfs
-  pins. Do not build from `vendor/` trees.
+  relevant checks. Preserve the Node Unkernel kernel and base initramfs pins.
+  Do not build from `vendor/` trees.
 - **Container runtime.** Test the classroom guest's rootless Docker. Preserve
   the Unkernel lab's crun adapter (`DOCKER_BUILDKIT_RUNC_COMMAND`), which
   its Docker Engine and embedded BuildKit require. Verify resource-limit
@@ -84,10 +77,9 @@ checkout through desktop VS Code Remote-SSH.
   before any garbage collection. Do not attach an experimental guest to an
   existing student disk. Never run `git clean -x` in the repository: it
   deletes `.scratch/` along with ignored lab assets.
-- **No generated artifacts in git.** `archive/roomette/.gitignore` excludes `assets/`,
-  `instances/`, `node_modules/`, and logs; the root `.gitignore` excludes
-  `.scratch/`. The maintainer probe edits the project and writes a marker, so
-  use a dedicated test instance only.
+- **No generated artifacts in git.** Keep generated assets, instances and
+  logs under the ignored `.scratch/` directory. The maintainer probe edits
+  the project and writes a marker, so use a dedicated test instance only.
 - **Secrets.** Never print, commit, or share `instance.json`, `id_ed25519`,
   generated `.env` files, or decrypted sops values. Instance credentials are
   generated per instance. Review staged files for secrets.
@@ -120,7 +112,7 @@ checkout through desktop VS Code Remote-SSH.
 
 - Lab source changes belong to the root repository.
 - Match the existing conventional style: `docs(lab): ...`, `chore(lab): ...`,
-  `feat(lab): ...`, and `chore(roomette): bump` for pointer-only updates.
+  and `feat(lab): ...`.
 - Write a detailed commit body that explains what changed, why it changed, and
   the reasoning behind significant decisions. Include relevant tradeoffs and
   validation results.
@@ -132,8 +124,7 @@ checkout through desktop VS Code Remote-SSH.
   Model: gpt-6.2-sol-high
   ```
 
-- Review `git status` before checkpointing. Include a Roomette pointer change
-  only when the task calls for one.
+- Review `git status` before checkpointing.
 
 ## Host environment notes
 

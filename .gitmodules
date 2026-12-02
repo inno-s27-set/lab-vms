@@ -1,3 +1,0 @@
-[submodule "go-unkernel"]
-	path = roomette
-	url = https://github.com/adrianliechti/roomette

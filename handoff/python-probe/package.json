@@ -1,9 +1,0 @@
-{
-  "name": "unkernel-lab-python-probe",
-  "publisher": "lab-maintainer",
-  "version": "0.0.1",
-  "engines": {"vscode": "^1.100.0"},
-  "extensionKind": ["workspace"],
-  "main": "./extension.cjs",
-  "activationEvents": ["*"]
-}
