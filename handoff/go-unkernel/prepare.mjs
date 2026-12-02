@@ -1,7 +1,7 @@
 import {cp, mkdir, writeFile} from 'node:fs/promises';
 import {resolve, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {loadInstance} from '../../lab/lib.mjs';
+import {loadInstance} from '../../archive/roomette/lib.mjs';
 
 const directory = resolve(process.argv[2] || '.scratch/go-unkernel-trial');
 // Refuse reuse here: only the runner may restart a prepared experiment.

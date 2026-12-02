@@ -1,0 +1,28 @@
+# Course VMs
+
+- [Local QEMU/KVM](qemu/README.md) builds and provisions an x86-64 QCOW2.
+- [Local Node Unkernel](unkernel/README.md) runs the four-vCPU ARM64 trial.
+- [Department VM provisioning](department.md) covers the IT pilot and the shared [NixOS student profile](student.nix).
+
+## Connect from VS Code
+
+Use the SSH destination, account, public host fingerprint and any VPN or
+bastion instructions supplied with the VM. For local QEMU use the SSH port
+mapped to host loopback. For a department VM use the address and port from
+IT. A local launcher can supply an SSH config with those values already set.
+
+```sshconfig
+Host course-lab
+    HostName lab-001.example.edu
+    User student
+    IdentityFile ~/.ssh/classroom_ed25519
+    IdentitiesOnly yes
+```
+
+Set `Port` if the VM uses a port other than 22. Run `ssh course-lab` and
+compare the host fingerprint with the trusted value before accepting it.
+Connect to the same alias in desktop VS Code with **Remote-SSH: Connect to
+Host**. In the remote terminal, clone the Git URL supplied by the course,
+open the checkout and follow the exercise README. Use the VS Code **Ports**
+panel for the listed application ports. Keep the checkout and Docker
+volumes on the VM's persistent disk.

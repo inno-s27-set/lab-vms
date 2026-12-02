@@ -53,6 +53,6 @@ printf '%s\n' ":unkernel-lab-arm64:M::$magic:$mask:$qemu:F" > "$registry/registe
 registered=true
 printf '%s\n' 'Registered temporary lab ARM handler; starting Nix image build.'
 cd "$repository"
-"$nix_cli" build --file lab/default.nix bundle \
+"$nix_cli" build --file archive/roomette/default.nix bundle \
   --arg nixpkgsPath /tmp/unkernel-lab-nixpkgs \
   --extra-platforms aarch64-linux --out-link /tmp/unkernel-lab-bundle

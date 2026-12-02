@@ -100,7 +100,7 @@ Evidence is in `.scratch/course-clone-first.rIyRIq/guest/`, including
 `closure-verification.log`, `outbound-access.log`, `oom-diagnostics.log`,
 `persist-and-forward.log`, `forwarded-report.json`,
 `language-resumed-report.json` and `final-overlay-check.log`.
-[Reproduction](../handoff.md#repeat-the-clone-first-validation)
+[Reproduction](../../handoff.md#repeat-the-clone-first-validation)
 
 ## Optional VirtioFS import on 2026-12-01 Moscow
 
@@ -506,14 +506,14 @@ wheel set and the existing `uv.lock` on each clone.
 Use `.scratch/classroom-image-26.11-beta-vscode-baked/classroom-nixos.qcow2`
 as the read-only backing image when repeating the build-time preload checks.
 The [optional preload build and refresh procedure](README.md#optional-vs-code-server-preload)
-and [continuation handoff](../handoff.md) cover those trials. For current
+and [continuation handoff](../../handoff.md) cover those trials. For current
 standard-image testing, use `.scratch/classroom-image-clone-first/classroom-nixos.qcow2`.
 To rebuild it, use an x86-64 KVM builder with Nix daemon and signed-cache access.
 
 ```sh
 XDG_CACHE_HOME="$PWD/.scratch/nix-cache" \
   nix --extra-experimental-features nix-command build --print-build-logs \
-  --file classroom-vm/default.nix image --out-link .scratch/classroom-image-clone-first
+  --file vms/qemu/default.nix image --out-link .scratch/classroom-image-clone-first
 ```
 
 Create fresh overlays, seeds, firmware variable stores and SSH keys for new
@@ -528,4 +528,4 @@ On 2026-12-01 Moscow, the original 26.05 base, the beta base used before
 bundling VSIX files and the first-boot preload base were retired with their
 seven test overlays. Build logs, test helpers and first-image results are
 still in `.scratch/classroom-smoke/`. The remaining acceptance work is tracked
-in [the plan](../plan.md).
+in [the plan](../../plan.md).

@@ -1,11 +1,24 @@
 # Lab integration handoff
 
-Updated 2026-12-01 Moscow. Earlier evidence retains its original timestamps.
+Updated 2026-12-02 Moscow. Earlier evidence retains its original timestamps.
 Read [the active plan](plan.md), [the continuation handoff](handoff.md) and
-[classroom validation](classroom-vm/VALIDATION.md) first.
+[classroom validation](vms/qemu/VALIDATION.md) first.
 
 ## Executive state
 
+- **Repository layout (2026-12-02 Moscow).** QEMU and Node Unkernel now
+  live under `vms/` with the shared student profile and department
+  instructions. The Roomette launcher and bundled exercise moved to
+  `archive/roomette/`; its runtime is the sole submodule. The three retired
+  checkouts and their local Git history are preserved under
+  `.scratch/retired-checkouts.C0eXKb/`. Standard and preloaded QEMU image
+  derivations and the Node and Roomette guest image derivations match the
+  previous layout. Both ARM64 configuration checks passed. Node baseline
+  and clone-first fixture staging passed checksums, offline npm installation
+  and instance tests. The archived launcher tests and QEMU seed generator
+  also passed. These were source and packaging checks. See the target
+  validation files for boot evidence.
+  [Course VMs](vms/README.md) · [Roomette archive](archive/roomette/README.md)
 - **Public HTTPS Git clone smoke test (2026-12-01 Moscow).** The student
   account shallow-cloned `octocat/Hello-World` inside both fresh four-vCPU
   guests. QEMU's default DNS failed, then the temporary IPv4 relay enabled
@@ -13,11 +26,11 @@ Read [the active plan](plan.md), [the continuation handoff](handoff.md) and
   with default networking in 3.184 s. Both checkouts passed Git integrity
   checks and matched the upstream commit and each other's README hash.
   Both guests powered off cleanly.
-  [QEMU validation](classroom-vm/VALIDATION.md#public-https-git-clone-on-2026-12-01-moscow) ·
-  [Node Unkernel validation](lab/VALIDATION.md#public-https-git-clone-on-2026-12-01-moscow)
-- **Clone-first source layout (2026-12-01 Moscow).** The reusable NixOS
-  student profile now lives in `course-vm/`. The classroom QEMU image imports
-  it and owns UEFI, NoCloud, access policy and the optional VS Code preload.
+  [QEMU validation](vms/qemu/VALIDATION.md#public-https-git-clone-on-2026-12-01-moscow) ·
+  [Node Unkernel validation](vms/unkernel/VALIDATION.md#public-https-git-clone-on-2026-12-01-moscow)
+- **Clone-first source layout (2026-12-01 Moscow).** The classroom QEMU image
+  imports a reusable NixOS student profile and owns UEFI, NoCloud, access
+  policy and the optional VS Code preload.
   The image no longer references the exercise or installs `lab-init`.
   `exercises/observability/` is standalone Git repository source. Its setup
   creates private credentials, keeps them on reruns, and syncs the locked
@@ -27,9 +40,9 @@ Read [the active plan](plan.md), [the continuation handoff](handoff.md) and
   configuration, and the optional preload image evaluated. The standard
   clone-first QCOW2 built and passed `qemu-img check`. Its GC root is
   `.scratch/classroom-image-clone-first`.
-  [Shared profile](course-vm/README.md) ·
+  [Shared profile](vms/student.nix) ·
   [Exercise](exercises/observability/README.md) ·
-  [Validation](classroom-vm/VALIDATION.md#clone-first-classroom-image-on-2026-12-01-moscow)
+  [Validation](vms/qemu/VALIDATION.md#clone-first-classroom-image-on-2026-12-01-moscow)
 - **Four-vCPU clone-first QEMU run (2026-12-01 Moscow).** The fresh 4-GiB
   overlay reached pinned SSH in 19.9 s. The empty workspace, rootless
   Docker and all 735 running closure paths passed. The default resolver
@@ -46,24 +59,24 @@ Read [the active plan](plan.md), [the continuation handoff](handoff.md) and
   OpenObserve event survived. The second service needed a manual
   Compose start. The guest powered off cleanly and its overlay passed
   `qemu-img check`.
-  [Validation](classroom-vm/VALIDATION.md#clone-first-classroom-image-on-2026-12-01-moscow)
+  [Validation](vms/qemu/VALIDATION.md#clone-first-classroom-image-on-2026-12-01-moscow)
 - **Read-only QEMU file import (2026-12-01 Moscow).** A fresh 4-vCPU
   clone imported a host fixture through VirtioFS on Linux. The file hash
   matched, writes from guest root were rejected, and the clone powered
   off with a clean overlay check.
-  [Validation](classroom-vm/VALIDATION.md#optional-virtiofs-import-on-2026-12-01-moscow)
+  [Validation](vms/qemu/VALIDATION.md#optional-virtiofs-import-on-2026-12-01-moscow)
 - **Course VM targets (2026-12-01 Moscow).** Local QEMU/KVM, local Node
   Unkernel and department-provided VMs each target four guest vCPUs with
   four host CPU threads available. The classroom image and managed NixOS
   guests share the course profile. All targets use the same Git-based
   exercise and VS Code Remote-SSH workflow. The Roomette launcher and
   prior retained guests stay archived.
-  [Course plan](plan.md) · [Shared access instructions](course-vm/README.md)
+  [Course plan](plan.md) · [Shared access instructions](vms/README.md)
 - **Four-vCPU QEMU baseline (2026-12-01 Moscow).** A fresh overlay of the
   earlier 26.11 beta image booted with QEMU constrained to four host CPU
   threads. Pinned SSH took 33.2 s. The guest reported vCPUs `0-3` and
   rootless Docker, powered off cleanly and passed the QCOW2 integrity check.
-  [Validation](classroom-vm/VALIDATION.md#four-vcpu-qemu-baseline-on-2026-12-01-moscow)
+  [Validation](vms/qemu/VALIDATION.md#four-vcpu-qemu-baseline-on-2026-12-01-moscow)
 - **Four-vCPU Node Unkernel trial (2026-12-01 Moscow).** The pinned Node
   bundle booted on a new data disk in 22.9 s. Pinned SSH confirmed four
   online ARM64 vCPUs, affinity to each, a healthy systemd and Docker
@@ -79,7 +92,7 @@ Read [the active plan](plan.md), [the continuation handoff](handoff.md) and
   definition lookup. The interrupted launcher left a stale lock and no
   clean-shutdown report. The trial used the archived image's bundled
   example and system Docker daemon.
-  [Validation](lab/VALIDATION.md#four-vcpu-node-unkernel-trial--2026-12-01-moscow)
+  [Validation](vms/unkernel/VALIDATION.md#four-vcpu-node-unkernel-trial--2026-12-01-moscow)
 - **Clean restart of the recovered Node trial (2026-12-01 Moscow).**
   Journal recovery ran on a separate copy of the earlier test disk. The
   copy powered off cleanly and returned to launcher readiness in 74.5 s.
@@ -92,21 +105,21 @@ Read [the active plan](plan.md), [the continuation handoff](handoff.md) and
   the psycopg definition in the checkout's `.venv` and returned 95
   completions. The renderer still logged extension-host timeouts and
   reconnects. The recovered copy powered off cleanly and released its lock.
-  [Validation](lab/VALIDATION.md#desktop-forwarding-on-a-separate-recovered-copy)
+  [Validation](vms/unkernel/VALIDATION.md#desktop-forwarding-on-a-separate-recovered-copy)
 - **Clone-first Node image configuration (2026-12-01 Moscow).** The opt-in
   image provisions SSH and a persistent student home. The launcher
   keeps the pinned Node runtime, data seed and four-vCPU configuration.
   Both Nix variants passed the configuration checks, and the staged
   launcher passed its checksum checks with an archived image fixture. The
   x86-64 daemon requires an ARM64 builder to realize the new image.
-  [Validation](lab/VALIDATION.md#clone-first-node-image-source-on-2026-12-01-moscow)
+  [Validation](vms/unkernel/VALIDATION.md#clone-first-node-image-source-on-2026-12-01-moscow)
 - **Full Compose exercise on NixOS 26.11 beta (2026-12-01 Moscow).** A fresh
   standard 2-vCPU, 4-GiB KVM clone built and started the four-service stack
   in 207.5 s using a temporary IPv4 relay to the host resolver. Default QEMU
   DNS failed and direct Cloudflare DNS timed out. PostgreSQL writes,
   OpenObserve event search and service recovery passed. The services came
   back automatically after reboot, with both endpoints healthy in 27.8 s
-  and data preserved. [Classroom validation](classroom-vm/VALIDATION.md#full-compose-exercise-on-nixos-2611-beta-on-2026-12-01-moscow)
+  and data preserved. [Classroom validation](vms/qemu/VALIDATION.md#full-compose-exercise-on-nixos-2611-beta-on-2026-12-01-moscow)
 - **Local image retirement (2026-12-01 Moscow).** Removing seven test QCOW2
   overlays freed 7.26 GiB. Nix garbage collection then removed 69 store paths
   and freed another 8.7 GiB. The retired images were the original 26.05 image,
@@ -114,14 +127,14 @@ Read [the active plan](plan.md), [the continuation handoff](handoff.md) and
   superseded `lab-bundle-rebuilt` and `lab-bundle-go-validated` outputs shared
   their root images with retained Unkernel outputs. The two current classroom
   templates and the 26.05 hostname baseline remain available.
-  [Image paths and evidence](classroom-vm/VALIDATION.md#resume-and-verify)
+  [Image paths and evidence](vms/qemu/VALIDATION.md#resume-and-verify)
 - **Build-time VS Code preload (2026-12-01 Moscow).** The optional QEMU image
   now ships the installed server, bootstrap and five pinned extensions. A
   fresh 2-vCPU, 4-GiB KVM clone reached authenticated SSH in 22.0 s, matching
   the standard image. VS Code 1.148.0 reused the matching profile with zero
   downloads and passed language checks in 15.7 s after workspace provisioning.
   The template uses 3.79 GiB of host disk space, about 740 MiB more than the
-  first-boot preload template. [Build-time benchmark](classroom-vm/VALIDATION.md#build-time-vs-code-preload-on-2026-12-01-moscow)
+  first-boot preload template. [Build-time benchmark](vms/qemu/VALIDATION.md#build-time-vs-code-preload-on-2026-12-01-moscow)
 - **Earlier first-boot VS Code preload (2026-12-01 Moscow).** Fresh
   2-vCPU, 4-GiB KVM clones were ready before the desktop timer started. The
   preloaded image passed language checks in 23.2 s using VS Code 1.148.0
@@ -132,7 +145,7 @@ Read [the active plan](plan.md), [the continuation handoff](handoff.md) and
   and passed in 93.9 s with the same course extensions. The preloaded QCOW2
   adds 240.9 MiB, two provisioning reruns preserved the student profile, and
   all 744 running closure paths verified.
-  [Benchmark evidence](classroom-vm/VALIDATION.md#first-connection-after-it-provisioning-on-2026-12-01-moscow)
+  [Benchmark evidence](vms/qemu/VALIDATION.md#first-connection-after-it-provisioning-on-2026-12-01-moscow)
 - **Catalog-pinned VS Code extensions (2026-12-01 Moscow).** The new image
   at `.scratch/classroom-image-26.11-beta-vscode/` ships 71.44 MiB of VSIX
   archives from `nix-vscode-extensions`. On a fresh 2-vCPU, 4-GiB KVM clone
@@ -140,7 +153,7 @@ Read [the active plan](plan.md), [the continuation handoff](handoff.md) and
   all five from the Remote-SSH terminal in 73.102 s. After reload, Python
   completion, definition lookup and Markdown lint passed. The matching
   VS Code Server and SSH bootstrap were staged for the test.
-  [Classroom validation](classroom-vm/VALIDATION.md#catalog-pinned-vs-code-extensions-on-2026-12-01-moscow)
+  [Classroom validation](vms/qemu/VALIDATION.md#catalog-pinned-vs-code-extensions-on-2026-12-01-moscow)
 - **Classroom NixOS 26.11 beta (2026-12-01 Moscow).** The classroom build has its own
   `26.11beta598.8ffbc60b79e3` pin, selects Linux 7.3.6 and uses 26.11 state
   defaults for fresh clones. The original beta image passed disk checks,
@@ -148,7 +161,7 @@ Read [the active plan](plan.md), [the continuation handoff](handoff.md) and
   rootless Docker build and reboot checks, Compose rendering and all four app
   unit tests. A second clone passed recursive verification of the running NixOS
   system closure. Both clones powered off cleanly.
-  [Classroom validation](classroom-vm/VALIDATION.md#nixos-2611-beta-on-2026-11-30-and-2026-12-01-moscow)
+  [Classroom validation](vms/qemu/VALIDATION.md#nixos-2611-beta-on-2026-11-30-and-2026-12-01-moscow)
 - **Local classroom 26.05 QEMU validation (2026-11-30).** The original image
   exposed a hostname reset on reboot. The rebuilt image at
   `.scratch/classroom-image-hostname/classroom-nixos.qcow2` lets NoCloud own
@@ -167,14 +180,14 @@ Read [the active plan](plan.md), [the continuation handoff](handoff.md) and
   and served both forwarded endpoints. All four application tests passed,
   both systemd managers reported zero failed units, and both test pairs were
   powered off cleanly.
-  [Classroom validation](classroom-vm/VALIDATION.md)
+  [Classroom validation](vms/qemu/VALIDATION.md)
 - **Offline editor preload pilot (2026-11-30).** One fresh NixOS 26.05 QEMU
   clone with outbound guest networking blocked opened from desktop VS Code
   1.148.0 using a staged server, SSH bootstrap and five hash-verified VSIX files.
   Python and Markdown checks passed within 30 s. The archives total
   311.95 MiB per VM, including 71.44 MiB for the extensions. The clone
   powered off cleanly. Target-platform concurrency and editor updates are
-  still pending. [Classroom validation](classroom-vm/VALIDATION.md#offline-desktop-preload-pilot-on-2026-11-30)
+  still pending. [Classroom validation](vms/qemu/VALIDATION.md#offline-desktop-preload-pilot-on-2026-11-30)
 
 ## Open work
 
@@ -202,7 +215,7 @@ VMs. See [plan.md](plan.md).
   native smoke test took 1.486 s for the same jobs. The three-CPU cold
   Compose run reached all four services and both host health endpoints in
   18 min 53.554 s plus HTTP checks, followed by clean poweroff. SMP
-  interprets ARM64 user code. See [validation evidence](lab/VALIDATION.md)
+  interprets ARM64 user code. See [validation evidence](archive/roomette/VALIDATION.md)
   for the network interrupt fix and test conditions.
 - **Fresh standalone Go bundle validated on Linux (2026-11-30 UTC).** Built
   `4phm34nvixkr66zrbapm2zx4a0y5i88z-unkernel-nixos-lab` from `lab/default.nix`,

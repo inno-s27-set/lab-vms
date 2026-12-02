@@ -1,6 +1,7 @@
 // Assemble the native runtime for the current host beside a built root image.
 import {execFile} from 'node:child_process';
 import {promisify, parseArgs} from 'node:util';
+import {existsSync} from 'node:fs';
 import {access, constants, copyFile, mkdir, rm, writeFile} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -9,7 +10,10 @@ import {runtimeRevision} from '../lib.mjs';
 const execute = promisify(execFile);
 const root = fileURLToPath(new URL('..', import.meta.url));
 const {values} = parseArgs({options: {'runtime-source': {type: 'string'}, 'root-image': {type: 'string'}}});
-const upstream = resolve(values['runtime-source'] || join(root, '../roomette'));
+const repoCheckout = join(root, '../../roomette');
+const upstream = resolve(values['runtime-source'] || (
+  existsSync(join(repoCheckout, '.git')) ? repoCheckout : join(root, '../roomette')
+));
 const goos = {linux: 'linux', darwin: 'darwin', win32: 'windows'}[process.platform];
 const goarch = {x64: 'amd64', arm64: 'arm64'}[process.arch];
 if (!goos || !goarch) throw new Error(`Unsupported native build host: ${process.platform}-${process.arch}`);

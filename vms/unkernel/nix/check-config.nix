@@ -1,13 +1,7 @@
 # Evaluate the final module merge, including Unkernel boot compatibility.
 # This is a source check; it does not build or boot the guest.
-{
-  nixpkgsPath ? null,
-  nodeCloneFirst ? false,
-}:
+{ lab, nodeCloneFirst }:
 let
-  lab = import ../default.nix (
-    { inherit nodeCloneFirst; } // (if nixpkgsPath == null then { } else { inherit nixpkgsPath; })
-  );
   inherit (lab.system) config;
   inherit (lab.system.pkgs) lib;
   registration = config.systemd.services.register-nix-paths.script;

@@ -1,12 +1,3 @@
-[submodule "nix-config"]
-	path = nix-config
-	url = https://github.com/omdv/nix-config
-[submodule "unkernel"]
-	path = unkernel
-	url = https://github.com/pithings/unkernel
-[submodule "unkernel-nixos"]
-	path = unkernel-nixos
-	url = https://github.com/VZstless/unkernel-nixos
 [submodule "go-unkernel"]
 	path = roomette
 	url = https://github.com/adrianliechti/roomette

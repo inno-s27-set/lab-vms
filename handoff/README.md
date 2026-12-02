@@ -9,8 +9,7 @@ the student bundle. Current evidence and active-instance details are in
 | Helper | Purpose / validation status |
 | --- | --- |
 | `lab-build-arm.sh` | Temporary ARM binfmt registration and Nix build; completed successfully and removed its handler |
-| `lab-nixos-probe.mjs` | Historical Node SDK probe; uses its legacy bundle helpers and host paths. Passed on the earlier image; current Go setup is in `../lab/maintainer/README.md` |
-| `prepare-unkernel-four-cpu.py` | Stages a fresh four-vCPU launcher from the protected two-vCPU Node bundle. Use [the archived image](../handoff.md#reproduce-the-four-vcpu-node-unkernel-trial) or [a clone-first root image](../handoff.md#build-the-clone-first-node-unkernel-image). |
+| `lab-nixos-probe.mjs` | Historical Node SDK probe; uses its legacy bundle helpers and host paths. Passed on the earlier image; current Go setup is in `../archive/roomette/maintainer/README.md` |
 | `lab-container-smoke.sh` | Guest ARM containers, networking and BuildKit; passed |
 | `lab-observe-check.py` | Run in the guest project; ingest/search by default, or search an existing marker passed as its argument; both modes passed |
 | `lab-stack-check.py` | Guest application, outage and service recovery checks passed; `--capture` and `--restart-check` now pass across the final image update and clean restart |
@@ -49,7 +48,7 @@ terminal in about 119 s, Python features in about seven minutes including
 Marketplace setup, and post-restart language checks in about three minutes.
 Explicit `.venv` selection clears the observed interpreter warning. Evidence is in
 [progress.md](../progress.md) and
-[VALIDATION.md](../lab/VALIDATION.md).
+[archived validation](../archive/roomette/VALIDATION.md).
 
 Images, credentials, instance state and raw logs are not included here.
 

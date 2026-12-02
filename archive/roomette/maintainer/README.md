@@ -1,9 +1,7 @@
 # Build and validation
 
-This runbook covers the paused Go Unkernel and Unkernel laptop prototypes.
-Resume this build and launch workflow only when the user explicitly resumes
-Unkernel work. Use the [classroom QEMU/KVM instructions](../../classroom-vm/README.md)
-for current guest tests.
+This runbook covers the archived Go Unkernel prototype. Use the
+[course VM overview](../../../vms/README.md) for current guest tests.
 
 ## Reproducible source build
 
@@ -12,26 +10,29 @@ From the umbrella repository, with Nix and a native or configured remote
 
 ```sh
 mkdir -p .scratch
-nix build --file lab/default.nix bundle --out-link .scratch/lab-go-result
-cp -rL --sparse=always .scratch/lab-go-result .scratch/lab-go-bundle
-chmod -R u+w .scratch/lab-go-bundle
-node .scratch/lab-go-bundle/maintainer/prepare.mjs --runtime-source "$PWD/roomette"
+work=$(mktemp -d .scratch/roomette-build.XXXXXX)
+git -C roomette worktree add --detach "$PWD/$work/runtime" \
+  0656b85360b100c99e4052d833d17883c41d1ae7
+nix build --file archive/roomette/default.nix bundle --out-link "$work/result"
+cp -rL --sparse=always "$work/result" "$work/bundle"
+chmod -R u+w "$work/bundle"
+node "$work/bundle/maintainer/prepare.mjs" --runtime-source "$PWD/$work/runtime"
 ```
 
-Choose a new bundle destination when repeating this procedure. The Nix output contains the root image and lab source. The preparation step
+The Nix output contains the root image and lab source. The preparation step
 adds a native Go runtime for the current host, kernel license notices,
 `runtime.json` and checksums; only then is the writable directory ready to run.
 It needs Go 1.26 or newer, Git and Node.js 24 or newer. Students need only Node,
 OpenSSH and VS Code; no Go toolchain, npm dependencies or host Docker.
 Keep the generated bundle local; do not publish it without authorization.
 
-`lab/default.nix` pins NixOS 26.05 revision
+`archive/roomette/default.nix` pins NixOS 26.05 revision
 `2ced669bc364aaadc953d5891c0d3edb6f521a00`, including the extracted source hash.
-The build uses only `lab/` and pinned nixpkgs; personal flake inputs, Home
-Manager and the browser emulator are not required. An x86_64 host needs an
+The bundle includes the archived source and the shared ARM64 image modules
+from `vms/unkernel/`, with their pinned nixpkgs input. An x86_64 host needs an
 ARM builder or separately configured binfmt environment for the image build.
 
-The native runner is built against a clean `roomette/` checkout at
+The native runner is built against a clean Roomette checkout at
 `0656b85360b100c99e4052d833d17883c41d1ae7`, which uses the original Go Unkernel
 module path. Preparation checks that revision and rejects tracked changes.
 Its embedded kernel is SHA-256 pinned in the runner and matches
@@ -43,8 +44,9 @@ are inputs.
 For a source-checkout run with an existing built root image:
 
 ```sh
-node lab/maintainer/prepare.mjs --root-image /absolute/path/to/root.ext4
-node lab/launcher.mjs --instance /absolute/path/to/a/new/instance
+node archive/roomette/maintainer/prepare.mjs --runtime-source "$PWD/$work/runtime" \
+  --root-image /absolute/path/to/root.ext4
+node archive/roomette/launcher.mjs --instance /absolute/path/to/a/new/instance
 ```
 
 Preparation copies the root image without replacing an existing destination.
@@ -103,8 +105,8 @@ An SSH command alone does not pass that gate.
 ## Local source checks
 
 ```sh
-nix-instantiate --eval --strict --json lab/maintainer/check-config.nix --arg nixpkgsPath null
-cd lab
+nix-instantiate --eval --strict --json archive/roomette/maintainer/check-config.nix
+cd archive/roomette
 npm test
 cd example
 POSTGRES_PASSWORD=validation-only ZO_ROOT_USER_EMAIL=validation@lab.invalid \
@@ -131,7 +133,7 @@ nixpkgs source, evaluation can also run without daemon access:
 
 ```sh
 nix-instantiate --store dummy:// --eval --strict --json \
-  lab/maintainer/check-config.nix --arg nixpkgsPath /path/to/pinned-nixpkgs
+  archive/roomette/maintainer/check-config.nix --arg nixpkgsPath /path/to/pinned-nixpkgs
 ```
 
 Image realization still requires Nix daemon access and an ARM64 builder or

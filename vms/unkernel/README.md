@@ -1,0 +1,77 @@
+# Local Node Unkernel
+
+The ARM64 trial uses the pinned Node runtime with four vCPUs and 3072 MiB
+of guest memory. Run from the repository root and use a dedicated test disk.
+See [validation](VALIDATION.md) and the [shared Remote-SSH instructions](../README.md).
+
+## Build the clone-first Node Unkernel image
+
+Use a Nix builder that can run `aarch64-linux` derivations. The root image
+uses the [ARM64 NixOS pin](nix/pinned-nixpkgs.nix). The staging script uses
+the kernel, data seed and npm runtime from the protected Node bundle. Start
+the launcher with a new instance directory and use VS Code to forward the
+ports listed by each exercise.
+
+```sh
+nix --extra-experimental-features nix-command build --file vms/unkernel/default.nix image \
+  --out-link .scratch/node-clone-first-root
+suite=$(mktemp -d .scratch/node-clone-first.XXXXXX)
+python3 vms/unkernel/prepare-unkernel-four-cpu.py \
+  .scratch/gcroots/lab-bundle-two-cpu "$suite/launch" \
+  --root-image .scratch/node-clone-first-root
+(cd "$suite/launch" && npm ci --offline --no-audit --no-fund)
+node "$suite/launch/launcher.mjs" --instance "$suite/instance"
+```
+
+Before cloning, check ARM64, CPUs `0-3`, the empty student workspace, healthy
+system services, and the Docker/BuildKit crun path. Then run the
+[shared acceptance test](../../plan.md#shared-acceptance-test). The source
+evaluated on the x86-64 host. Image realization and the clone-first boot
+remain open.
+
+## Reproduce the four-vCPU Node Unkernel trial
+
+Stage a new wrapper from the protected two-vCPU Node output. It shares the
+immutable image and npm tarball and changes the launcher CPU count to four.
+Use a host with at least four available CPU threads, Node.js 24 or newer and
+unused loopback ports 2222, 8080 and 5080.
+
+```sh
+suite=$(mktemp -d .scratch/unkernel-four-cpu.XXXXXX)
+python3 vms/unkernel/prepare-unkernel-four-cpu.py \
+  .scratch/gcroots/lab-bundle-two-cpu "$suite/launch"
+(cd "$suite/launch" && npm ci --offline --no-audit --no-fund)
+node "$suite/launch/launcher.mjs" --instance "$suite/instance"
+```
+
+Connect with `ssh -F "$suite/instance/ssh_config" unkernel-lab`. Check that
+`/sys/devices/system/cpu/online` reads `0-3`, then clone the standalone
+exercise into `~/observability` and follow its README. The prototype still
+provides its historical exercise in `~/lab`. Use VS Code SSH forwarding for
+guest port 8080, since the prototype's direct host mapping for port 8080
+goes to guest port 80. Use the local ports shown by VS Code.
+
+Press Ctrl+C once to shut down. Check the clean exit and disk flush before
+running the same instance again. [Trial results](VALIDATION.md)
+
+The completed cold trial and its logs are under
+`.scratch/unkernel-four-cpu.yfa44lrd/`. The launcher exited with a stale
+lock. See [validation](VALIDATION.md#clean-restart-on-the-recovered-maintainer-copy)
+for the separate recovered disks and restart evidence.
+
+## Pinned launcher and assets
+
+On a fresh checkout, obtain the retained two-vCPU bundle from the
+maintainer's local archive. The GC root at
+`.scratch/gcroots/lab-bundle-two-cpu` points to
+`/nix/store/k2ydn227pbdlissa04avi6f2bnkv4v3s-unkernel-nixos-lab`.
+Its `checksums.json` covers the launcher, root image, sparse data seed and
+`unkernel-0.2.0-261128-df6d726.tgz`, which includes the matching kernel and
+base initramfs. The stage and launch steps check the manifest.
+
+To rebuild the historical bundle from source, use a separate checkout of
+the preserved PoC repository at `c798aff` and run
+`nix build --file lib/lab-build.nix bundle` on an ARM64-capable builder.
+That recipe pins the npm tarball, builds the original root image and
+generates the sparse data seed and manifest. Keep the existing GC root for
+repeats of the measured trial. [Historical build evidence](../../handoff/rebuild-smp-20261129.md#rebuild-evidence-and-reproduction)

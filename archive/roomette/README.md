@@ -1,9 +1,7 @@
 # Unkernel NixOS lab prototype
 
-The instructions below describe the archived Go Unkernel prototype.
-The current course target uses four-vCPU Node Unkernel. See the
-[Node Unkernel trial](VALIDATION.md#four-vcpu-node-unkernel-trial--2026-12-01-moscow)
-and [course plan](../plan.md) for validation and remaining work.
+This is the archived Go Unkernel prototype. The current ARM64 course
+target uses [four-vCPU Node Unkernel](../../vms/unkernel/README.md).
 
 ## Start a prepared bundle
 
@@ -146,6 +144,6 @@ directory and disk remain available.
 
 ## Maintainers
 
-The source is owned by `./lab` in the umbrella repository. Build the NixOS
-image with `nix build --file lab/default.nix bundle` from that repository, then
-prepare the native Go runner in a writable copy. See [build and acceptance instructions](maintainer/README.md).
+From the course repository root, build the NixOS image with
+`nix build --file archive/roomette/default.nix bundle`, then prepare the
+native Go runner in a writable copy. See [build and acceptance instructions](maintainer/README.md).

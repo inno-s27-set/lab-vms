@@ -7,7 +7,7 @@ paths.
 The target is a standard x86-64 NixOS VM with UEFI, a 20 GiB virtual disk,
 **4 vCPUs and 4 GiB RAM**. Use a host with at least four CPU threads available.
 IT sets CPU and RAM on department VMs.
-The image imports the [shared student profile](../course-vm/README.md).
+The image imports the [shared student profile](../department.md#nixos).
 Students obtain exercise files by cloning each exercise's Git repository.
 The classroom image pins NixOS 26.11 beta and selects the pin's latest stable
 kernel, Linux 7.3.6. Fresh clones use `system.stateVersion = "26.11"`.
@@ -18,7 +18,7 @@ See [validation status](VALIDATION.md).
 1. Confirm the hypervisor, CPU architecture, firmware, disk format, and
    provisioning mechanism with IT. This prototype produces a QCOW2 image for
    QEMU/KVM with UEFI, and accepts NoCloud metadata on a config drive. Use
-   the [shared student profile](../course-vm/README.md) with the appropriate
+   the [shared student profile](../department.md#nixos) with the appropriate
    platform image and metadata integration if IT uses another hypervisor.
    [NixOS image documentation](https://nixos.org/manual/nixos/stable/#sec-image-nixos-rebuild-build-image)
 2. Build on an x86-64 Nix builder with KVM. Run from the repository root.
@@ -27,7 +27,7 @@ See [validation status](VALIDATION.md).
    ```sh
    mkdir -p .scratch
    nix --extra-experimental-features nix-command build \
-     --file classroom-vm/default.nix image --out-link .scratch/classroom-image-clone-first
+     --file vms/qemu/default.nix image --out-link .scratch/classroom-image-clone-first
    sha256sum .scratch/classroom-image-clone-first/classroom-nixos.qcow2
    ```
 
@@ -53,8 +53,8 @@ Remote-SSH 0.128.0. The default image build ships the five VSIX archives.
 
 ```sh
 nix --extra-experimental-features nix-command build \
-  --file classroom-vm/default.nix \
-  --arg vscodePreload 'import ./classroom-vm/vscode-preload-pin.nix' \
+  --file vms/qemu/default.nix \
+  --arg vscodePreload 'import ./vms/qemu/vscode-preload-pin.nix' \
   image --out-link .scratch/classroom-image-clone-first-baked
 ```
 
@@ -107,7 +107,7 @@ admin key if it has an out-of-band recovery route, such as hypervisor rescue
 media. The normal console login uses locked passwords.
 
 ```sh
-python3 classroom-vm/make-seed.py \
+python3 vms/qemu/make-seed.py \
   --hostname lab-001 --instance-id course-2026-lab-001 \
   --student-key /path/to/student.pub --admin-key /path/to/it-admin.pub \
   --output .scratch/lab-001-seed.iso
@@ -159,7 +159,7 @@ writable firmware variables file and seed. Shut down through the optional admin 
 ## Connect and do the exercise
 
 Set up the `course-lab` SSH alias on the student's laptop using the assigned
-address. [Course VM access](../course-vm/README.md#connect-from-vs-code)
+address. [Course VM access](../README.md#connect-from-vs-code)
 
 For the managed classroom handoff, IT boots each clone and checks the Docker
 daemon and Compose from the student SSH session.
@@ -191,7 +191,7 @@ git clone "$COURSE_EXERCISE_URL" ~/observability
 Each exercise lists its ports with `docker compose ps`. Use the VS Code
 **Ports** panel to forward them to the laptop. Keep checkouts and Docker
 data on the VM's persistent Linux disk.
-[Observability exercise source](../exercises/observability/README.md)
+[Observability exercise source](../../exercises/observability/README.md)
 
 Rootless Docker runs under the student UID, and the user service persists
 across logout. The student has no sudo rights or membership in the rootful

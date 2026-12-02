@@ -13,7 +13,7 @@ configure four vCPUs per guest.
 | Local Unkernel | ARM64 guest on Node Unkernel. Use the pinned 3 GiB prototype as the test baseline. |
 | Department-provided VM | IT provisions the guest and grants SSH access. Start the pilot at 4 GiB RAM. |
 
-The [shared NixOS student profile](course-vm/README.md) serves QEMU and managed
+The [shared NixOS student profile](vms/department.md#nixos) serves QEMU and managed
 NixOS guests. Unkernel needs its own boot and storage integration. Evaluate
 parity through the same exercise checkout, Compose commands and editor workflow.
 
@@ -57,7 +57,7 @@ host networks. Check when first use needs the IPv4 DNS relay.
 2. Realize the clone-first root image on an ARM64-capable Nix builder and
    boot it on a fresh disk. Verify an empty student workspace and the
    existing crun adapter with Compose and embedded BuildKit.
-   [Build and staging](handoff.md#build-the-clone-first-node-unkernel-image)
+   [Build and staging](vms/unkernel/README.md#build-the-clone-first-node-unkernel-image)
 3. Measure cold and cached boot, Compose, first VS Code readiness and total
    host memory with the editor and browser. Verify on an 8 GB laptop and test
    launch, shutdown, editor access and persistence on Windows and macOS
@@ -79,6 +79,5 @@ host networks. Check when first use needs the IPv4 DNS relay.
    the managed desktop, its server and the course extensions.
 
 Use dedicated test disks and preserve existing instances and GC roots. Keep
-checkpoints local, preserving externally staged changes and the existing
-Unkernel gitlink change. Publishing, fleet rollout and student-bundle acceptance
+checkpoints local and preserve any externally staged changes. Publishing, fleet rollout and student-bundle acceptance
 require separate authorization.

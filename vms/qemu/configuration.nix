@@ -5,7 +5,7 @@
 }:
 {
   imports = [
-    ../course-vm/student.nix
+    ../student.nix
     ./vscode-extensions.nix
   ];
 

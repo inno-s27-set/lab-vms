@@ -1,29 +1,4 @@
-# Course VM access and NixOS profile
-
-## Connect from VS Code
-
-Use the SSH destination, account, public host fingerprint and any VPN or
-bastion instructions supplied with the VM. For local QEMU use the SSH port
-mapped to host loopback. For a department VM use the address and port from
-IT. A local launcher can supply an SSH config with those values already set.
-
-```sshconfig
-Host course-lab
-    HostName lab-001.example.edu
-    User student
-    IdentityFile ~/.ssh/classroom_ed25519
-    IdentitiesOnly yes
-```
-
-Set `Port` if the VM uses a port other than 22. Run `ssh course-lab` and
-compare the host fingerprint with the trusted value before accepting it.
-Connect to the same alias in desktop VS Code with **Remote-SSH: Connect to
-Host**. In the remote terminal, clone the Git URL supplied by the course,
-open the checkout and follow the exercise README. Use the VS Code **Ports**
-panel for the listed application ports. Keep the checkout and Docker
-volumes on the VM's persistent disk.
-
-## Provision a department VM
+# Provision a department VM
 
 Allocate four vCPUs and 4 GiB RAM per guest for the pilot and measure host
 capacity with concurrent first-use workloads.
@@ -35,14 +10,14 @@ Use the department's supported packages and account provisioning.
 
 ### NixOS
 
-Import `student.nix` into NixOS on a dedicated course VM. It creates a `student`
+Import [student.nix](student.nix) into NixOS on a dedicated course VM. It creates a `student`
 account with a locked password and enables SSH with local forwarding, rootless
 Docker with a lingering user service, Compose, Git, Python 3.13, uv and the
 runtime libraries used by VS Code Remote-SSH. The VM keeps the student's
 checkouts, editor state and Docker data under the persistent home directory.
 
 If the department imports images, use an image for its hypervisor and add
-its provisioning mechanism. The [classroom image](../classroom-vm/README.md)
+its provisioning mechanism. The [classroom image](qemu/README.md)
 is the QEMU/KVM implementation and adds NoCloud access provisioning and
 VS Code extension archives. On an existing NixOS VM, keep the host's boot,
 storage, network, SSH access policy and `system.stateVersion`. Add the
@@ -51,7 +26,7 @@ the host's provisioning mechanism. Here is an example with NixOS-managed keys.
 
 ```nix
 {
-  imports = [ ./course-vm/student.nix ];
+  imports = [ ./student.nix ];
 
   users.users.student.openssh.authorizedKeys.keyFiles = [ ./student.pub ];
 }
