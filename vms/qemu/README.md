@@ -1,30 +1,16 @@
 # NixOS classroom VM
 
-Use QEMU/KVM for current local classroom guest tests. The
-[validation handoff](VALIDATION.md#resume-and-verify) records image and clone
-paths.
-
-The target is a standard x86-64 NixOS VM with UEFI, a 20 GiB virtual disk,
-**4 vCPUs and 4 GiB RAM**. Use a host with at least four CPU threads available.
-IT sets CPU and RAM on department VMs.
-The image imports the [shared student profile](../department.md#nixos) and
-includes editable NixOS source in `/etc/nixos` with the same nixpkgs pin
-used to build it. Use one VM per student. The `student` account is a guest
-administrator through sudo. [Maintainer rebuild check](../README.md#verify-guest-rebuilds)
-Students obtain exercise files by cloning each exercise's Git repository.
-The classroom image uses the shared [NixOS 26.11 pin](../flake.lock) and
-selects its latest stable kernel. Fresh clones use `system.stateVersion = "26.11"`.
-See [validation status](VALIDATION.md).
+The x86-64 QEMU/KVM guest uses UEFI, a 20 GiB virtual disk, **4 vCPUs and
+4 GiB RAM**. Use a host with at least four CPU threads available. The image
+uses the shared [NixOS 26.11 pin](../flake.lock) and sets
+`system.stateVersion = "26.11"` for new guests. It includes rootless Docker,
+Compose and editable NixOS source in `/etc/nixos`. The `student` account
+has guest sudo. Each student gets a dedicated VM and clones their exercises
+into its persistent home. [Validation status](VALIDATION.md)
 
 ## Build and provision
 
-1. Confirm the hypervisor, CPU architecture, firmware, disk format, and
-   provisioning mechanism with IT. This prototype produces a QCOW2 image for
-   QEMU/KVM with UEFI, and accepts NoCloud metadata on a config drive. Use
-   the [shared student profile](../department.md#nixos) with the appropriate
-   platform image and metadata integration if IT uses another hypervisor.
-   [NixOS image documentation](https://nixos.org/manual/nixos/stable/#sec-image-nixos-rebuild-build-image)
-2. Build on an x86-64 Nix builder with KVM. Run from the repository root.
+1. Build on an x86-64 Nix builder with KVM. Run from the repository root.
    Retain the source revision, pinned input and SHA-256 with the artifact.
 
    ```sh
@@ -34,17 +20,11 @@ See [validation status](VALIDATION.md).
    sha256sum .scratch/shared-nixpkgs/qemu/classroom-nixos.qcow2
    ```
 
-3. Import the unbooted image as a template. For every student, allocate a
-   writable clone, distinct instance ID and hostname, and attach its NoCloud
-   config drive. Use a campus-only network, VPN, or bastion for SSH and
-   enforce cross-VM isolation at the hypervisor or network layer. The guest
-   firewall permits inbound TCP 22. Each exercise specifies its own VM
-   loopback ports for VS Code forwarding.
-   [NoCloud documentation](https://docs.cloud-init.io/en/latest/reference/datasources/nocloud.html)
-4. Maintain the image source and rollout separately from student disks. Apply
-   security updates through IT and test an updated image before provisioning
-   more VMs. Choose a NixOS release supported through the end of term before
-   rollout. [NixOS 26.11 release schedule](https://github.com/NixOS/nixpkgs/issues/567567)
+2. Run `qemu-img check` on the QCOW2 before using it as an unbooted template.
+   Give each clone its own writable disk, unique instance ID and hostname,
+   and its own NoCloud seed. The guest firewall permits inbound TCP 22.
+   Forward exercise ports through VS Code. For IT-managed guests, follow the
+   [department provisioning guide](../department.md).
 
 ### Optional VS Code Server preload
 
@@ -137,8 +117,8 @@ runtime through its secrets manager.
 ### Boot a local QEMU clone
 
 Use `qemu-img`, `qemu-system-x86_64`, KVM, and UEFI firmware. The example
-firmware path is from Debian and Ubuntu's OVMF package. The SSH port is
-forwarded to host loopback for testing.
+uses the Debian and Ubuntu OVMF paths and the seed created above. Generate a
+new seed before booting each fresh clone. SSH listens on host loopback.
 
 ```sh
 test_dir=$(mktemp -d .scratch/classroom-qemu.XXXXXX)
@@ -155,8 +135,9 @@ qemu-system-x86_64 -machine q35,accel=kvm -cpu host -smp 4 -m 4096 -nographic \
 
 Use `HostName 127.0.0.1` and `Port 2422` for this test. Compare the fingerprint
 with the console. On subsequent boots, run QEMU with the existing overlay,
-writable firmware variables file and seed. Shut down through the optional admin account with
-`sudo systemctl poweroff`, or send an ACPI shutdown from the hypervisor.
+writable firmware variables file and seed. Shut down with
+`sudo systemctl poweroff` or send an ACPI shutdown from the hypervisor.
+Run `qemu-img check` on the overlay after the guest stops.
 
 ## Connect and do the exercise
 
@@ -203,29 +184,16 @@ journal. Decide how to handle shared NAT or bastion addresses during the pilot
 so a ban does not disrupt an entire class.
 [Docker rootless documentation](https://docs.docker.com/engine/security/rootless/)
 
-NixOS configures the system packages, Zsh and Starship directly. Home Manager
-would help if the course also needs maintained per-user dotfiles and
-preferences. The project recommends extensions in `.vscode/extensions.json`.
-The classroom extension module pins the `nix-vscode-extensions` Marketplace
-catalog. Nix fetches and hash-checks the Linux x86-64 or universal release VSIX
-files during the image build. `lab-install-extensions` can install them without
-Marketplace access. Retest the set against the managed desktop and its matching
-server when updating the catalog pin or editor build.
-[Classroom extension module](vscode-extensions.nix) ·
-[nix-vscode-extensions catalog](https://github.com/nix-community/nix-vscode-extensions/tree/8689236c7e2da35d2fa4d69cc5db50220f745477)
+The classroom extension module pins the Marketplace catalog and
+hash-checks the Linux x86-64 or universal VSIX files during the image build.
+`lab-install-extensions` can install them without Marketplace access.
+Retest the set against the managed desktop and matching server when
+updating either pin. [Extension module](vscode-extensions.nix) ·
+[Catalog pin](vscode-catalog.nix)
 
 ## Pilot before rolling out 200 VMs
 
-Use two fresh clones with different student keys. Verify the right key works on
-each VM, a peer's key and SSH password auth are rejected, host fingerprints
-differ, and a reboot preserves identity and data. Exercise real desktop
-Remote-SSH, Python completion, Markdown lint, app port forwarding and the full
-Compose workload on the department's target hypervisor.
-
-Run a small concurrent pilot before the full class. At 200 VMs, the assignments
-total **800 vCPUs and 800 GiB of configured guest RAM**. IT should measure
-physical CPU, memory, disk growth, and network demand while students first start
-Compose and VS Code together. The 20 GiB virtual disks add up to roughly 4 TiB
-of logical capacity. Thin provisioning changes physical use, and backups and
-snapshots have separate capacity costs. Plan outbound access or approved
-caching for container images, Python packages, the VS Code server and extensions.
+At 200 VMs, the assignments total 800 vCPUs, 800 GiB of configured guest
+RAM and about 4 TiB of logical disk capacity before snapshots and backups.
+Measure physical usage and concurrent first-use traffic in the
+[department pilot](../../plan.md#department-pilot).

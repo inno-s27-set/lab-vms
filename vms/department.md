@@ -17,8 +17,10 @@ Docker with a lingering user service, Compose, Git, Python 3.13, uv and the
 runtime libraries used by VS Code Remote-SSH. The VM keeps the student's
 checkouts, editor state and Docker data under the persistent home directory.
 Import [student-rebuild.nix](student-rebuild.nix) to give that account guest
-administrator access through sudo. Keep each student VM isolated from peers
-at the hypervisor or network layer.
+administrator access through sudo. Isolate student VMs at the hypervisor or
+network layer and make SSH available through the campus network, VPN or
+bastion. Apply IT security updates and test new templates before expanding
+provisioning.
 
 If the department imports images, use an image for its hypervisor and add
 its provisioning mechanism. The [classroom image](qemu/README.md)

@@ -1,8 +1,10 @@
 # Local Node Unkernel
 
 The ARM64 trial uses the pinned Node runtime with four vCPUs and 3072 MiB
-of guest memory. Run from the repository root and use a dedicated test disk.
-See [validation](VALIDATION.md) and the [shared Remote-SSH instructions](../README.md).
+of guest memory. Use a host with at least four available CPU threads,
+Node.js 24 or newer and an unused loopback SSH port 2222. Run from the
+repository root and use a dedicated test disk. See [validation](VALIDATION.md)
+and the [shared Remote-SSH instructions](../README.md#connect-from-vs-code).
 
 ## Build the clone-first Node Unkernel image
 
@@ -14,6 +16,7 @@ the launcher with a new instance directory and use VS Code to forward the
 ports listed by each exercise.
 
 ```sh
+mkdir -p .scratch
 nix --extra-experimental-features 'nix-command flakes' build \
   path:./vms#packages.aarch64-linux.node-unkernel --out-link .scratch/node-clone-first-root
 suite=$(mktemp -d .scratch/node-clone-first.XXXXXX)
@@ -24,6 +27,9 @@ python3 vms/unkernel/prepare-unkernel-four-cpu.py \
 node "$suite/launch/launcher.mjs" --instance "$suite/instance"
 ```
 
+Connect with `ssh -F "$suite/instance/ssh_config" unkernel-lab`. In desktop
+VS Code set `remote.SSH.configFile` to the absolute path of the generated
+SSH config and connect to `unkernel-lab`.
 Before cloning, check ARM64, CPUs `0-3`, the empty student workspace, healthy
 system services, and the Docker/BuildKit crun path. Then run the
 [shared acceptance test](../../plan.md#shared-acceptance-test). The source
@@ -42,8 +48,7 @@ each restart check.
 
 Stage a new wrapper from the protected two-vCPU Node output. It shares the
 immutable image and npm tarball and changes the launcher CPU count to four.
-Use a host with at least four available CPU threads, Node.js 24 or newer and
-unused loopback ports 2222, 8080 and 5080.
+The retained prototype also needs unused loopback ports 8080 and 5080.
 
 ```sh
 suite=$(mktemp -d .scratch/unkernel-four-cpu.XXXXXX)
@@ -78,9 +83,9 @@ Its `checksums.json` covers the launcher, root image, sparse data seed and
 `unkernel-0.2.0-261128-df6d726.tgz`, which includes the matching kernel and
 base initramfs. The stage and launch steps check the manifest.
 
-To rebuild the historical bundle from source, use a separate checkout of
-the preserved PoC repository at `c798aff` and run
-`nix build --file lib/lab-build.nix bundle` on an ARM64-capable builder.
-That recipe pins the npm tarball, builds the original root image and
-generates the sparse data seed and manifest. Keep the existing GC root for
-repeats of the measured trial. [Historical build evidence](../../handoff/rebuild-smp-20261129.md#rebuild-evidence-and-reproduction)
+To rebuild the historical wrapper and assets, use a separate checkout at
+`c798aff` from the retained PoC source under
+`.scratch/retired-checkouts.C0eXKb/nix-config`. On an ARM64-capable builder,
+run `nix build --file lib/lab-build.nix bundle` there. The recipe pins the
+npm tarball and generates the original root image, data seed and manifest.
+Keep the existing GC root for repeats of the measured trial.

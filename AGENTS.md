@@ -7,8 +7,8 @@ working inside the Roomette submodule.
 
 The course targets local x86-64 QEMU/KVM, local ARM64 Node Unkernel, and
 department-provided VMs. Assume at least four host CPU threads and configure
-four vCPUs per guest. Read [plan.md](plan.md), the executive
-state and open work in [progress.md](progress.md), and the relevant maintainer
+four vCPUs per guest. Read [plan.md](plan.md), the current
+status in [progress.md](progress.md), and the relevant maintainer
 instructions before working on a target. Inspect the source before claiming
 behavior.
 
@@ -27,9 +27,9 @@ student Git clones.
 | Path | Role |
 | --- | --- |
 | `plan.md` | Remaining work only, with open acceptance criteria and gates |
-| `progress.md` | Current state, measurements, passing evidence, reproduction recipe, historical brief |
-| `handoff.md` | Current QEMU and four-vCPU Node Unkernel continuation and historical procedures |
-| `handoff/` | Host-specific maintainer probes and the VS Code editor probe; not part of the student bundle |
+| `progress.md` | Current status and links to validation evidence |
+| `handoff.md` | Next maintainer runs and host-local reproduction inputs |
+| `handoff/` | Host-specific maintainer probes, including the VS Code editor probe |
 | `vms/` | Shared SSH instructions, NixOS student profile and department provisioning |
 | `vms/qemu/` | QEMU/KVM image, provisioning, instructions and validation |
 | `vms/unkernel/` | ARM64 image, four-vCPU Node launcher staging and validation |
@@ -60,7 +60,7 @@ nix-instantiate --eval --strict --json archive/roomette/maintainer/check-config.
 ```
 
 Use the [classroom build and QEMU instructions](vms/qemu/README.md) and
-[validation handoff](vms/qemu/VALIDATION.md) to build the image and boot
+[maintainer handoff](handoff.md) to build the image and boot
 separate test clones. Each clone uses its own QCOW2 overlay and NoCloud seed.
 Forward SSH on host loopback, clone each exercise inside the VM, and open its
 checkout through desktop VS Code Remote-SSH.
@@ -112,9 +112,9 @@ checkout through desktop VS Code Remote-SSH.
   readiness.
 - Keep student instructions limited to validated steps. Record pending editor,
   8 GB, and Windows/macOS work in target validation and `progress.md`.
-- `handoff/README.md` describes the probe helpers; their paths and findings are
-  host-specific. Keep the installed VS Code probe extension copy in sync after
-  editing `handoff/vscode-probe/`.
+- `handoff/README.md` documents the host-specific probe helpers.
+  Keep the installed VS Code probe extension copy in sync after editing
+  `handoff/vscode-probe/`.
 
 ## Git
 

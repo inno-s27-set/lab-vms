@@ -13,18 +13,15 @@ configure four vCPUs per guest.
 | Local Unkernel | ARM64 guest on Node Unkernel. Use the pinned 3 GiB prototype as the test baseline. |
 | Department-provided VM | IT provisions the guest and grants SSH access. Start the pilot at 4 GiB RAM. |
 
-The [shared NixOS student profile](vms/department.md#nixos) serves QEMU and managed
-NixOS guests. Unkernel needs its own boot and storage integration. Evaluate
-parity through the same exercise checkout, Compose commands and editor workflow.
+Use the same exercise checkout, Compose commands and editor workflow on all
+three targets. See [current status](progress.md).
 
-## Remaining work
-
-### Exercise distribution
+## Exercise distribution
 
 Choose the course Git host and publish each exercise repository once
 authorized. Provide the Git URLs and verify access from student accounts.
 
-### Shared acceptance test
+## Shared acceptance test
 
 Use this checklist for fresh clone-first guests. The target sections below
 track the remaining checks. Repeat the checklist on an IT-provisioned VM
@@ -47,7 +44,7 @@ when the pilot starts.
    roll back while keeping SSH and exercise data available.
    [Rebuild check](vms/README.md#verify-guest-rebuilds)
 
-### Local QEMU
+## Local QEMU
 
 Finish the standard and preloaded QCOW2 builds from the shared `nixos-26.11`
 lock and check both disks with `qemu-img check`. Run the guest rebuild check
@@ -59,7 +56,7 @@ Verify Git, registry and Python package access on additional supported
 host networks. Include the Nix binary cache and check when first use needs
 the IPv4 DNS relay.
 
-### Local Unkernel with four vCPUs
+## Local Unkernel with four vCPUs
 
 1. Investigate recurring VS Code extension-host keepalive and
    unacknowledged-message timeouts. Compare fresh editor profiles with
@@ -67,8 +64,7 @@ the IPv4 DNS relay.
    [ARM64 handoff](handoff.md#repeat-the-arm64-editor-diagnostics)
 2. Realize the clone-first root image from the shared `nixos-26.11` lock on
    an ARM64-capable Nix builder and boot it on a fresh disk. Verify an empty
-   student workspace and the
-   existing crun adapter with Compose and embedded BuildKit.
+   student workspace and the crun adapter with Compose and embedded BuildKit.
    [Build and staging](vms/unkernel/README.md#build-the-clone-first-node-unkernel-image)
    Run the rebuild check on that disk. Confirm the initial profile exists,
    the next launch selects the switched generation, and rollback boots the
@@ -79,7 +75,7 @@ the IPv4 DNS relay.
    launch, shutdown, editor access and persistence on Windows and macOS
    before advertising those hosts.
 
-### Department pilot
+## Department pilot
 
 1. Confirm the department's hypervisor, image format, provisioning interface,
    private network, VM access lifecycle and course dates with IT. Ask whether
@@ -88,14 +84,17 @@ the IPv4 DNS relay.
    one dedicated VM per student, guest sudo, editable NixOS source and an
    IT recovery route.
 2. Confirm a NixOS release supported through the course term. Verify the
-   4-vCPU, 4-GiB configuration on the target platform, including DNS and
-   outbound access to the course repos, container registries, Python
-   dependencies and desktop editor downloads.
+   4-vCPU, 4-GiB configuration on the target platform. Use two fresh
+   guests with different student keys to check per-VM SSH identity,
+   peer-key and password rejection, and key rotation across reboot.
+   Verify DNS and outbound access to course repos, container registries,
+   Python dependencies and desktop editor downloads.
 3. Measure CPU, memory, disk and network demand during a small concurrent
    first-use pilot with Compose and desktop VS Code. If IT uses course
-   images, compare the standard and preloaded images. Verify an upgrade of
-   the managed desktop, its server and the course extensions.
+   images, compare the standard and preloaded images. Verify Python tooling
+   and Markdown lint through a real Remote-SSH window, then check an upgrade
+   of the managed desktop, its server and the course extensions.
 
 Use dedicated test disks and preserve existing instances and GC roots. Keep
-checkpoints local and preserve any externally staged changes. Publishing, fleet rollout and student-bundle acceptance
-require separate authorization.
+checkpoints local and preserve any externally staged changes. Publishing,
+fleet rollout and student-bundle acceptance require separate authorization.

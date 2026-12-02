@@ -17,12 +17,12 @@ Observed on Nov 30 Moscow / Nov 29 UTC:
 | Cached Compose and HTTP health | 43.097 s |
 
 Real database/event/outage/service-recovery checks and clean-restart
-persistence pass, including the SSH identity. Both initial stack runs powered off
-cleanly. A later desktop editor trial restarted the same dedicated disk; see
-the current state in `progress.md` before opening it. Peak Go-process RSS was 3.03 GiB in
-the fresh run and 1.80 GiB in the restart run; these exclude desktop processes.
-This is not a controlled comparison against the Node launcher. Full evidence
-and conditions are recorded in [progress.md](../../progress.md).
+persistence passed, including the SSH identity. Both initial stack runs
+powered off cleanly. Peak Go-process RSS was 3.03 GiB in the fresh run and
+1.80 GiB in the restart run, excluding desktop processes. The Go trial used
+its own data seed, control transport and networking. The reports are in
+`.scratch/go-experiment/`. The later standalone launcher has its own
+[Roomette validation](../../archive/roomette/VALIDATION.md).
 
 The Go runtime uses 3 GiB guest memory and one guest CPU. It has no vsock host
 device or the Node SDK's `exec`/PTY transport. `kwbox tty serve` deliberately

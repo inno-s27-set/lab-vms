@@ -1,72 +1,48 @@
-# Maintainer session helpers
+# Maintainer probes
 
-These are diagnostic snapshots from the Linux lab validation session on
-2026-11-29. They contain host-specific repository, Nix store and `/tmp` paths;
-review those paths before using them on another machine. They are not part of
-the student bundle. Current evidence and active-instance details are in
-[progress.md](../progress.md) and the current [continuation handoff](../handoff.md).
+Use these helpers on dedicated test guests. Several carry host-specific
+paths from prototype runs. Review those paths and the target project before
+running them. Keep generated identities, credentials and raw logs local.
+[Current maintainer runs](../handoff.md)
 
-| Helper | Purpose / validation status |
+| Helper | Use |
 | --- | --- |
-| `lab-build-arm.sh` | Temporary ARM binfmt registration and Nix build; completed successfully and removed its handler |
-| `lab-nixos-probe.mjs` | Historical Node SDK probe; uses its legacy bundle helpers and host paths. Passed on the earlier image; current Go setup is in `../archive/roomette/maintainer/README.md` |
-| `lab-container-smoke.sh` | Guest ARM containers, networking and BuildKit; passed |
-| `lab-observe-check.py` | Run in the guest project; ingest/search by default, or search an existing marker passed as its argument; both modes passed |
-| `lab-stack-check.py` | Guest application, outage and service recovery checks passed; `--capture` and `--restart-check` now pass across the final image update and clean restart |
-| `vscode-probe/` | Actual desktop Remote-SSH editing/terminal extension. Fresh standalone Go and post-restart saved-edit/Compose terminal checks pass. Reports are atomic and carry `startedAt`; filesystem operations and polling have deadlines |
-| `lab-memory-sample.mjs` | Host process-tree RSS/PSS and host available-memory sampler. Uses explicit launcher/editor/browser PIDs, deduplicates overlapping trees, and flushes each CSV sample so interruption does not discard the run |
-| `rebuild-smp-20261129.md` | Archived predecessor handoff: pinned source/QEMU paths, build-helper procedure, original rebuild and partial SMP results |
-| `go-unkernel/` | Separate-disk Go runtime experiment, preparation/host-key helpers and reproduction instructions. Existing NixOS image, fresh four-service stack and API/event/recovery checks pass; no student runtime change |
-| `python-probe/` | Python interpreter/native imports/definition/completion and hover pass on the fresh standalone Go bundle and after its clean restart. Initial analysis takes minutes; cached hovers become responsive. Premature pre-activation hover failures remain preserved |
+| [VS Code probe](vscode-probe/) | Save a remote edit and verify an integrated-terminal command or the four-service Compose stack |
+| [Python and hover probes](python-probe/README.md) | Check interpreter selection, native imports, definitions, completion and hover in the archived workspace |
+| [Memory sampler](lab-memory-sample.mjs) | Sample host process-tree RSS and PSS and available host memory |
+| [Stack check](lab-stack-check.py), [event check](lab-observe-check.py) | Verify app writes, event search, service recovery and restart persistence from the archived guest project |
+| [Container smoke test](lab-container-smoke.sh), [Node SDK probe](lab-nixos-probe.mjs), [ARM build helper](lab-build-arm.sh) | Legacy host-specific helpers for the archived image and runtime |
+| [Go runtime experiment](go-unkernel/README.md) | Reproduce the separate Go runtime trial with a dedicated disk |
 
-Python checks run from `/home/student/lab` and read that instance's `.env`.
-The stack check creates records, restarts services and appends a source comment.
-Use a dedicated test instance. The editor probe also edits the project and
-writes a terminal marker. Do not attach a running instance's disk to a second
-guest.
+## Desktop Remote-SSH probe
 
-For a normal-window diagnostic, set `UNKERNEL_LAB_VSCODE_AUTORUN=1`, provide a
-unique `UNKERNEL_LAB_VSCODE_REPORT` path and omit `--extensionTestsPath` when
-starting the isolated editor with `--extensionDevelopmentPath`. The probe can
-also be installed as a normal extension in the profile's extensions directory,
-which is how the passing sessions ran it. Set `UNKERNEL_LAB_VSCODE_CLOSE=1` to
-close that test window after a result. The normal
-test-runner mode and `UNKERNEL_LAB_VSCODE_RECONNECT=1` are still available.
-Set `UNKERNEL_LAB_VSCODE_COMPOSE=1` to require the four-service
-`docker compose ps` assertion in the integrated terminal; without it the
-terminal check only proves a real guest command ran. A started/stage-only
-report is not a pass; require `passed: true` plus each asserted observation.
-For a first server installation, `UNKERNEL_LAB_VSCODE_FILESYSTEM_TIMEOUT_MS`
-can extend the probe's filesystem wait from 180000 ms up to 3600000 ms. This
-only controls the diagnostic probe; it does not change VS Code's deadlines.
-This probe does not yet assert Python language-server features. On the current
-emulated guest expect the client's 60 s remote-extension-host warning and
-roughly 90 s filesystem readiness in the earlier warm-server tests. The fresh
-Node default test installed its server without manual warming and passed in
-about 4 min 20 s. The later fresh standalone Go test passes editing/Compose
-terminal in about 119 s, Python features in about seven minutes including
-Marketplace setup, and post-restart language checks in about three minutes.
-Explicit `.venv` selection clears the observed interpreter warning. Evidence is in
-[progress.md](../progress.md) and
-[archived validation](../archive/roomette/VALIDATION.md).
+The probe edits the project and writes a terminal marker. For an isolated
+normal window, set `UNKERNEL_LAB_VSCODE_AUTORUN=1` and a unique
+`UNKERNEL_LAB_VSCODE_REPORT` path. Load the probe with
+`--extensionDevelopmentPath` or install it in the isolated profile's
+extensions directory. Set `UNKERNEL_LAB_VSCODE_COMPOSE=1` to assert all four
+services in the integrated terminal, `UNKERNEL_LAB_VSCODE_RECONNECT=1`
+for the reconnect check, or `UNKERNEL_LAB_VSCODE_CLOSE=1` to close the window
+after the report. `UNKERNEL_LAB_VSCODE_FILESYSTEM_TIMEOUT_MS` sets the
+probe's filesystem deadline, which defaults to 180000 ms.
 
-Images, credentials, instance state and raw logs are not included here.
+Require a fresh report with `passed: true` and each asserted observation.
+For the clone-first checkout, use the workspace-specific language probe
+described in the [maintainer handoff](../handoff.md#repeat-the-qemu-exercise-checks).
 
-For a desktop memory sample, identify the main processes of the isolated test
-launcher, VS Code profile and browser profile on the host, then run:
+## Host memory sampling
+
+In the host process namespace, identify the launcher, isolated editor and
+browser PIDs. Replace the example PIDs below.
 
 ```sh
+mkdir -p .scratch/logs
 node handoff/lab-memory-sample.mjs .scratch/logs/desktop-memory.csv 120 \
   launcher=12345 editor=12346 browser=12347 > .scratch/logs/desktop-memory.json
 ```
 
-Replace the example PIDs. The sampler must see the host's process namespace;
-the command sandbox's private `/proc` cannot measure host desktop processes.
-Each tree includes its children. RSS counts shared pages more than once; PSS
-apportions them, and is empty if any selected process cannot be read. The total
-deduplicates process IDs even if roots overlap. Check that every required group
-has a nonzero process count throughout the interval used for a capacity claim;
-an editor closing during a probe leaves later samples with zero editor processes.
-Host available memory also reflects unrelated workloads. SIGINT/SIGTERM writes
-the final summary and exits; the CSV already contains earlier samples. A short
-sample on a larger host does not establish usability on an 8 GB laptop.
+The sampler includes descendants and deduplicates overlapping process trees.
+RSS counts shared pages in each process, and PSS apportions them. PSS is
+empty when a selected process cannot be read. Check that all three process
+groups stayed present over the reported interval. Host available memory also
+includes unrelated workloads. SIGINT and SIGTERM write the final summary.
