@@ -6,12 +6,16 @@ credentials and installs the locked Python environment in `.venv`. Reruns
 keep existing credentials.
 
 ```sh
+nix develop
 python3 setup.py
 docker compose up --build -d
 docker compose ps
 ```
 
-The first run downloads the pinned container images and Python dependencies.
+The development shell provides Python 3.13 and uv from the exercise's locked
+nixpkgs. The app image picks a patch release from the same uv series, which is
+set in [pyproject.toml](app/pyproject.toml). The first run downloads the
+development tools, container images and Python dependencies.
 Use **Python: Select Interpreter** to choose `.venv` if VS Code asks. Forward
 VM ports **8080** and **5080** in the VS Code **Ports** panel and use the local
 addresses shown there.

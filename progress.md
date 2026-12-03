@@ -52,6 +52,16 @@ Unkernel `/home` bind mount uses its persistent guest disk. The department
 platform still needs the guest mount check during the pilot.
 [Student file workflow](vms/README.md#get-the-exercise-files)
 
-The observability exercise passed local Git clone, setup rerun, Compose
-render, Python lock and application unit checks. Its course Git URL and
-student-account access are pending. [Exercise source](exercises/observability/README.md)
+The standalone observability checkout provides a Python 3.13 development
+shell for x86-64 and ARM64 Linux. The shell gets uv 0.13.10 from locked
+nixpkgs, and the app image resolves a patch release in the `0.13.*` series
+declared in `pyproject.toml`.
+The Linux host validated the lock with both the shell and Docker's uv
+0.13.12. Setup reruns and all four application tests passed on the host and
+in a fresh QEMU clone. All four Compose services reached healthy under
+rootless Docker using the temporary IPv4 DNS relay. A source-only rebuild
+on the host reused the uv and dependency layers. The updated toolchain
+still needs a guest run on ARM64. The course Git URL and student-account
+access are pending.
+[Exercise source](exercises/observability/README.md) ·
+[QEMU validation](vms/qemu/VALIDATION.md#observability-toolchain-on-2026-12-03-moscow)

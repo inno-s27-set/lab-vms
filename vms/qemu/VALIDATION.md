@@ -4,6 +4,32 @@ The current target is x86-64 QEMU/KVM with UEFI, four vCPUs, 4096 MiB RAM
 and a 20 GiB virtual disk. The department hypervisor remains open.
 [Acceptance plan](../../plan.md#local-qemu)
 
+## Observability toolchain on 2026-12-03 Moscow
+
+A fresh x86-64 KVM clone of the trial image booted with four vCPUs,
+4096 MiB RAM, its own NoCloud seed and a dedicated overlay. The guest used
+the temporary IPv4 DNS relay to reach the package and image registries.
+From a standalone Git clone, `nix develop` provided Python 3.13.18 and
+uv 0.9.13. Setup ran twice, `uv lock --check` passed, and all four app unit
+tests passed. Rootless Docker built the app image and its `uv --version`
+reported 0.9.13. `docker compose up --build -d --wait` brought all four
+services to healthy. Compose stopped before guest shutdown, and
+`qemu-img check` passed on the overlay.
+
+On the x86-64 Linux host, a source-only rebuild reused seven filesystem
+layers and the cached `uv sync` step. Guest logs are in
+`.scratch/observability-toolchain.BxMwHa/`.
+
+A second fresh clone tested the `0.13.*` series from `pyproject.toml` under
+the same conditions. The dev shell used nixpkgs uv 0.13.10. Setup ran twice,
+the lock check passed, and all four app unit tests passed. Rootless Docker
+installed uv 0.13.12 and built the app with the locked dependencies. All four
+Compose services reached healthy. Compose stopped before guest shutdown,
+and `qemu-img check` passed on the overlay.
+On the host, both patch releases passed `uv lock --check`, and a source-only
+rebuild again reused seven filesystem layers and the cached `uv sync` step.
+Guest logs are in `.scratch/observability-toolchain.yRBoVx/`.
+
 ## QCOW2 compression trial on 2026-12-03 Moscow
 
 QEMU 8.2.2 converted the unbooted preload-only template at

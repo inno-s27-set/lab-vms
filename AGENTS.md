@@ -48,9 +48,13 @@ nix --extra-experimental-features 'nix-command flakes' flake check \
   ZO_ROOT_USER_EMAIL=validation@lab.invalid \
   ZO_ROOT_USER_PASSWORD=validation-only docker compose config --quiet)
 
-# Application lockfile and mocked-database tests
-(cd exercises/observability/app && uv lock --check && uv sync --locked &&
-  uv run python -m unittest discover -s tests -v)
+# Application lockfile and mocked-database tests in the exercise dev shell
+(cd exercises/observability &&
+  nix --extra-experimental-features 'nix-command flakes' develop path:. --command sh -ec '
+    cd app
+    uv lock --check
+    uv run --locked python -m unittest discover -s tests -v
+  ')
 ```
 
 Use the [QEMU build and boot instructions](vms/qemu/README.md) and
