@@ -4,6 +4,24 @@ The current target is x86-64 QEMU/KVM with UEFI, four vCPUs, 4096 MiB RAM
 and a 20 GiB virtual disk. The department hypervisor remains open.
 [Acceptance plan](../../plan.md#local-qemu)
 
+## Hosted build without KVM on ARM64 on 2026-12-05 Moscow
+
+The manual workflow at commit `107c703` ran on `ci/qemu-offline-check`.
+Both jobs used Nix 2.35.2 and passed `qemu-img check`.
+The step duration includes the image build and disk check.
+[Actions run](https://github.com/inno-s27-set/lab-vms/actions/runs/47536985260)
+
+| Architecture | Runner image version | Recipe | KVM probe | Build and check | QCOW2 end offset | Free disk at end |
+| --- | --- | --- | --- | --- | --- | --- |
+| x86-64 | `ubuntu-24.04`, `20261129.29.1` | `qemu-image` | Passed in 16 s | 4 min 27 s | 1,749,417,984 bytes (1.63 GiB) | 81 GiB [Job](https://github.com/inno-s27-set/lab-vms/actions/runs/47536985260/job/145726511532) |
+| ARM64 | `ubuntu-24.04-arm`, `20261129.199.1` | `qemu-image-offline` | Skipped | 4 min 27 s | 1,367,932,928 bytes (1.27 GiB) | 100 GiB [Job](https://github.com/inno-s27-set/lab-vms/actions/runs/47536985260/job/145726511751) |
+
+The disks stayed on the runners. Both build steps wrote the SHA-256
+digest to their job summary. The downloaded logs under
+`.scratch/actions-qemu-47536985260/` show the disk checks and byte offsets.
+Boot, NoCloud SSH, guest rebuild and rollback, and physical Apple Silicon
+validation remain open.
+
 ## GitHub Actions build on 2026-12-05 Moscow
 
 The manual workflow ran at commit `365bcaf` with Nix 2.35.2 in daemon mode
@@ -38,8 +56,9 @@ the student home. [Recipe](offline-image.nix) ·
   x86-64 Linux host, it installed the closure and profile, assembled the
   GPT disk and reached QCOW2 compression. Disk integrity and guest boot
   checks were pending at the time of this log entry.
-- The revised hosted workflow, native ARM64 build, guest rebuild and
-  rollback, and physical Apple Silicon validation are pending.
+- The [revised hosted workflow](#hosted-build-without-kvm-on-arm64-on-2026-12-05-moscow)
+  later completed the native ARM64 build. Guest rebuild and rollback and
+  physical Apple Silicon validation remain open.
 
 Local logs and the dedicated x86-64 TCG smoke procedure are under
 `.scratch/qemu-repart.KYXUmT/`.
