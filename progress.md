@@ -1,6 +1,6 @@
 # Course lab status
 
-Updated 2026-12-03 Moscow. See the [remaining work](plan.md) and
+Updated 2026-12-05 Moscow. See the [remaining work](plan.md) and
 [maintainer handoff](handoff.md).
 
 | Target | Latest evidence | Open checks |
@@ -24,10 +24,13 @@ ARM64 builder.
 [VM build flake](vms/README.md#vm-build-flake)
 
 The local image packages are `qemu-image` and `node-unkernel-image`, with
-guest configurations `qemu` and `node-unkernel`. An offline all-systems flake
-check passed. Evaluation confirmed the package and configuration names, the
-matching configurations in the packaged guest flake, and the QEMU builder's
-`qemu-x86_64.qcow2` filename. Validation was evaluation-only.
+guest configurations `qemu` and `node-unkernel`. Evaluation confirmed the
+matching configurations in the packaged guest flake and the QEMU builder's
+`qemu-x86_64.qcow2` filename. On 2026-12-05, the two local image recipes
+switched to taking the locked nixpkgs path from the VM flake, and
+`checks.aarch64-linux.node-unkernel-config` replaced the standalone Node
+config check. The offline all-systems flake check passed with image builds
+disabled.
 
 The QEMU flake now builds a 1.63 GiB zlib-compressed QCOW2 with a 20 GiB
 virtual disk. It passed `qemu-img check`. Three fresh KVM boots per image
