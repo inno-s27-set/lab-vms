@@ -19,7 +19,12 @@ and Remote-SSH bootstrap archives. Both guest configurations set
 | Image package | Build system | NixOS configuration | Output |
 | --- | --- | --- | --- |
 | `qemu-image` | `x86_64-linux` | `qemu` | `qemu-x86_64.qcow2` with the pinned VS Code preload |
+| `qemu-image` | `aarch64-linux` with KVM | `qemu-aarch64` | `qemu-aarch64.qcow2` for the ARM64 pilot |
+| `qemu-image-offline` | `x86_64-linux` or `aarch64-linux` | `qemu` or `qemu-aarch64` | Experimental QCOW2 assembled with `systemd-repart` |
 | `node-unkernel-image` | `aarch64-linux` | `node-unkernel` | Clone-first Node Unkernel ext4 root image with the preload |
+
+The [maintainer handoff](../handoff.md#qualify-the-github-actions-runners)
+tracks the offline build and Apple Silicon validation.
 
 Evaluate all image and system outputs and the Node configuration assertions
 from either architecture.
@@ -93,10 +98,10 @@ observable.
 environment.etc."rebuild-check".text = "rebuild passed\n";
 ```
 
-On the QEMU image, use the following commands. Substitute `node-unkernel` for
-the ARM64 image or the configuration name supplied by IT for a flake-based
-department VM. On a non-flake department VM, use `sudo nixos-rebuild test`
-and `sudo nixos-rebuild switch`.
+Use `qemu` for the x86-64 QEMU image, `qemu-aarch64` for ARM64 QEMU,
+`node-unkernel` for Node Unkernel, or the configuration name supplied by IT
+for a flake-based department VM. On a non-flake department VM, use
+`sudo nixos-rebuild test` and `sudo nixos-rebuild switch`.
 
 ```sh
 sudo nixos-rebuild test --flake /etc/nixos#qemu

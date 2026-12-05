@@ -15,36 +15,45 @@ tracks a first-connection setup for downloadable images.
 
 The checkout's `origin` is `inno-s27-set/lab-vms`. Dispatch
 [Build QEMU images](.github/workflows/build-qemu-images.yml) from GitHub Actions.
-It runs independent jobs on `ubuntu-24.04` and `ubuntu-24.04-arm` using the
-same Nix daemon configuration for the probe and disk build. The
-[probe](handoff/probe-actions-kvm.sh) checks the runner architecture and
-`/dev/kvm`, logs the Nix version, and runs a fresh derivation in a KVM guest.
-The first run built and checked the x86-64 disk. The ARM64 runner had no
-`/dev/kvm`. [Runner evidence](vms/qemu/VALIDATION.md#github-actions-build-on-2026-12-05-moscow)
+The first run built and checked the x86-64 disk and found that ARM64
+lacked `/dev/kvm`. The workflow now selects a native package on each runner.
+[Runner evidence](vms/qemu/VALIDATION.md#github-actions-build-on-2026-12-05-moscow)
 
-The current [QEMU image recipe](vms/qemu/default.nix) calls the pinned
-`make-disk-image.nix`, which uses `vmTools.runInLinuxVM` and requires the
-`kvm` system feature. Its normal QEMU command can fall back to software
-emulation. This probe forces KVM and gives each Actions attempt a fresh
-output name. Pass when Nix completes the build inside the guest on the
-expected architecture. Keep the runner label and image version, Nix
-version, `/dev/kvm` check, and build log for each result.
+- On `ubuntu-24.04`, the [KVM probe](handoff/probe-actions-kvm.sh) checks the
+  device, logs the Nix version and runs a fresh KVM derivation. The job
+  then builds `qemu-image` using the pinned Nixpkgs `make-disk-image.nix`.
+  If the probe fails, check the Nix daemon's `kvm` feature, device
+  permissions and QEMU logs.
+- On `ubuntu-24.04-arm`, the job builds the experimental
+  [`qemu-image-offline`](vms/qemu/offline-image.nix) package. It installs the
+  native NixOS closure and system profile in a staging tree, then uses
+  `systemd-repart` and `qemu-img` to assemble the disk. The first-boot
+  service initializes the writable VS Code profile from the bundled copy.
+  A KVM-capable ARM64 Linux builder can still build `qemu-image`.
+- Both jobs run `qemu-img check` and record build time, compressed bytes,
+  SHA-256 and remaining disk space. Keep the runner label and image version,
+  Nix version and build log for each result. The disks stay on the runners.
+  Use an authorized destination for candidate downloads and upload only
+  images cleared for distribution.
 
-- If `/dev/kvm` is absent, use a KVM-capable Linux builder of that
-  architecture for this recipe. If the node exists and the probe fails,
-  check the Nix daemon's `kvm` feature, device permissions and QEMU logs.
-- On a passing runner, the workflow builds the native `path:./vms#qemu-image`,
-  runs `qemu-img check`, and records build time, compressed bytes and disk
-  space. The disk stays on the runner. Use an authorized destination for
-  candidate downloads and upload only images cleared for distribution.
+For the local x86-64 comparison, build `path:./vms#qemu-image-offline`,
+run `qemu-img check`, and use a fresh four-vCPU overlay and NoCloud seed.
+The current build log and TCG smoke procedure are under
+`.scratch/qemu-repart.KYXUmT/`.
+[Local evidence](vms/qemu/VALIDATION.md#offline-disk-assembly-prototype-on-2026-12-05-moscow)
 
 ## Build and boot the ARM64 QEMU image
 
-1. Build `packages.aarch64-linux.qemu-image` on an ARM64 Linux builder with
-   KVM and run `qemu-img check` on `qemu-aarch64.qcow2`. Use
-   `/etc/nixos#qemu-aarch64` for rebuilds on the test guest.
-2. On the Mac, use `qemu-system-aarch64`, the `virt` machine, HVF, and ARM64
-   UEFI firmware. Confirm that the disk boots with fresh firmware variables
+1. Build `path:./vms#qemu-image-offline` on a native ARM64 Linux builder
+   or run the hosted workflow on an authorized revision. Use
+   `packages.aarch64-linux.qemu-image` on a qualified KVM builder if needed.
+   Run `qemu-img check` on `qemu-aarch64.qcow2` and record its SHA-256.
+   A software QEMU boot on a fresh overlay can check UEFI, serial console,
+   VirtIO storage and NoCloud SSH in CI. Use `/etc/nixos#qemu-aarch64` for
+   rebuilds on the test guest.
+2. On a physical Apple Silicon Mac, verify the candidate's SHA-256 and use
+   `qemu-system-aarch64`, the `virt` machine, HVF, and ARM64 UEFI firmware.
+   Confirm that the disk boots with fresh firmware variables
    through its `EFI/BOOT/BOOTAA64.EFI` fallback and that `ttyAMA0` shows the
    console. Attach the [NoCloud seed](vms/qemu/README.md#per-vm-access) on a
    read-only device supported by the ARM64 machine. Keep the base QCOW2 read

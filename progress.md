@@ -6,9 +6,16 @@ Updated 2026-12-05 Moscow. See the [remaining work](plan.md) and
 | Target | Latest evidence | Open checks |
 | --- | --- | --- |
 | QEMU/KVM | On 2026-12-05 Moscow, GitHub Actions built and checked the compressed x86-64 disk in 5 min 34 s. A prior local four-vCPU clone exposed all five extensions, passed a desktop Remote-SSH edit and terminal probe, and retained a record and its OpenObserve event across a clean reboot. The preload-only image passed Python hover and profile re-seeding checks. [QEMU validation](vms/qemu/VALIDATION.md) | Repeat outbound Git, registry, PyPI and Nix cache access on other host networks. Repeat desktop forwarding, completion, definition and Markdown checks with the current image. Check first OpenObserve event delivery and shutdown with the stack running after cold Compose startup. |
-| QEMU/HVF on Apple Silicon | Both QEMU packages evaluated and the packaged rebuild configurations matched their checkout derivations. On 2026-12-05 Moscow, the hosted `ubuntu-24.04-arm` runner had no `/dev/kvm`, so the workflow stopped before building the ARM64 disk. [ARM64 job](https://github.com/inno-s27-set/lab-vms/actions/runs/47530398446/job/145706058308) | Build and check the ARM64 disk on a KVM-capable Linux builder, then verify it on physical Apple Silicon. [Plan](plan.md#apple-silicon-image-and-release) |
+| QEMU/HVF on Apple Silicon | The first hosted ARM64 job stopped before building the disk because the runner lacked `/dev/kvm`. The checkout now has a native `qemu-image-offline` derivation with `BOOTAA64.EFI` and no KVM builder requirement. The all-systems flake check passed without image builds. [Previous ARM64 job](https://github.com/inno-s27-set/lab-vms/actions/runs/47530398446/job/145706058308) | Run the revised workflow on an authorized revision, then boot the ARM64 disk, verify rebuild and rollback, and test HVF on physical Apple Silicon. A KVM-capable ARM64 Linux runner is the fallback. [Plan](plan.md#apple-silicon-image-and-release) |
 | Node Unkernel | Both the ARM64 configuration and packaged rebuild starter evaluated on x86-64. The retained four-vCPU prototype booted and ran the exercise. A recovered copy passed desktop forwarding and Python tooling after extension-host reconnects. [Node validation](vms/unkernel/VALIDATION.md) | Keep the prototype as reference during the QEMU pilot. A fresh clone-first image build and boot, rebuild and rollback, editor and memory checks, and Windows and macOS checks remain unverified. [Maintainer notes](handoff.md#node-unkernel-reference) |
 | Department VMs | The shared student and rebuild modules evaluated together with a sample department configuration. [Provisioning](vms/department.md) | Agree on the platform and access with IT, then run the concurrent pilot on that platform. |
+
+The hosted workflow now selects the offline prototype on ARM64 and the
+KVM recipe on x86-64. Both jobs report QCOW2 integrity, build time,
+compressed size and SHA-256. The local x86-64 prototype reached QCOW2
+compression after installing the guest closure and assembling the GPT
+disk. Image integrity, NoCloud SSH and rebuild checks on the prototype
+are pending. [Offline assembly evidence](vms/qemu/VALIDATION.md#offline-disk-assembly-prototype-on-2026-12-05-moscow)
 
 Both local image recipes share the [nixpkgs lock](vms/flake.lock) at
 `3fa8acbc070d` and set `system.stateVersion = "26.11"`. The all-systems

@@ -25,9 +25,13 @@
     in
     {
       packages = {
-        x86_64-linux.qemu-image = qemu.x86_64-linux.image;
+        x86_64-linux = {
+          qemu-image = qemu.x86_64-linux.image;
+          qemu-image-offline = qemu.x86_64-linux.offlineImage;
+        };
         aarch64-linux = {
           qemu-image = qemu.aarch64-linux.image;
+          qemu-image-offline = qemu.aarch64-linux.offlineImage;
           node-unkernel-image = node.image;
         };
       };

@@ -18,6 +18,32 @@ helper and forced hardware acceleration. [Actions run](https://github.com/inno-s
 The generated x86-64 disk stayed on the runner. Local copies of the job
 logs are under `.scratch/actions-qemu.b2nYVS/`.
 
+## Offline disk assembly prototype on 2026-12-05 Moscow
+
+The workflow selects `qemu-image` on the x86-64 KVM runner and
+`qemu-image-offline` on the native ARM64 runner. Both jobs check the QCOW2
+and report build time, compressed byte count and SHA-256. The offline
+recipe installs the guest closure and generation 1 with `nixos-install`,
+then assembles a 20 GiB GPT disk from FAT and ext4 filesystem images.
+The existing first-boot service copies the bundled VS Code profile into
+the student home. [Recipe](offline-image.nix) ·
+[Workflow](../../.github/workflows/build-qemu-images.yml)
+
+- The offline all-systems flake evaluation and workflow lint passed.
+  The ARM64 derivation targets `aarch64-linux`, includes
+  `EFI/BOOT/BOOTAA64.EFI`, and has an empty `requiredSystemFeatures` value.
+- The first local attempt reached `nixos-install` and hit the Nix
+  sandbox's user-namespace restriction during repartitioning. The revised
+  recipe uses `systemd-repart` with preformatted partition images. On the
+  x86-64 Linux host, it installed the closure and profile, assembled the
+  GPT disk and reached QCOW2 compression. Disk integrity and guest boot
+  checks were pending at the time of this log entry.
+- The revised hosted workflow, native ARM64 build, guest rebuild and
+  rollback, and physical Apple Silicon validation are pending.
+
+Local logs and the dedicated x86-64 TCG smoke procedure are under
+`.scratch/qemu-repart.KYXUmT/`.
+
 ## Observability toolchain on 2026-12-03 Moscow
 
 A fresh x86-64 KVM clone of the trial image booted with four vCPUs,

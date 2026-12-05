@@ -16,10 +16,15 @@ jobs:
         include:
           - runner: ubuntu-24.04
             architecture: x86_64
+            package: qemu-image
+            kvm: true
           - runner: ubuntu-24.04-arm
             architecture: aarch64
+            package: qemu-image-offline
+            kvm: false
     env:
       BUILD_ARCH: ${{ matrix.architecture }}
+      IMAGE_PACKAGE: ${{ matrix.package }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -27,26 +32,29 @@ jobs:
 
       - uses: cachix/install-nix-action@13d8dd58da0234aa297dedd986986ccb8e7f3e24 # v31.11.1
         with:
-          enable_kvm: true
+          enable_kvm: ${{ matrix.kvm }}
 
       - name: Qualify native KVM
+        if: matrix.kvm
         run: bash handoff/probe-actions-kvm.sh
 
       - name: Build and check compressed QCOW2
         shell: bash
         run: |
+          test "$(uname -m)" = "$BUILD_ARCH"
           started=$SECONDS
           nix build --no-write-lock-file -L --builders '' \
-            "path:./vms#packages.${BUILD_ARCH}-linux.qemu-image" \
+            "path:./vms#packages.${BUILD_ARCH}-linux.${IMAGE_PACKAGE}" \
             --out-link "$RUNNER_TEMP/lab-qemu-image"
           elapsed=$((SECONDS - started))
           image="$RUNNER_TEMP/lab-qemu-image/qemu-${BUILD_ARCH}.qcow2"
           nix shell --no-write-lock-file --inputs-from path:./vms nixpkgs#qemu-utils \
             --command qemu-img check -f qcow2 "$image"
+          checksum=$(sha256sum "$image")
           {
             printf 'Built and checked %s.\n\n' "$(basename "$image")"
-            printf 'Build time | Compressed size\n--- | ---\n'
-            printf '%s s | %s bytes\n' "$elapsed" "$(stat -c %s "$image")"
+            printf 'Build time | Compressed size | SHA-256\n--- | --- | ---\n'
+            printf '%s s | %s bytes | %s\n' "$elapsed" "$(stat -c %s "$image")" "${checksum%% *}"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Record remaining disk space

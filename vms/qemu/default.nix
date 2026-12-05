@@ -10,9 +10,11 @@ let
   };
   inherit (guest) config pkgs;
   inherit (pkgs) lib;
+  rebuildSource = import ../rebuild/source.nix lib;
 in
 {
   system = guest;
+  offlineImage = import ./offline-image.nix { inherit config pkgs rebuildSource; };
   image = import (nixpkgsPath + "/nixos/lib/make-disk-image.nix") {
     inherit lib config pkgs;
     inherit (config.virtualisation) diskSize;
@@ -22,7 +24,7 @@ in
     copyChannel = false;
     contents = [
       {
-        source = import ../rebuild/source.nix lib;
+        source = rebuildSource;
         target = "/etc/nixos";
         mode = "Du=rwx,Dgo=rx,Fu=rw,Fgo=r";
       }

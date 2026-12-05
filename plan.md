@@ -82,14 +82,23 @@ is running.
 
 ## Apple Silicon image and release
 
-1. **Qualify an ARM64 builder.** Run the KVM probe on a self-hosted ARM64
-   Linux runner. If the project needs to stay on hosted runners, evaluate
-   a disk assembly method that works without a nested guest and verify
-   UEFI boot and rebuilds before adopting it.
+Finish the local x86-64 smoke run on the offline prototype. Confirm disk
+integrity, UEFI boot, NoCloud SSH, and an in-guest rebuild and rollback.
+[Offline assembly evidence](vms/qemu/VALIDATION.md#offline-disk-assembly-prototype-on-2026-12-05-moscow)
+
+1. **Qualify the hosted ARM64 build.** Run both jobs on an authorized
+   revision. Confirm the x86-64 KVM build on `ubuntu-24.04` and complete
+   the native `qemu-image-offline` build on `ubuntu-24.04-arm` before
+   adopting the recipe. If offline assembly fails to qualify, use a
+   KVM-capable self-hosted ARM64 Linux runner as a fallback.
    [Runner probe and interpretation](handoff.md#qualify-the-github-actions-runners)
-2. **Verify the ARM64 QEMU guest.** Build and check the ARM64 disk on a
-   qualified builder. Verify the guest's UEFI boot, serial console, VirtIO storage
-   and selection of the packaged ARM64 rebuild configuration.
+2. **Check the CI artifacts.** Confirm both jobs report a passing
+   `qemu-img check`, build time, compressed size and SHA-256. For an optional
+   CI boot smoke test, use QEMU with TCG on a fresh overlay to check UEFI,
+   serial console, VirtIO storage and NoCloud SSH. On the ARM64 guest,
+   verify the registered Nix store, installed system profile and editable
+   `/etc/nixos` flake, then verify switch, reboot and rollback before adopting
+   the new recipe.
    [Implementation notes](handoff.md#build-and-boot-the-arm64-qemu-image)
 3. **Agree on first-connection editor setup.** The existing preload contains
    Microsoft's VS Code Server, bootstrap and Marketplace extensions. For
@@ -103,10 +112,11 @@ is running.
    [Remote-SSH installation](https://code.visualstudio.com/docs/remote/faq)
 4. **Test the packaged student experience.** Provide a short launch procedure
    with host QEMU, firmware and seed tools. Keep Nix and Docker inside the
-   guest. Boot a fresh candidate on each intended host. On a physical Apple
-   Silicon Mac, verify HVF acceleration, per-instance NoCloud and loopback
-   SSH, then run the shared checklist with native ARM64 container images and
-   Python extensions. Repeat on x86-64 Linux with native x86-64 dependencies.
+   guest. Verify each CI-built candidate's SHA-256 and boot it with a fresh
+   overlay. On a physical Apple Silicon Mac, verify HVF acceleration,
+   per-instance NoCloud and loopback SSH, then run the shared checklist with
+   native ARM64 container images and Python extensions. Repeat on x86-64
+   Linux with native x86-64 dependencies.
    Record cold boot, editor readiness, cold Compose and total host memory
    with the editor and browser on an 8 GB Mac before claiming support for
    that memory size. Record untested host or macOS versions explicitly.
