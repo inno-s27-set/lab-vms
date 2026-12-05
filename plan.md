@@ -93,16 +93,11 @@ integrity, UEFI boot, NoCloud SSH, and an in-guest rebuild and rollback.
    the recipe. If the offline image fails to qualify, use a KVM-capable
    self-hosted ARM64 Linux runner as a fallback.
    [Implementation notes](handoff.md#build-and-boot-the-arm64-qemu-image)
-2. **Agree on first-connection editor setup.** The existing preload contains
-   Microsoft's VS Code Server, bootstrap and Marketplace extensions. For
-   distribution, use a candidate image whose disk and Nix store closure omit
-   those binaries unless redistribution is cleared. Have desktop Remote-SSH
-   install the matching server and obtain the five extensions from their
-   authorized source. Verify the real first-connection steps with an empty
-   editor profile, and agree on them before replacing the current preloaded
-   workflow. Confirm applicable distribution terms for the rest of the image.
-   [VS Code Server terms](https://code.visualstudio.com/license/server) ·
-   [Remote-SSH installation](https://code.visualstudio.com/docs/remote/faq)
+2. **Verify first-connection editor setup.** With a clean desktop profile,
+   check that the managed desktop reuses the preloaded VS Code Server and
+   finds all five course extensions. Verify that a different desktop version
+   can install its matching server with downloads enabled.
+   [Preload validation procedure](vms/qemu/README.md#vs-code-server-preload)
 3. **Test the packaged student experience.** Provide a short launch procedure
    with host QEMU, firmware and seed tools. Keep Nix and Docker inside the
    guest. Verify each CI-built candidate's SHA-256 and boot it with a fresh
@@ -113,15 +108,11 @@ integrity, UEFI boot, NoCloud SSH, and an in-guest rebuild and rollback.
    Record cold boot, editor readiness, cold Compose and total host memory
    with the editor and browser on an 8 GB Mac before claiming support for
    that memory size. Record untested host or macOS versions explicitly.
-4. **Prepare the release workflow.** Build both images from the same tagged
-   source and lock. Require checks on both outputs before staging an authorized
-   draft. Attach standalone, unbooted, compressed disks named by
-   architecture, SHA-256 checksums and launch instructions as GitHub Release
-   assets. Verify each asset is under 2 GiB, and use an approved storage
-   destination if a disk cannot fit. Confirm students can download the assets
-   and verify the checksums with a student account. Publishing and declaring
-   the bundle accepted require separate authorization.
-   [GitHub Release limits](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases#storage-and-bandwidth-quotas)
+4. **Verify hosted downloads.** Run the release-triggered workflow and confirm
+   that both architecture artifacts can be downloaded and verified with a
+   student account. Check that the repository's Actions retention covers the
+   planned course use. Student-bundle acceptance requires separate authorization.
+   [Download procedure](handoff.md#download-and-verify-the-qemu-images)
 5. **Retire Unkernel after validation.** Once the ARM64 replacement passes
    the Mac checklist and retirement is authorized, remove the active Unkernel
    flake outputs and launcher references. Check packaged rebuild source and

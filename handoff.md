@@ -8,15 +8,14 @@ for maintainer tooling.
 The standard image and its runtime `lab-install-extensions` path are retired.
 The current recipes ship the pinned VS Code Server, Remote-SSH bootstrap
 and five course extensions. `vms/vscode/preload.nix` defines the shared pin
-and seed service. The [release plan](plan.md#apple-silicon-image-and-release)
-tracks a first-connection setup for downloadable images.
+and seed service.
 
 ## Qualify the GitHub Actions runners
 
-The checkout's `origin` is `inno-s27-set/lab-vms`. Dispatch
-[Build QEMU images](.github/workflows/build-qemu-images.yml) from GitHub Actions.
-The first run built and checked the x86-64 disk and found that ARM64
-lacked `/dev/kvm`. The workflow now selects a native package on each runner.
+The [Build QEMU images](.github/workflows/build-qemu-images.yml) workflow runs
+from the tagged source when a GitHub release is published. Use **Run workflow**
+to build downloadable candidates from a branch or tag before release. The
+workflow selects a native package on each runner.
 [Runner evidence](vms/qemu/VALIDATION.md#github-actions-build-on-2026-12-05-moscow)
 
 - On `ubuntu-24.04`, the [KVM probe](handoff/probe-actions-kvm.sh) checks the
@@ -32,9 +31,36 @@ lacked `/dev/kvm`. The workflow now selects a native package on each runner.
   A KVM-capable ARM64 Linux builder can still build `qemu-image`.
 - Both jobs run `qemu-img check` and record build time, compressed bytes,
   SHA-256 and remaining disk space. Keep the runner label and image version,
-  Nix version and build log for each result. The disks stay on the runners.
-  Use an authorized destination for candidate downloads and upload only
-  images cleared for distribution.
+  Nix version and build log for each result. Each successful job uploads its
+  unbooted disk and `SHA256SUMS`.
+
+### Download and verify the QEMU images
+
+Open the [Build QEMU images runs](https://github.com/inno-s27-set/lab-vms/actions/workflows/build-qemu-images.yml),
+select the successful run for the desired tag or branch, and choose
+`qemu-x86_64` or `qemu-aarch64` under **Artifacts**. Sign in with an account
+that has read access to the repository. The upload requests 90 days, the
+maximum retention for public repositories. A maintainer with write access can
+delete an artifact from the run page before it expires.
+[GitHub artifact downloads](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)
+
+To download and verify the ARM64 disk on Linux, replace `RUN_ID` with the
+numeric ID from the run URL. For x86-64, set `arch=x86_64`.
+
+```sh
+arch=aarch64
+mkdir -p .scratch
+image_dir=$(mktemp -d .scratch/qemu-download.XXXXXX)
+gh run download RUN_ID --repo inno-s27-set/lab-vms \
+  --name "qemu-$arch" --dir "$image_dir" &&
+  (cd "$image_dir" && sha256sum -c SHA256SUMS && qemu-img check -f qcow2 "qemu-$arch.qcow2")
+```
+
+On macOS, use `shasum -a 256 -c SHA256SUMS` for the checksum check. Use the
+downloaded disk as the read-only base for a fresh overlay and NoCloud seed.
+On x86-64, use `"$(realpath "$image_dir/qemu-x86_64.qcow2")"` as the backing
+file in the boot instructions.
+[Local QEMU boot instructions](vms/qemu/README.md#boot-a-local-qemu-clone)
 
 For the local x86-64 comparison, build `path:./vms#qemu-image-offline`,
 run `qemu-img check`, and use a fresh four-vCPU overlay and NoCloud seed.
@@ -62,11 +88,8 @@ The current build log and TCG smoke procedure are under
    Confirm SSH uses the student key from the seed and verify the host
    fingerprint from the console. Reboot the same instance and verify the
    fingerprint and guest data persist.
-3. For a distribution candidate, inspect the guest filesystem, including
-   `/home/student` and `/nix/store`, for copies of the preload binaries.
-   Verify that the packaged guest configuration can rebuild the system
-   without bringing back the preload. Test first connection and Marketplace
-   setup with a clean desktop profile.
+3. Use a clean desktop profile to verify that the managed desktop reuses the
+   preloaded server and sees all five extensions on first connection.
    Run the [shared acceptance test](plan.md#shared-acceptance-test) on the
    physical Mac and x86-64 Linux, keeping the candidate hashes with the
    results. The observability workload in this checkout can exercise

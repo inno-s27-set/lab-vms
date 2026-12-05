@@ -15,6 +15,12 @@ and the offline recipe on ARM64. NoCloud SSH and rebuild checks on the
 offline recipe remain pending.
 [Offline assembly evidence](vms/qemu/VALIDATION.md#offline-disk-assembly-prototype-on-2026-12-05-moscow)
 
+The workflow is configured to build on published releases and on manual
+dispatch, and to upload each checked QCOW2 with a SHA-256 manifest as a
+GitHub Actions artifact. The images include the pinned VS Code preload.
+Hosted artifact upload and download validation is pending.
+[Download procedure](handoff.md#download-and-verify-the-qemu-images)
+
 Both local image recipes share the [nixpkgs lock](vms/flake.lock) at
 `3fa8acbc070d` and set `system.stateVersion = "26.11"`. The all-systems
 flake check passed without building the images. The local image recipes

@@ -1,6 +1,9 @@
 name: Build QEMU images
 
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
 
 permissions:
   contents: read
@@ -47,15 +50,35 @@ jobs:
             "path:./vms#packages.${BUILD_ARCH}-linux.${IMAGE_PACKAGE}" \
             --out-link "$RUNNER_TEMP/lab-qemu-image"
           elapsed=$((SECONDS - started))
-          image="$RUNNER_TEMP/lab-qemu-image/qemu-${BUILD_ARCH}.qcow2"
+          image_name="qemu-${BUILD_ARCH}.qcow2"
+          image="$RUNNER_TEMP/lab-qemu-image/$image_name"
           nix shell --no-write-lock-file --inputs-from path:./vms nixpkgs#qemu-utils \
             --command qemu-img check -f qcow2 "$image"
-          checksum=$(sha256sum "$image")
+
+          artifact_dir="$RUNNER_TEMP/qemu-artifact"
+          mkdir -p "$artifact_dir"
+          cp -- "$image" "$artifact_dir/"
+          cd "$artifact_dir"
+          checksum=$(sha256sum "$image_name")
+          printf '%s\n' "$checksum" > SHA256SUMS
           {
-            printf 'Built and checked %s.\n\n' "$(basename "$image")"
+            printf 'Built and checked %s.\n\n' "$image_name"
             printf 'Build time | Compressed size | SHA-256\n--- | --- | ---\n'
-            printf '%s s | %s bytes | %s\n' "$elapsed" "$(stat -c %s "$image")" "${checksum%% *}"
+            printf '%s s | %s bytes | %s\n' "$elapsed" "$(stat -c %s "$image_name")" "${checksum%% *}"
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload checked QCOW2 and checksum
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: qemu-${{ matrix.architecture }}
+          path: |
+            ${{ runner.temp }}/qemu-artifact/qemu-${{ matrix.architecture }}.qcow2
+            ${{ runner.temp }}/qemu-artifact/SHA256SUMS
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+          # 90 days is the maximum retention for public repositories.
+          retention-days: 90
 
       - name: Record remaining disk space
         if: always()
