@@ -60,6 +60,10 @@ On macOS, use `shasum -a 256 -c SHA256SUMS` for the checksum check. Use the
 downloaded disk as the read-only base for a fresh overlay and NoCloud seed.
 On x86-64, use `"$(realpath "$image_dir/qemu-x86_64.qcow2")"` as the backing
 file in the boot instructions.
+On a throttled link, `gh run download` can be slow because it fetches the
+archive over one connection. The signed blob URL behind the artifact API
+supports byte ranges, so parallel ranged requests are a fallback.
+[Download evidence](vms/qemu/VALIDATION.md#release-artifact-download-on-2026-12-05-moscow)
 [Local QEMU boot instructions](vms/qemu/README.md#boot-a-local-qemu-clone)
 
 For the local x86-64 comparison, build `path:./vms#qemu-image-offline`,

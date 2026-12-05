@@ -108,11 +108,13 @@ integrity, UEFI boot, NoCloud SSH, and an in-guest rebuild and rollback.
    Record cold boot, editor readiness, cold Compose and total host memory
    with the editor and browser on an 8 GB Mac before claiming support for
    that memory size. Record untested host or macOS versions explicitly.
-4. **Verify hosted downloads.** Run the release-triggered workflow and confirm
-   that both architecture artifacts can be downloaded and verified with a
-   student account. Check that the repository's Actions retention covers the
-   planned course use. Student-bundle acceptance requires separate authorization.
-   [Download procedure](handoff.md#download-and-verify-the-qemu-images)
+4. **Finish hosted download checks.** Maintainer downloads and checksum
+   verification passed on 2026-12-05, and the artifacts request 90 days of
+   retention. Confirm that a student account can download and verify both
+   artifacts and that the retention covers the planned course use. Student
+   bundle acceptance requires separate authorization.
+   [Download procedure](handoff.md#download-and-verify-the-qemu-images) ·
+   [Evidence](vms/qemu/VALIDATION.md#release-artifact-download-on-2026-12-05-moscow)
 5. **Retire Unkernel after validation.** Once the ARM64 replacement passes
    the Mac checklist and retirement is authorized, remove the active Unkernel
    flake outputs and launcher references. Check packaged rebuild source and

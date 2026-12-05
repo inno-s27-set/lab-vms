@@ -15,11 +15,15 @@ and the offline recipe on ARM64. NoCloud SSH and rebuild checks on the
 offline recipe remain pending.
 [Offline assembly evidence](vms/qemu/VALIDATION.md#offline-disk-assembly-prototype-on-2026-12-05-moscow)
 
-The workflow is configured to build on published releases and on manual
-dispatch, and to upload each checked QCOW2 with a SHA-256 manifest as a
-GitHub Actions artifact. The images include the pinned VS Code preload.
-Hosted artifact upload and download validation is pending.
-[Download procedure](handoff.md#download-and-verify-the-qemu-images)
+The workflow builds on published releases and on manual dispatch, and uploads
+each checked QCOW2 with a SHA-256 manifest as a 90-day GitHub Actions
+artifact. The images include the pinned VS Code preload. On 2026-12-05
+Moscow, a manual run uploaded both disks, and maintainer downloads passed
+the archive digest, `sha256sum -c` and `qemu-img check`. The artifacts
+expire on 2027-03-05. Student-account download and booting the downloaded
+disks remain open.
+[Download evidence](vms/qemu/VALIDATION.md#release-artifact-download-on-2026-12-05-moscow) ·
+[Procedure](handoff.md#download-and-verify-the-qemu-images)
 
 Both local image recipes share the [nixpkgs lock](vms/flake.lock) at
 `3fa8acbc070d` and set `system.stateVersion = "26.11"`. The all-systems
