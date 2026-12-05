@@ -31,7 +31,7 @@ into its persistent home. [Validation status](VALIDATION.md)
 The QEMU image installs the server, Remote-SSH bootstrap and five course
 extensions in the QCOW2 template. The local pin is VS Code 1.148.0 Stable,
 commit `661626d0e72f97806550790a98fb87116c9db825`, tested with Remote-SSH
-0.128.0. [Preload pin](../vscode-preload.nix)
+0.128.0. [Preload pin](../vscode/preload.nix)
 
 ```sh
 mkdir -p .scratch/shared-nixpkgs
@@ -189,7 +189,7 @@ The VM flake pins the Marketplace catalog. The shared extension module
 hash-checks the Linux x86-64, ARM64 or universal VSIX files during the image
 build and installs them without Marketplace access. Retest the set against the
 managed desktop and matching server when updating either pin.
-[Extension module](../vscode-extensions.nix) · [Catalog pin](../flake.lock)
+[Extension module](../vscode/extensions.nix) · [Catalog pin](../flake.lock)
 
 ## Pilot before rolling out 200 VMs
 

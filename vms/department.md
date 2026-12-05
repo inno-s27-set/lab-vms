@@ -16,7 +16,7 @@ Import [student.nix](student.nix) into the course VM. It creates a `student`
 account with a locked password and enables SSH with local forwarding, rootless
 Docker with a lingering user service, Compose, Git, Python 3.13, uv and the
 runtime libraries used by VS Code Remote-SSH. It also imports the pinned
-[VS Code preload](vscode-preload.nix), which seeds the matching server,
+[VS Code preload](vscode/preload.nix), which seeds the matching server,
 Remote-SSH bootstrap and five extensions into the student home on first boot.
 x86-64 and ARM64 guests are supported. The VM keeps the student's checkouts,
 editor state and Docker data under the persistent home directory.
@@ -45,8 +45,9 @@ the host's provisioning mechanism. Here is an example with NixOS-managed keys.
 }
 ```
 
-The student module imports `vscode.nix`, which resolves the pinned catalog and
-preload modules from the same `vms/` directory. Keep those files together, or
+The student module imports the shared [VS Code module](vscode/default.nix),
+which reads its catalog pin from the VM flake's lock file. Keep the
+`vscode/` directory and `flake.lock` alongside the student module, or
 import the flake outputs below.
 
 If the department uses a flake, it can import `nixosModules.student` and

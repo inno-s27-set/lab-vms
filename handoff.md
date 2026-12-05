@@ -7,7 +7,7 @@ for maintainer tooling.
 
 The standard image and its runtime `lab-install-extensions` path are retired.
 Every supported image now ships the pinned VS Code Server, Remote-SSH
-bootstrap and five course extensions. `vms/vscode-preload.nix` is the shared
+bootstrap and five course extensions. `vms/vscode/preload.nix` is the shared
 pin and seed service; `vms/student.nix` imports it for department VMs.
 
 ## Continue student NixOS rebuild validation

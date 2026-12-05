@@ -2,7 +2,7 @@
 {
   imports = [
     ./configuration.nix
-    ../guest-rebuild.nix
+    ../rebuild/guest.nix
     (modulesPath + "/virtualisation/disk-image.nix")
   ];
 

@@ -106,7 +106,7 @@ The guest's Nix store metadata reports about 931 MiB for the VS Code preload,
 108 MiB for the Python, NixOS HTML, and Nix documentation outputs combined,
 and 143 MiB for the kernel module package. These are NAR sizes before QCOW2
 compression. The image builder also copies the VS Code profile to the student
-home. [Image recipe](default.nix) · [Profile seed service](../vscode-preload.nix)
+home. [Image recipe](default.nix) · [Profile seed service](../vscode/preload.nix)
 
 The closure analysis followed [Nixcademy's image guide](https://nixcademy.com/posts/minimizing-nixos-images/).
 The [LowEndSpirit RAM tuning write-up](https://lowendspirit.com/discussion/11543/shrinking-nixos-ram-footprint-and-resource-requirements-to-the-bare-minimum)

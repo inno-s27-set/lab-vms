@@ -1,5 +1,5 @@
 let
-  lock = builtins.fromJSON (builtins.readFile ./flake.lock);
+  lock = builtins.fromJSON (builtins.readFile ../flake.lock);
   inherit (lock.nodes.${lock.nodes.${lock.root}.inputs.nix-vscode-extensions}) locked;
 in
 # Direct Nix imports use the flake's catalog revision and hash.

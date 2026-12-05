@@ -1,7 +1,7 @@
 { lib, pkgs, ... }:
 
 {
-  imports = [ ./vscode.nix ];
+  imports = [ ./vscode ];
 
   users.users.student = {
     isNormalUser = true;

@@ -48,7 +48,7 @@ in
 {
   imports = [
     ./unkernel.nix
-    ../../vscode.nix
+    ../../vscode
   ];
   nixpkgs.hostPlatform = "aarch64-linux";
   system.stateVersion = "26.11";

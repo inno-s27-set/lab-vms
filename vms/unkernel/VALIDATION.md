@@ -4,7 +4,7 @@ Track the remaining acceptance work in the [course plan](../../plan.md#local-unk
 
 ## Preload integration on 2026-12-02 Moscow
 
-The ARM64 configuration now imports the shared `vms/vscode.nix` module. The
+The ARM64 configuration imports the shared `vms/vscode/default.nix` module. The
 all-systems flake check passed, and the Node configuration assertions include
 the `lab-vscode-preload` unit ordering before SSH and after `home.mount`.
 `nix build --dry-run` for `packages.aarch64-linux.node-unkernel` resolves the

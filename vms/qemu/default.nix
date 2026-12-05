@@ -22,7 +22,7 @@ in
     copyChannel = false;
     contents = [
       {
-        source = import ../rebuild-config.nix lib;
+        source = import ../rebuild/source.nix lib;
         target = "/etc/nixos";
         mode = "Du=rwx,Dgo=rx,Fu=rw,Fgo=r";
       }

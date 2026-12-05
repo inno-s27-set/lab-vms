@@ -12,7 +12,7 @@ Run the build commands from the repository root. The x86-64 QEMU image
 and the ARM64 Node Unkernel image share the [flake's](flake.nix)
 `github:nixos/nixpkgs/nixos-26.11` input. The [lock file](flake.lock) pins
 nixpkgs and the `nix-vscode-extensions` catalog. The shared
-[preload module](vscode-preload.nix) pins the x86-64 and ARM64 VS Code Server
+[preload module](vscode/preload.nix) pins the x86-64 and ARM64 VS Code Server
 and Remote-SSH bootstrap archives. Both guest configurations set
 `system.stateVersion = "26.11"` for new instances.
 
@@ -29,9 +29,10 @@ nix --extra-experimental-features 'nix-command flakes' flake check \
   --no-build --all-systems path:./vms
 ```
 
-The local images enable `nix-command` and `flakes` and ship the VM flake,
-its lock file and an editable `configuration.nix` in `/etc/nixos`. The
-locked sources are included in the guest Nix store. Use the configuration
+The local images enable `nix-command` and `flakes`. The shared
+[rebuild source list](rebuild/source.nix) selects the VM flake, its lock file,
+an editable `configuration.nix` and the modules to ship in `/etc/nixos`.
+The locked sources are included in the guest Nix store. Use the configuration
 name from the table when rebuilding a guest from one of these images.
 For an older guest, check the installed `/etc/nixos/flake.nix` for its
 configuration name.

@@ -14,11 +14,11 @@ let
 in
 {
   imports = [
-    ./configuration.nix
-    ./student-rebuild.nix
+    ../configuration.nix
+    ../student-rebuild.nix
   ];
 
-  _module.args.vscodeCatalog = lib.mkDefault (import ./vscode-catalog.nix);
+  _module.args.vscodeCatalog = lib.mkDefault (import ../vscode/catalog.nix);
   # Locked flake inputs can resolve from the guest store on first use.
   system.extraDependencies = [ vscodeCatalog ];
   nix.channel.enable = false;

@@ -32,6 +32,14 @@ switched to taking the locked nixpkgs path from the VM flake, and
 config check. The offline all-systems flake check passed with image builds
 disabled.
 
+The offline all-systems check also passed after moving the shared helpers
+into `vms/rebuild/` and `vms/vscode/`. Both image derivations reference the
+packaged source, which reproduces both checkout system derivations and picks
+up an edit to `configuration.nix`. The department's direct module imports
+evaluated with the locked VS Code preload. These were source checks with
+image builds disabled.
+[Rebuild source list](vms/rebuild/source.nix)
+
 The QEMU flake now builds a 1.63 GiB zlib-compressed QCOW2 with a 20 GiB
 virtual disk. It passed `qemu-img check`. Three fresh KVM boots per image
 on an NVMe host had median SSH times of 20.39 s for the 4.66 GiB original
