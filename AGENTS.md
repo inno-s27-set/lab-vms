@@ -32,7 +32,7 @@ guest and work from its persistent disk.
 | `vms/` | Shared SSH instructions, NixOS student profile and department provisioning |
 | `vms/qemu/` | QEMU/KVM image, provisioning, instructions and validation |
 | `vms/unkernel/` | ARM64 image, four-vCPU Node launcher staging and validation |
-| `exercises/` | Standalone exercise source, one directory per Git repository |
+| `exercises/` | Representative smoke workloads for checking VM compatibility with the separately distributed course exercises |
 
 ## Commands
 

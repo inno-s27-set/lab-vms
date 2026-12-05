@@ -1,11 +1,13 @@
-# Observability exercise
+# Observability smoke workload
 
-Run these commands from the root of this Git checkout in your course VM's
-VS Code Remote-SSH terminal. The setup creates `.env` with private local
-credentials and installs the locked Python environment in `.venv`. Reruns
-keep existing credentials.
+Use this representative workload to check Docker Compose, the editor's
+forwarded ports and data persistence on a course VM. In the VM's VS Code
+Remote-SSH terminal, run the following from the root of the `lab-vms`
+checkout. Setup creates `.env` with private local credentials and installs
+the locked Python environment in `.venv`. Reruns keep existing credentials.
 
 ```sh
+cd exercises/observability
 nix develop
 python3 setup.py
 docker compose up --build -d
@@ -26,6 +28,6 @@ addresses shown there.
   and `ZO_ROOT_USER_PASSWORD` values in `.env`. Search the `lab` stream for the
   `record.created` event with that `record_id`.
 
-Run `docker compose down` to stop the exercise and keep its data. Start it
+Run `docker compose down` to stop the workload and keep its data. Start it
 again with `docker compose up -d`. Services left running restart after a VM
 reboot. `docker compose down -v` deletes the PostgreSQL and OpenObserve volumes.
