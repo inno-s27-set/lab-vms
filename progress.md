@@ -1,18 +1,18 @@
 # Course lab status
 
-Updated 2026-12-05 Moscow. See the [remaining work](plan.md) and
+Updated 2026-12-06 Moscow. See the [remaining work](plan.md) and
 [maintainer handoff](handoff.md).
 
 | Target | Latest evidence | Open checks |
 | --- | --- | --- |
 | QEMU/KVM | On 2026-12-05 Moscow, the revised GitHub Actions workflow passed the forced-KVM probe and built and checked the compressed x86-64 disk in 4 min 27 s. A prior local four-vCPU clone exposed all five extensions, passed a desktop Remote-SSH edit and terminal probe, and retained a record and its OpenObserve event across a clean reboot. The preload-only image passed Python hover and profile re-seeding checks. [QEMU validation](vms/qemu/VALIDATION.md) | Repeat outbound Git, registry, PyPI and Nix cache access on other host networks. Repeat desktop forwarding, completion, definition and Markdown checks with the current image. Check first OpenObserve event delivery and shutdown with the stack running after cold Compose startup. |
-| QEMU/HVF on Apple Silicon | On 2026-12-05 Moscow, `ubuntu-24.04-arm` built the native `qemu-image-offline` disk without KVM and passed `qemu-img check` in a 4 min 27 s build-and-check step. [Runner evidence](vms/qemu/VALIDATION.md#hosted-build-without-kvm-on-arm64-on-2026-12-05-moscow) | Boot the ARM64 disk, verify rebuild and rollback, and test HVF on physical Apple Silicon. A KVM-capable ARM64 Linux runner is the fallback if the offline recipe fails to qualify. [Plan](plan.md#apple-silicon-image-and-release) |
+| QEMU/HVF on Apple Silicon | On 2026-12-06 Moscow, the downloaded ARM64 candidate booted in QEMU TCG on x86-64 Linux with four guest vCPUs. NoCloud student SSH, rootless Docker, and a student-home test file survived reboot. A fresh VS Code 1.148.0 desktop profile reused the preloaded server and passed the remote edit and integrated terminal probe. [Boot evidence](vms/qemu/VALIDATION.md#downloaded-arm64-artifact-boot-on-2026-12-06-moscow) · [Editor evidence](vms/qemu/VALIDATION.md#arm64-desktop-remote-ssh-on-2026-12-06-moscow) | Verify rebuild and rollback, test a different desktop version, and run the course checks with HVF on physical Apple Silicon. [Plan](plan.md#apple-silicon-image-and-release) |
 | Node Unkernel | Both the ARM64 configuration and packaged rebuild starter evaluated on x86-64. The retained four-vCPU prototype booted and ran the exercise. A recovered copy passed desktop forwarding and Python tooling after extension-host reconnects. [Node validation](vms/unkernel/VALIDATION.md) | Keep the prototype as reference during the QEMU pilot. A fresh clone-first image build and boot, rebuild and rollback, editor and memory checks, and Windows and macOS checks remain unverified. [Maintainer notes](handoff.md#node-unkernel-reference) |
 | Department VMs | The shared student and rebuild modules evaluated together with a sample department configuration. [Provisioning](vms/department.md) | Agree on the platform and access with IT, then run the concurrent pilot on that platform. |
 
 The hosted workflow validated disk integrity for the KVM recipe on x86-64
-and the offline recipe on ARM64. NoCloud SSH and rebuild checks on the
-offline recipe remain pending.
+and the offline recipe on ARM64. The downloaded ARM64 disk passed NoCloud
+SSH in local QEMU. Rebuild checks on the offline recipe remain pending.
 [Offline assembly evidence](vms/qemu/VALIDATION.md#offline-disk-assembly-prototype-on-2026-12-05-moscow)
 
 The workflow builds on published releases and on manual dispatch, and uploads
@@ -21,7 +21,7 @@ artifact. The images include the pinned VS Code preload. On 2026-12-05
 Moscow, a manual run uploaded both disks, and maintainer downloads passed
 the archive digest, `sha256sum -c` and `qemu-img check`. The artifacts
 expire on 2027-03-05. Student-account download and booting the downloaded
-disks remain open.
+x86-64 disk remain open.
 [Download evidence](vms/qemu/VALIDATION.md#release-artifact-download-on-2026-12-05-moscow) ·
 [Procedure](handoff.md#download-and-verify-the-qemu-images)
 
@@ -34,9 +34,10 @@ catalog is locked at `8689236c7e2d`, and the shared preload pins VS Code
 flake reproduces both system derivations and picks up edits to
 `configuration.nix`. The preload-only QEMU image built and passed
 `qemu-img check` and a fresh-clone extension check; the standard image and
-runtime installer were retired. The ARM64 preload integration evaluates and
-resolves its archives, but its image build and boot remain pending on an
-ARM64 builder.
+runtime installer were retired. The hosted ARM64 image includes the preload.
+The remote server CLI listed all five course extensions before and after the
+first desktop connection to the ARM64 guest in QEMU TCG. The course editor
+features still need validation on ARM64.
 [VM build flake](vms/README.md#vm-build-flake)
 
 The `qemu-image` package is available for x86-64 with guest configuration

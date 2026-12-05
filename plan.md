@@ -86,17 +86,17 @@ Finish the local x86-64 smoke run on the offline prototype. Confirm disk
 integrity, UEFI boot, NoCloud SSH, and an in-guest rebuild and rollback.
 [Offline assembly evidence](vms/qemu/VALIDATION.md#offline-disk-assembly-prototype-on-2026-12-05-moscow)
 
-1. **Boot and qualify the ARM64 offline image.** Use QEMU with TCG on a fresh
-   overlay to check UEFI, serial console, VirtIO storage and NoCloud SSH.
-   Verify the registered Nix store, installed system profile and editable
-   `/etc/nixos` flake, then verify switch, reboot and rollback before adopting
-   the recipe. If the offline image fails to qualify, use a KVM-capable
-   self-hosted ARM64 Linux runner as a fallback.
+1. **Qualify rebuilds on the ARM64 offline image.** Check that a student edit
+   to the packaged `/etc/nixos` flake can be tested and switched to, then
+   verify reboot and rollback before adopting the recipe. If the offline
+   image fails to qualify, use a KVM-capable self-hosted ARM64 Linux runner
+   as a fallback.
    [Implementation notes](handoff.md#build-and-boot-the-arm64-qemu-image)
-2. **Verify first-connection editor setup.** With a clean desktop profile,
-   check that the managed desktop reuses the preloaded VS Code Server and
-   finds all five course extensions. Verify that a different desktop version
-   can install its matching server with downloads enabled.
+2. **Verify first-connection editor setup on Apple Silicon.** Repeat the
+   managed desktop's preloaded server, edit and integrated terminal checks
+   with a clean desktop profile. Verify that VS Code shows all five course
+   extensions and that their course features work. Verify that a different
+   desktop version can install its matching server with downloads enabled.
    [Preload validation procedure](vms/qemu/README.md#vs-code-server-preload)
 3. **Test the packaged student experience.** Provide a short launch procedure
    with host QEMU, firmware and seed tools. Keep Nix and Docker inside the
