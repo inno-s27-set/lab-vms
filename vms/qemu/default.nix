@@ -1,5 +1,5 @@
 {
-  nixpkgsPath ? import ./pinned-nixpkgs.nix,
+  nixpkgsPath ? import ./nixpkgs-from-lock.nix,
   specialArgs ? { },
 }:
 let

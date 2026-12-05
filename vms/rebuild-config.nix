@@ -5,8 +5,8 @@ lib.fileset.toSource {
     ./flake.nix
     ./flake.lock
     ./configuration.nix
-    ./pinned-nixpkgs.nix
-    ./pinned-rebuild.nix
+    ./nixpkgs-from-lock.nix
+    ./guest-rebuild.nix
     ./rebuild-config.nix
     ./student.nix
     ./student-rebuild.nix

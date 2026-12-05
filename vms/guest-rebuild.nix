@@ -27,6 +27,6 @@ in
     "flakes"
   ];
   nix.nixPath = [ "nixpkgs=${nixpkgsSource}" ];
-  # Keep the pin in scope when sudo drops the login environment.
+  # Keep the nixpkgs search path in scope when sudo drops the login environment.
   nix.settings.nix-path = config.nix.nixPath;
 }

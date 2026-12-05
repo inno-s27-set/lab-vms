@@ -1,7 +1,7 @@
 {
   imports = [
     ./configuration.nix
-    ../../pinned-rebuild.nix
+    ../../guest-rebuild.nix
   ];
 
   lab.bootFromSystemProfile = true;
