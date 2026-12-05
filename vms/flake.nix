@@ -14,7 +14,9 @@
         nixpkgsPath = nixpkgs.outPath;
         specialArgs.vscodeCatalog = nix-vscode-extensions.outPath;
       };
-      qemu = import ./qemu guestArgs;
+      qemu = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" ] (
+        system: import ./qemu (guestArgs // { inherit system; })
+      );
       node = import ./unkernel guestArgs;
       nodeConfig = import ./unkernel/nix/check-config.nix {
         lab = node;
@@ -22,11 +24,17 @@
       };
     in
     {
-      packages.x86_64-linux.qemu-image = qemu.image;
-      packages.aarch64-linux.node-unkernel-image = node.image;
+      packages = {
+        x86_64-linux.qemu-image = qemu.x86_64-linux.image;
+        aarch64-linux = {
+          qemu-image = qemu.aarch64-linux.image;
+          node-unkernel-image = node.image;
+        };
+      };
 
       nixosConfigurations = {
-        qemu = qemu.system;
+        qemu = qemu.x86_64-linux.system;
+        qemu-aarch64 = qemu.aarch64-linux.system;
         node-unkernel = node.system;
       };
 

@@ -1,18 +1,18 @@
 {
   nixpkgsPath,
+  system,
   specialArgs ? { },
 }:
 let
-  system = import (nixpkgsPath + "/nixos/lib/eval-config.nix") {
-    inherit specialArgs;
-    system = "x86_64-linux";
+  guest = import (nixpkgsPath + "/nixos/lib/eval-config.nix") {
+    inherit specialArgs system;
     modules = [ ./system.nix ];
   };
-  inherit (system) config pkgs;
+  inherit (guest) config pkgs;
   inherit (pkgs) lib;
 in
 {
-  inherit system;
+  system = guest;
   image = import (nixpkgsPath + "/nixos/lib/make-disk-image.nix") {
     inherit lib config pkgs;
     inherit (config.virtualisation) diskSize;

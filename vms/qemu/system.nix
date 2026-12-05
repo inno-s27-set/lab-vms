@@ -1,4 +1,8 @@
-{ modulesPath, ... }:
+{ modulesPath, pkgs, ... }:
+let
+  inherit (pkgs.stdenv.hostPlatform) isAarch64;
+  console = if isAarch64 then "ttyAMA0" else "ttyS0";
+in
 {
   imports = [
     ./configuration.nix
@@ -6,10 +10,9 @@
     (modulesPath + "/virtualisation/disk-image.nix")
   ];
 
-  nixpkgs.hostPlatform = "x86_64-linux";
   virtualisation.diskSize = 20 * 1024;
-  image.baseName = "qemu-x86_64";
-  boot.kernelParams = [ "console=ttyS0,115200n8" ];
+  image.baseName = "qemu-${pkgs.stdenv.hostPlatform.parsed.cpu.name}";
+  boot.kernelParams = [ "console=${console},115200n8" ];
   boot.initrd.availableKernelModules = [
     "virtio_pci"
     "virtio_blk"

@@ -1,0 +1,54 @@
+name: Build QEMU images
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.architecture }} on ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            architecture: x86_64
+          - runner: ubuntu-24.04-arm
+            architecture: aarch64
+    env:
+      BUILD_ARCH: ${{ matrix.architecture }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@13d8dd58da0234aa297dedd986986ccb8e7f3e24 # v31.11.1
+        with:
+          enable_kvm: true
+
+      - name: Qualify native KVM
+        run: bash handoff/probe-actions-kvm.sh
+
+      - name: Build and check compressed QCOW2
+        shell: bash
+        run: |
+          started=$SECONDS
+          nix build --no-write-lock-file -L --builders '' \
+            "path:./vms#packages.${BUILD_ARCH}-linux.qemu-image" \
+            --out-link "$RUNNER_TEMP/lab-qemu-image"
+          elapsed=$((SECONDS - started))
+          image="$RUNNER_TEMP/lab-qemu-image/qemu-${BUILD_ARCH}.qcow2"
+          nix shell --no-write-lock-file --inputs-from path:./vms nixpkgs#qemu-utils \
+            --command qemu-img check -f qcow2 "$image"
+          {
+            printf 'Built and checked %s.\n\n' "$(basename "$image")"
+            printf 'Build time | Compressed size\n--- | ---\n'
+            printf '%s s | %s bytes\n' "$elapsed" "$(stat -c %s "$image")"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Record remaining disk space
+        if: always()
+        run: df -h / /nix
