@@ -6,9 +6,66 @@ instances and GC roots in place. Use the [probe guide](handoff/README.md)
 for maintainer tooling.
 
 The standard image and its runtime `lab-install-extensions` path are retired.
-Every supported image now ships the pinned VS Code Server, Remote-SSH
-bootstrap and five course extensions. `vms/vscode/preload.nix` is the shared
-pin and seed service; `vms/student.nix` imports it for department VMs.
+The current recipes ship the pinned VS Code Server, Remote-SSH bootstrap
+and five course extensions. `vms/vscode/preload.nix` defines the shared pin
+and seed service. The [release plan](plan.md#apple-silicon-image-and-release)
+tracks a first-connection setup for downloadable images.
+
+## Qualify the GitHub Actions runners
+
+The checkout's `origin` is `inno-s27-set/lab-vms`. Dispatch
+[Build QEMU images](.github/workflows/build-qemu-images.yml) from GitHub Actions.
+It runs independent jobs on `ubuntu-24.04` and `ubuntu-24.04-arm` using the
+same Nix daemon configuration for the probe and disk build. The
+[probe](handoff/probe-actions-kvm.sh) checks the runner architecture and
+`/dev/kvm`, logs the Nix version, and runs a fresh derivation in a KVM guest.
+The first run built and checked the x86-64 disk. The ARM64 runner had no
+`/dev/kvm`. [Runner evidence](vms/qemu/VALIDATION.md#github-actions-build-on-2026-12-05-moscow)
+
+The current [QEMU image recipe](vms/qemu/default.nix) calls the pinned
+`make-disk-image.nix`, which uses `vmTools.runInLinuxVM` and requires the
+`kvm` system feature. Its normal QEMU command can fall back to software
+emulation. This probe forces KVM and gives each Actions attempt a fresh
+output name. Pass when Nix completes the build inside the guest on the
+expected architecture. Keep the runner label and image version, Nix
+version, `/dev/kvm` check, and build log for each result.
+
+- If `/dev/kvm` is absent, use a KVM-capable Linux builder of that
+  architecture for this recipe. If the node exists and the probe fails,
+  check the Nix daemon's `kvm` feature, device permissions and QEMU logs.
+- On a passing runner, the workflow builds the native `path:./vms#qemu-image`,
+  runs `qemu-img check`, and records build time, compressed bytes and disk
+  space. The disk stays on the runner. Use an authorized destination for
+  candidate downloads and upload only images cleared for distribution.
+
+## Build and boot the ARM64 QEMU image
+
+1. Build `packages.aarch64-linux.qemu-image` on an ARM64 Linux builder with
+   KVM and run `qemu-img check` on `qemu-aarch64.qcow2`. Use
+   `/etc/nixos#qemu-aarch64` for rebuilds on the test guest.
+2. On the Mac, use `qemu-system-aarch64`, the `virt` machine, HVF, and ARM64
+   UEFI firmware. Confirm that the disk boots with fresh firmware variables
+   through its `EFI/BOOT/BOOTAA64.EFI` fallback and that `ttyAMA0` shows the
+   console. Attach the [NoCloud seed](vms/qemu/README.md#per-vm-access) on a
+   read-only device supported by the ARM64 machine. Keep the base QCOW2 read
+   only and give each test instance its own writable overlay, firmware
+   state, seed, and loopback SSH port. Start at four vCPUs and 4 GiB RAM.
+   Confirm SSH uses the student key from the seed and verify the host
+   fingerprint from the console. Reboot the same instance and verify the
+   fingerprint and guest data persist.
+3. For a distribution candidate, inspect the guest filesystem, including
+   `/home/student` and `/nix/store`, for copies of the preload binaries.
+   Verify that the packaged guest configuration can rebuild the system
+   without bringing back the preload. Test first connection and Marketplace
+   setup with a clean desktop profile.
+   Run the [shared acceptance test](plan.md#shared-acceptance-test) on the
+   physical Mac and x86-64 Linux, keeping the candidate hashes with the
+   results. The observability workload in this checkout can exercise
+   Docker, native Python and OpenObserve before course Git URLs are ready.
+   Record student-account cloning of the assigned repos as pending until
+   those URLs are available. Save test logs under `.scratch/` and summarize
+   results in [QEMU validation](vms/qemu/VALIDATION.md) and
+   [progress](progress.md).
 
 ## Continue student NixOS rebuild validation
 
@@ -38,15 +95,10 @@ Evidence is in
 and `.scratch/preload-only/qemu-test.Qyp0TL/`. The remaining QEMU network and
 desktop checks are in the section below.
 
-1. On an ARM64-capable builder, realize and stage the
-   [clone-first Node image](vms/unkernel/README.md#build-the-clone-first-node-unkernel-image).
-   Verify profile initialization, switch and rollback by cleanly stopping
-   and relaunching the same instance. Verify fallback on a separate
-   disposable instance with a missing system profile. Check pinned SSH,
-   persistent data and Compose build with the crun adapter.
-2. When IT supplies the pilot VM, use the
-   [department provisioning instructions](vms/department.md) and repeat the
-   rebuild check with that platform's boot, network and recovery setup.
+Run the rebuild check on the fresh ARM64 QEMU candidate as part of the
+shared acceptance test. When IT supplies the pilot VM, use the
+[department provisioning instructions](vms/department.md) and repeat the
+check with that platform's boot, network and recovery setup.
 
 ## Repeat the QEMU exercise checks
 
@@ -74,7 +126,17 @@ On another supported host network, record default resolver access to Git,
 the registries, the Python package index and the Nix cache. If DNS fails,
 save the failing check and repeat with the temporary IPv4 relay.
 
-## Repeat the ARM64 editor diagnostics
+## Node Unkernel reference
+
+Keep the retained prototype and its evidence while the ARM64 QEMU pilot is
+in progress. If the course returns to the Unkernel path, build and stage
+the [clone-first Node image](vms/unkernel/README.md#build-the-clone-first-node-unkernel-image)
+on an ARM64 builder. On a dedicated instance, verify profile initialization,
+switch, reboot and rollback, pinned SSH, persistent data and Compose with
+the crun adapter. Use a separate disposable instance to check fallback when
+the system profile is missing.
+
+### Repeat the ARM64 editor diagnostics
 
 Use the clone-first image on dedicated test disks and compare fresh VS Code
 profiles with Python and Pylance disabled and enabled. Run one isolated

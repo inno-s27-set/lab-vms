@@ -4,6 +4,20 @@ The current target is x86-64 QEMU/KVM with UEFI, four vCPUs, 4096 MiB RAM
 and a 20 GiB virtual disk. The department hypervisor remains open.
 [Acceptance plan](../../plan.md#local-qemu)
 
+## GitHub Actions build on 2026-12-05 Moscow
+
+The manual workflow ran at commit `365bcaf` with Nix 2.35.2 in daemon mode
+on both GitHub-hosted runners. The KVM probe used the locked Nixpkgs VM
+helper and forced hardware acceleration. [Actions run](https://github.com/inno-s27-set/lab-vms/actions/runs/47530398446)
+
+| Architecture | Runner and image version | Result |
+| --- | --- | --- |
+| x86-64 | `ubuntu-24.04`, `20261129.29.1` | The KVM probe passed in 22 s. The full build and `qemu-img check` passed in 5 min 34 s. The QCOW2 end offset was 1,749,155,840 bytes (1.63 GiB). The runner reported 85 GiB free before the probe and 78 GiB at the end. [Job](https://github.com/inno-s27-set/lab-vms/actions/runs/47530398446/job/145706058626) |
+| ARM64 | `ubuntu-24.04-arm`, `20261129.199.1` | `/dev/kvm` was absent and the image build was skipped. The repository had no self-hosted runner available. [Job](https://github.com/inno-s27-set/lab-vms/actions/runs/47530398446/job/145706058308) |
+
+The generated x86-64 disk stayed on the runner. Local copies of the job
+logs are under `.scratch/actions-qemu.b2nYVS/`.
+
 ## Observability toolchain on 2026-12-03 Moscow
 
 A fresh x86-64 KVM clone of the trial image booted with four vCPUs,

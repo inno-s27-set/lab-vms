@@ -5,8 +5,9 @@ Updated 2026-12-05 Moscow. See the [remaining work](plan.md) and
 
 | Target | Latest evidence | Open checks |
 | --- | --- | --- |
-| QEMU/KVM | The compressed image built from the shared NixOS 26.11 pin and passed `qemu-img check`. A fresh four-vCPU clone exposed all five extensions, passed a desktop Remote-SSH edit and terminal probe, and retained a record and its OpenObserve event across a clean reboot. The prior preload-only image passed Python hover and profile re-seeding checks. [QEMU validation](vms/qemu/VALIDATION.md) | Repeat outbound Git, registry, PyPI and Nix cache access on other host networks. Repeat desktop forwarding, completion, definition and Markdown checks with the current image. Check first OpenObserve event delivery and shutdown with the stack running after cold Compose startup. |
-| Node Unkernel | Both the ARM64 configuration and packaged rebuild starter evaluated on x86-64. The retained four-vCPU prototype booted and ran the exercise. A recovered copy passed desktop forwarding and Python tooling after extension-host reconnects. [Node validation](vms/unkernel/VALIDATION.md) | Build and boot the clone-first image on a fresh disk, verify rebuild and rollback, reproduce the editor timeouts, check Python hovers, and measure total host memory and first-use performance. The 8 GB, Windows and macOS checks remain open. |
+| QEMU/KVM | On 2026-12-05 Moscow, GitHub Actions built and checked the compressed x86-64 disk in 5 min 34 s. A prior local four-vCPU clone exposed all five extensions, passed a desktop Remote-SSH edit and terminal probe, and retained a record and its OpenObserve event across a clean reboot. The preload-only image passed Python hover and profile re-seeding checks. [QEMU validation](vms/qemu/VALIDATION.md) | Repeat outbound Git, registry, PyPI and Nix cache access on other host networks. Repeat desktop forwarding, completion, definition and Markdown checks with the current image. Check first OpenObserve event delivery and shutdown with the stack running after cold Compose startup. |
+| QEMU/HVF on Apple Silicon | Both QEMU packages evaluated and the packaged rebuild configurations matched their checkout derivations. On 2026-12-05 Moscow, the hosted `ubuntu-24.04-arm` runner had no `/dev/kvm`, so the workflow stopped before building the ARM64 disk. [ARM64 job](https://github.com/inno-s27-set/lab-vms/actions/runs/47530398446/job/145706058308) | Build and check the ARM64 disk on a KVM-capable Linux builder, then verify it on physical Apple Silicon. [Plan](plan.md#apple-silicon-image-and-release) |
+| Node Unkernel | Both the ARM64 configuration and packaged rebuild starter evaluated on x86-64. The retained four-vCPU prototype booted and ran the exercise. A recovered copy passed desktop forwarding and Python tooling after extension-host reconnects. [Node validation](vms/unkernel/VALIDATION.md) | Keep the prototype as reference during the QEMU pilot. A fresh clone-first image build and boot, rebuild and rollback, editor and memory checks, and Windows and macOS checks remain unverified. [Maintainer notes](handoff.md#node-unkernel-reference) |
 | Department VMs | The shared student and rebuild modules evaluated together with a sample department configuration. [Provisioning](vms/department.md) | Agree on the platform and access with IT, then run the concurrent pilot on that platform. |
 
 Both local image recipes share the [nixpkgs lock](vms/flake.lock) at
@@ -23,10 +24,10 @@ resolves its archives, but its image build and boot remain pending on an
 ARM64 builder.
 [VM build flake](vms/README.md#vm-build-flake)
 
-The local image packages are `qemu-image` and `node-unkernel-image`, with
-guest configurations `qemu` and `node-unkernel`. Evaluation confirmed the
-matching configurations in the packaged guest flake and the QEMU builder's
-`qemu-x86_64.qcow2` filename. On 2026-12-05, the two local image recipes
+The `qemu-image` package is available for x86-64 with guest configuration
+`qemu`, and for ARM64 with `qemu-aarch64`. The disks are named
+`qemu-x86_64.qcow2` and `qemu-aarch64.qcow2`. The ARM64
+`node-unkernel-image` uses `node-unkernel`. On 2026-12-05, the local image recipes
 switched to taking the locked nixpkgs path from the VM flake, and
 `checks.aarch64-linux.node-unkernel-config` replaced the standalone Node
 config check. The offline all-systems flake check passed with image builds

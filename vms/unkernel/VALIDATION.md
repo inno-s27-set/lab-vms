@@ -1,6 +1,8 @@
 # Node Unkernel validation
 
-Track the remaining acceptance work in the [course plan](../../plan.md#local-unkernel-with-four-vcpus).
+See the [course plan](../../plan.md#apple-silicon-image-and-release) for the
+ARM64 QEMU pilot and the [maintainer handoff](../../handoff.md#node-unkernel-reference)
+for repeating the Unkernel checks.
 
 ## Preload integration on 2026-12-02 Moscow
 
