@@ -55,6 +55,48 @@ guest rebuild and rollback, other desktop versions, 8 GB laptop usability,
 Windows, and macOS remain open. Local evidence is in
 `.scratch/unkernel-artifact-47658673553.8J1E7K/`.
 
+## Observability Compose check on 2026-12-06 Moscow
+
+The downloaded clone-first ARM64 image ran on x86-64 Linux on an Intel
+i7-1165G7 with Node.js 25.9.0, four guest vCPUs, 3072 MiB RAM, and a new
+16 GiB data disk. The launcher reached readiness in **52.1 s**. Pinned
+SSH confirmed Docker 29.9.3, Compose 5.7.1, the `lab-crun` runtime, and
+the BuildKit crun command. A standalone Git bundle supplied the exercise
+tree from `b840706`.
+
+The locked development shell, exercise setup, lock check, and four
+application tests passed in **4 min 1.733 s** with Python 3.13.18 and
+uv 0.13.10. The guest timed `docker compose config --quiet` at **2.705 s**.
+With an empty Docker image cache, the first `docker compose up --build -d`
+attempt failed in **4.683 s** during image pulls with `Rate exceeded`.
+The launcher shut down cleanly and released the instance lock.
+
+The same instance restarted in **26.2 s** and Docker listed zero cached
+images. Compose config rendered in **2.809 s**. The pinned image pulls,
+app build, and `docker compose up --build -d` took **436.891 s
+(7 min 16.891 s)** on the retry. Both guest HTTP endpoints, `/health` on
+8080 and `/healthz` on 5080, returned HTTP 200 by **441.103 s
+(7 min 21.103 s)** from the start of `up`. The Compose timings exclude
+guest boot and exercise setup.
+
+All four services were running on `linux/arm64` images. Docker built the
+app with uv 0.13.13 and the locked dependencies. The app saved and read
+back PostgreSQL record 1. The guest shut down cleanly with the stack
+running, and the stopped data disk passed `e2fsck -fn` with optional
+extent-tree optimizations reported.
+
+On the verification restart, the launcher reached readiness in **34.5 s**.
+All services needed for both HTTP endpoints started automatically. A
+corrected native import probe loaded the ARM64 `psycopg_binary` and
+`pydantic_core` extensions. PostgreSQL still returned record 1, and
+OpenObserve search returned its matching `record.created` event saved
+from the cold startup. No systemd units failed. The final shutdown was
+clean, released the instance lock, and passed `e2fsck -fn` on the data disk.
+
+Local evidence is in `.scratch/unkernel-compose.B1pcjN/`, including the
+first attempt in `compose.log`, the timed retry in `retry-compose.log`,
+and restart verification in `verify-compose.log`.
+
 ## Preload integration on 2026-12-02 Moscow
 
 The ARM64 configuration imports the shared `vms/vscode/default.nix` module. The
