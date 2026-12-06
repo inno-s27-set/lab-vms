@@ -4,6 +4,31 @@ The current target is x86-64 QEMU/KVM with UEFI, four vCPUs, 4096 MiB RAM
 and a 20 GiB virtual disk. The department hypervisor remains open.
 [Acceptance plan](../../plan.md#local-qemu)
 
+## CI QEMU smoke runner on 2026-12-07 Moscow
+
+The CI smoke runner was exercised locally against both QCOW2 files from
+run `47539018234` using QEMU 8.2.2 on an Intel i7-1165G7 Linux host. Each
+guest used four vCPUs, 4096 MiB RAM, a fresh overlay and NoCloud seed,
+and a console-verified SSH key. QEMU restricted networking to the
+loopback SSH forward and attached no host directories. The runs overlapped
+on the same host. The table measures QEMU launch to authenticated SSH
+with the provisioned hostname.
+
+| Guest and accelerator | First SSH | SSH after reboot |
+| --- | ---: | ---: |
+| x86-64 KVM | 36.6 s | 37.4 s |
+| x86-64 TCG | 161.1 s | 133.5 s |
+| ARM64 TCG | 244.3 s | 154.7 s |
+
+All three guests passed the shared smoke checks on both boots, kept their
+Git commit and tracked file across reboot, and powered off cleanly. The
+overlays passed `qemu-img check`. The downloaded base files passed their
+SHA-256 manifests. The updated image-build workflow passed `actionlint`.
+The first hosted run of the new boot steps remains open.
+Local logs are in `.scratch/qemu-smoke-x86_64.wdydsbce/`,
+`.scratch/qemu-smoke-x86_64.yssekjaa/` and `.scratch/qemu-smoke-aarch64.6lachp94/`.
+[Runner procedure](../../handoff.md#boot-a-qemu-image-and-run-the-checks-automatically)
+
 ## Automated SSH smoke checks on 2026-12-07 Moscow
 
 The shared smoke runner passed on the x86-64 QCOW2 downloaded from run

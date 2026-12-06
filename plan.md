@@ -61,6 +61,11 @@ when the pilot starts. Start with the
 
 ## Local QEMU
 
+Verify the boot and SSH smoke steps on the next authorized GitHub Actions
+run. Require a pass before artifact upload on both x86-64 KVM and ARM64
+TCG and record the runner details and timings.
+[CI procedure](handoff.md#qualify-the-github-actions-runners)
+
 On x86-64, repeat outbound Git, registry and Python package access on
 additional supported host networks with the shared-pin image. Include the
 Nix binary cache and check when first use needs the IPv4 DNS relay. Repeat the desktop

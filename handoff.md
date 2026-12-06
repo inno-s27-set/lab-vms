@@ -43,6 +43,29 @@ when requested. Keep any saved output under `.scratch/` and require
 [shared acceptance test](plan.md#shared-acceptance-test) for the desktop
 editor, exercise services and volumes.
 
+### Boot a QEMU image and run the checks automatically
+
+On Ubuntu 24.04, use `qemu-utils`, `openssh-client` and `xorriso` with
+`qemu-system-x86` and `ovmf` for x86-64, or `qemu-system-arm` and
+`qemu-efi-aarch64` for ARM64. Run the same entry point as CI from the
+repository root.
+
+```sh
+python3 -u tests/qemu-smoke.py --arch x86_64 --accel kvm \
+  --image /path/to/qemu-x86_64.qcow2
+python3 -u tests/qemu-smoke.py --arch aarch64 \
+  --image /path/to/qemu-aarch64.qcow2
+```
+
+The runner creates a fresh overlay, writable UEFI variables and a NoCloud
+seed under `.scratch/`. It starts a four-vCPU, 4096 MiB guest with loopback
+SSH and guest outbound access disabled. It pins the guest SSH key using
+the serial console, creates a Git checkout on the guest disk and runs the
+shared smoke checks before and after reboot. A pass also requires a clean
+guest poweroff and a successful `qemu-img check` on the overlay. Use
+`--port` if loopback port 24220 is occupied and `--boot-timeout` to change
+the SSH readiness deadline for each boot. The default accelerator is TCG.
+
 ## Qualify the GitHub Actions runners
 
 The [Build VM images](.github/workflows/build-vm-images.yml) workflow runs
@@ -64,10 +87,14 @@ workflow selects a native package on each runner.
   A KVM-capable ARM64 Linux builder can still build `qemu-image`.
 - A separate `ubuntu-24.04-arm` job builds `unkernel-image` and runs
   a read-only `e2fsck` check on the raw ext4 root image.
-- Both QEMU jobs run `qemu-img check`. All three jobs record build time,
-  image size, SHA-256 and remaining disk space. Keep the runner label and
-  image version, Nix version and build log for each result. Each successful
-  job uploads its unbooted image and `SHA256SUMS`.
+- Both QEMU jobs run `qemu-img check` and the automated boot and SSH smoke
+  test on the candidate before upload. The x86-64 job uses KVM and the
+  ARM64 job uses TCG. The hosted Unkernel job checks the ext4 image. Its
+  boot test uses the retained launcher bundle in a maintainer run.
+- All three jobs record build time, image size, SHA-256 and remaining disk
+  space. Keep the runner label and image version, Nix version and build log
+  for each result. Each successful job uploads its unbooted image and
+  `SHA256SUMS`.
 
 ### Download and verify the QEMU images
 
@@ -113,8 +140,8 @@ The current build log and TCG smoke procedure are under
    or run the hosted workflow on an authorized revision. Use
    `packages.aarch64-linux.qemu-image` on a qualified KVM builder if needed.
    Run `qemu-img check` on `qemu-aarch64.qcow2` and record its SHA-256.
-   A software QEMU boot on a fresh overlay can check UEFI, serial console,
-   VirtIO storage and NoCloud SSH in CI. Use `.#qemu-aarch64` from the
+   The automated TCG smoke test covers UEFI boot, VirtIO storage and
+   NoCloud SSH. Use `.#qemu-aarch64` from the
    [student checkout](vms/README.md#change-the-nixos-configuration) for
    rebuilds on the test guest.
 2. On a physical Apple Silicon Mac, verify the candidate's SHA-256 and use
