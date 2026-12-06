@@ -4,6 +4,57 @@ See the [course plan](../../plan.md#apple-silicon-image-and-release) for the
 ARM64 QEMU pilot and the [maintainer handoff](../../handoff.md#unkernel-reference)
 for repeating the Unkernel checks.
 
+## Downloaded clone-first artifact on 2026-12-06 Moscow
+
+The `ubuntu-24.04-arm` job at commit `75a51a6` uploaded
+`node-unkernel-aarch64.ext4` under the artifact's previous name. The local
+download passed the GitHub archive SHA-256, the image's `SHA256SUMS` check
+and `e2fsck -fn`. The image is 3,705,438,208 bytes with SHA-256
+`a338d344aeebbe16578155467cd9b249a5b96df0b0867dabecca2a4188d6eaa2`.
+[GitHub Actions artifact](https://github.com/inno-s27-set/lab-vms/actions/runs/47658673553/artifacts/15991915999)
+
+The retained bundle's Nix store target was missing on the test host. The
+test recovered the launcher from `c798aff`, verified the npm tarball for
+`unkernel@0.2.0-261128-df6d726` against the archived SHA-256, and regenerated
+the blank `kwdata` seed with the archived recipe. The existing staging
+script combined these inputs with the downloaded image. The launch used
+Node.js 25.9.0 on x86-64 Linux with an Intel i7-1165G7, four guest vCPUs,
+3072 MiB of RAM, a new 16 GiB data disk, and SSH bound to loopback.
+
+The launcher reported readiness after **77.9 s**. Pinned student SSH
+confirmed NixOS `26.11pre-git`, `aarch64`, online CPUs `0-3`, zero failed
+systemd units, and an empty exercise workspace. `/data` was ext4 on
+`/dev/wdb` and `/home` used a bind mount from `/data/lab/home`. The guest
+had no host file mounts. Docker 29.9.3 reported four ARM64 CPUs and
+`lab-crun` as its default runtime. The Docker service also set the BuildKit
+crun command.
+
+A fresh VS Code 1.148.0 desktop profile with Remote-SSH 0.128.0 found the
+bundled ARM64 server. The bootstrap and server binaries had identical
+hashes and file metadata before and after connection, and the server CLI
+listed all five course extensions both times. Remote-SSH used a 120 s
+connection timeout with its local server disabled. The desktop probe
+reported `passed: true` about **117 s** after launch, including a saved
+Python edit and an integrated-terminal command that wrote
+`editor-terminal-ok aarch64`. Pinned SSH confirmed both files on disk.
+The remote extension host timed out twice and reconnected both times.
+A separate SSH heartbeat delivered all six samples between the timeouts.
+
+On restart, the launcher reported readiness after **25.3 s**. The boot ID
+changed, and the same pinned SSH identity, editor edit, and terminal marker
+persisted. Docker responded and zero systemd units failed after restart.
+Both shutdowns reported `clean: true` and released the instance lock.
+The first `/oldroot` unmount attempt returned `EBUSY` during both shutdowns.
+Systemd retried, unmounted both ext4 disks, and powered off. The stopped
+data disk passed `e2fsck -fn`, which reported one optional extent-tree
+optimization.
+
+The run covered the pinned desktop and a small probe workspace. Course
+extension features, port forwarding, Compose, Docker limit enforcement,
+guest rebuild and rollback, other desktop versions, 8 GB laptop usability,
+Windows, and macOS remain open. Local evidence is in
+`.scratch/unkernel-artifact-47658673553.8J1E7K/`.
+
 ## Preload integration on 2026-12-02 Moscow
 
 The ARM64 configuration imports the shared `vms/vscode/default.nix` module. The

@@ -34,9 +34,9 @@ VS Code set `remote.SSH.configFile` to the absolute path of the generated
 SSH config and connect to `unkernel-lab`.
 Before cloning, check ARM64, CPUs `0-3`, the empty student workspace, healthy
 system services, and the Docker/BuildKit crun path. Then run the
-[shared acceptance test](../../plan.md#shared-acceptance-test). The source
-evaluated on the x86-64 host. Image realization and the clone-first boot
-remain open.
+[shared acceptance test](../../plan.md#shared-acceptance-test). The hosted
+clone-first image booted on x86-64 Linux and passed the desktop Remote-SSH
+edit and terminal probe. [Validation](VALIDATION.md#downloaded-clone-first-artifact-on-2026-12-06-moscow)
 
 The clone-first image enables flakes, ships the editable VM flake in
 `/etc/nixos`, and grants the `student` account sudo inside its dedicated VM.

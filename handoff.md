@@ -177,17 +177,20 @@ the system profile is missing.
 
 ### Download and verify the Unkernel root image
 
-Replace `RUN_ID` with the numeric ID of the desired successful run.
+Replace `RUN_ID` with the numeric ID of the desired successful run. Set
+`artifact` to `node-unkernel-aarch64` for run `47658673553`, which used
+the previous artifact name.
 
 ```sh
+artifact=unkernel-aarch64
 mkdir -p .scratch
 image_dir=$(mktemp -d .scratch/unkernel-download.XXXXXX)
 gh run download RUN_ID --repo inno-s27-set/lab-vms \
-  --name unkernel-aarch64 --dir "$image_dir" &&
-  (cd "$image_dir" && sha256sum -c SHA256SUMS && e2fsck -fn unkernel-aarch64.ext4)
+  --name "$artifact" --dir "$image_dir" &&
+  (cd "$image_dir" && sha256sum -c SHA256SUMS && e2fsck -fn "$artifact.ext4")
 ```
 
-After verification, pass `"$image_dir/unkernel-aarch64.ext4"` as
+After verification, pass `"$image_dir/$artifact.ext4"` as
 `--root-image` in the [four-vCPU staging procedure](vms/unkernel/README.md#build-the-clone-first-unkernel-image).
 The staging script still uses the retained bundle for the launcher, kernel,
 base initramfs and data seed.
