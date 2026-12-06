@@ -24,9 +24,16 @@ All three guests passed the shared smoke checks on both boots, kept their
 Git commit and tracked file across reboot, and powered off cleanly. The
 overlays passed `qemu-img check`. The downloaded base files passed their
 SHA-256 manifests. The updated image-build workflow passed `actionlint`.
-The first hosted run of the new boot steps remains open.
 Local logs are in `.scratch/qemu-smoke-x86_64.wdydsbce/`,
 `.scratch/qemu-smoke-x86_64.yssekjaa/` and `.scratch/qemu-smoke-aarch64.6lachp94/`.
+
+A second local pass used the same downloaded images and fresh overlays,
+with the x86-64 KVM and ARM64 TCG runs overlapping. The x86-64 guest reached
+SSH in 22.4 s on first boot and 23.3 s after reboot. The ARM64 guest took
+143.4 s and 108.3 s. Both runs passed, including checkout persistence,
+clean poweroff and overlay integrity. Logs are in
+`.scratch/qemu-smoke-x86_64.ppa72ejp/` and `.scratch/qemu-smoke-aarch64.m8s7km46/`.
+The first hosted run of the new boot steps remains open.
 [Runner procedure](../../handoff.md#boot-a-qemu-image-and-run-the-checks-automatically)
 
 ## Automated SSH smoke checks on 2026-12-07 Moscow
