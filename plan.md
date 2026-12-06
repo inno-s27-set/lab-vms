@@ -15,7 +15,7 @@ four vCPUs per guest and keep host file sharing disabled.
 | Department-provided VM | IT provisions the guest and grants SSH access. Start the pilot at 4 GiB RAM. |
 
 Use the same exercise checkout, Compose commands and editor checks on all
-three targets. Keep Node Unkernel available as the ARM64 reference during
+three targets. Keep Unkernel available as the ARM64 reference during
 the QEMU pilot. See [current status](progress.md).
 
 ## Exercise distribution

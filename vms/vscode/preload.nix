@@ -121,7 +121,7 @@ in
   };
 
   # Seed the persistent student home on first boot for guests that cannot bake
-  # the profile into the disk image, such as Node Unkernel and department VMs.
+  # the profile into the disk image, such as Unkernel and department VMs.
   systemd.services.lab-vscode-preload = {
     description = "Seed the preinstalled VS Code Server and course extensions";
     wantedBy = [ "multi-user.target" ];

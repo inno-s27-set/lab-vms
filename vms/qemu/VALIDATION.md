@@ -276,7 +276,7 @@ units.
 
 Renaming `.vscode-server` and restarting `lab-vscode-preload` re-seeded the
 profile with five extensions and student ownership, covering the first-boot
-path used by Node Unkernel and department guests. After a clean poweroff the
+path used by Unkernel and department guests. After a clean poweroff the
 overlay passed `qemu-img check`. Evidence is in
 `.scratch/preload-only/qemu-smoke.sh` and
 `.scratch/preload-only/qemu-test.Qyp0TL/`.
@@ -399,7 +399,7 @@ image below.
   enabled Git, registry and PyPI access. A separate fresh clone used the
   relay to shallow-clone GitHub's public `octocat/Hello-World` repository in
   **1.605 s** and passed `git fsck --full`. Its revision and README hash
-  matched the Node Unkernel checkout.
+  matched the Unkernel checkout.
 - Desktop VS Code 1.148.0 with Remote-SSH 0.128.0 cloned the observability
   exercise from a local Git bundle in the integrated terminal. Setup
   preserved its private credentials on rerun, and the lock check, Compose

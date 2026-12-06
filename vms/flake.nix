@@ -17,10 +17,10 @@
       qemu = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" ] (
         system: import ./qemu (guestArgs // { inherit system; })
       );
-      node = import ./unkernel guestArgs;
-      nodeConfig = import ./unkernel/nix/check-config.nix {
-        lab = node;
-        nodeCloneFirst = true;
+      unkernel = import ./unkernel guestArgs;
+      unkernelConfig = import ./unkernel/nix/check-config.nix {
+        lab = unkernel;
+        cloneFirst = true;
       };
     in
     {
@@ -32,14 +32,14 @@
         aarch64-linux = {
           qemu-image = qemu.aarch64-linux.image;
           qemu-image-offline = qemu.aarch64-linux.offlineImage;
-          node-unkernel-image = node.image;
+          unkernel-image = unkernel.image;
         };
       };
 
       nixosConfigurations = {
         qemu = qemu.x86_64-linux.system;
         qemu-aarch64 = qemu.aarch64-linux.system;
-        node-unkernel = node.system;
+        unkernel = unkernel.system;
       };
 
       nixosModules = {
@@ -47,8 +47,8 @@
         student-rebuild = import ./student-rebuild.nix;
       };
 
-      checks.aarch64-linux.node-unkernel-config = node.system.pkgs.writeText "node-unkernel-config.json" (
-        builtins.toJSON nodeConfig
+      checks.aarch64-linux.unkernel-config = unkernel.system.pkgs.writeText "unkernel-config.json" (
+        builtins.toJSON unkernelConfig
       );
     };
 }

@@ -1,4 +1,4 @@
-"""Stage a four-vCPU Node Unkernel trial from the archived two-vCPU bundle."""
+"""Stage a four-vCPU Unkernel trial from the archived two-vCPU bundle."""
 
 import argparse
 import hashlib

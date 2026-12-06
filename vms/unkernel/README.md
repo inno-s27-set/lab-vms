@@ -1,12 +1,12 @@
-# Local Node Unkernel VM
+# Local Unkernel VM
 
-The ARM64 trial uses the pinned Node runtime with four vCPUs and 3072 MiB
+The ARM64 trial uses the pinned Unkernel runtime with four vCPUs and 3072 MiB
 of guest memory. Use a host with at least four available CPU threads,
 Node.js 24 or newer and an unused loopback SSH port 2222. Run from the
 repository root and use a dedicated test disk. See [validation](VALIDATION.md)
 and the [shared Remote-SSH instructions](../README.md#connect-from-vs-code).
 
-## Build the clone-first Node Unkernel image
+## Build the clone-first Unkernel image
 
 Use a Nix builder that can run `aarch64-linux` derivations. The root image
 uses the same [NixOS 26.11 pin](../flake.lock) as QEMU and sets
@@ -20,11 +20,11 @@ to forward the ports listed by each exercise.
 ```sh
 mkdir -p .scratch
 nix --extra-experimental-features 'nix-command flakes' build \
-  path:./vms#packages.aarch64-linux.node-unkernel-image --out-link .scratch/node-clone-first-root
-suite=$(mktemp -d .scratch/node-clone-first.XXXXXX)
+  path:./vms#packages.aarch64-linux.unkernel-image --out-link .scratch/unkernel-clone-first-root
+suite=$(mktemp -d .scratch/unkernel-clone-first.XXXXXX)
 python3 vms/unkernel/prepare-unkernel-four-cpu.py \
   .scratch/gcroots/lab-bundle-two-cpu "$suite/launch" \
-  --root-image .scratch/node-clone-first-root
+  --root-image .scratch/unkernel-clone-first-root
 (cd "$suite/launch" && npm ci --offline --no-audit --no-fund)
 node "$suite/launch/launcher.mjs" --instance "$suite/instance"
 ```
@@ -48,7 +48,7 @@ The launcher supplies the kernel and base initramfs. Validate the
 out this image. Use a clean shutdown and relaunch the same instance for
 each restart check.
 
-## Reproduce the four-vCPU Node Unkernel trial
+## Reproduce the four-vCPU Unkernel trial
 
 Stage a new wrapper from the protected two-vCPU Node output. It shares the
 immutable image and npm tarball and changes the launcher CPU count to four.

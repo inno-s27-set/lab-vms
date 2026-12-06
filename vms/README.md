@@ -1,7 +1,7 @@
 # Course VMs
 
 - [Local QEMU/KVM](qemu/README.md) builds and provisions an x86-64 QCOW2.
-- [Local Node Unkernel](unkernel/README.md) runs the four-vCPU ARM64 trial.
+- [Local Unkernel](unkernel/README.md) runs the four-vCPU ARM64 trial.
 - [Department-provided VM](department.md) covers the IT pilot and the shared [NixOS student profile](student.nix).
 - Every supported guest image ships the pinned VS Code Server, Remote-SSH
   bootstrap and five course extensions. Students do not install them.
@@ -9,7 +9,7 @@
 ## VM build flake
 
 Run the build commands from the repository root. The x86-64 QEMU image
-and the ARM64 Node Unkernel image share the [flake's](flake.nix)
+and the ARM64 Unkernel image share the [flake's](flake.nix)
 `github:nixos/nixpkgs/nixos-26.11` input. The [lock file](flake.lock) pins
 nixpkgs and the `nix-vscode-extensions` catalog. The shared
 [preload module](vscode/preload.nix) pins the x86-64 and ARM64 VS Code Server
@@ -21,12 +21,12 @@ and Remote-SSH bootstrap archives. Both guest configurations set
 | `qemu-image` | `x86_64-linux` | `qemu` | `qemu-x86_64.qcow2` with the pinned VS Code preload |
 | `qemu-image` | `aarch64-linux` with KVM | `qemu-aarch64` | `qemu-aarch64.qcow2` for the ARM64 pilot |
 | `qemu-image-offline` | `x86_64-linux` or `aarch64-linux` | `qemu` or `qemu-aarch64` | Experimental QCOW2 assembled with `systemd-repart` |
-| `node-unkernel-image` | `aarch64-linux` | `node-unkernel` | Clone-first Node Unkernel ext4 root image with the preload |
+| `unkernel-image` | `aarch64-linux` | `unkernel` | Clone-first Unkernel ext4 root image with the preload |
 
 The [maintainer handoff](../handoff.md#qualify-the-github-actions-runners)
 tracks the offline build and Apple Silicon validation.
 
-Evaluate all image and system outputs and the Node configuration assertions
+Evaluate all image and system outputs and the Unkernel configuration assertions
 from either architecture.
 
 ```sh
@@ -51,7 +51,7 @@ own flake or use the QEMU image if it fits the department platform.
 Use the SSH destination, account, public host fingerprint and any VPN or
 bastion instructions supplied with the VM. For local QEMU use the SSH port
 mapped to host loopback. For a department VM use the address and port from
-IT. The Node Unkernel launcher supplies its own SSH config. For the local
+IT. The Unkernel launcher supplies its own SSH config. For the local
 QEMU clone in the QEMU guide, use this SSH config entry.
 
 ```sshconfig
@@ -99,7 +99,7 @@ environment.etc."rebuild-check".text = "rebuild passed\n";
 ```
 
 Use `qemu` for the x86-64 QEMU image, `qemu-aarch64` for ARM64 QEMU,
-`node-unkernel` for Node Unkernel, or the configuration name supplied by IT
+`unkernel` for Unkernel, or the configuration name supplied by IT
 for a flake-based department VM. On a non-flake department VM, use
 `sudo nixos-rebuild test` and `sudo nixos-rebuild switch`.
 

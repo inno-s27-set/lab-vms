@@ -4,7 +4,7 @@ Guidance for AI coding agents in this checkout.
 
 ## Active lab workflow
 
-The course targets local x86-64 QEMU/KVM, local ARM64 Node Unkernel, and
+The course targets local x86-64 QEMU/KVM, local ARM64 Unkernel, and
 department-provided VMs. Assume at least four host CPU threads and configure
 four vCPUs per guest. Read [plan.md](plan.md), the current
 status in [progress.md](progress.md), and the relevant maintainer
@@ -13,8 +13,8 @@ behavior.
 
 Use the [QEMU/KVM instructions](vms/qemu/README.md) for the QEMU image.
 It imports `vms/student.nix` and shares the VM flake's nixpkgs input with
-Node Unkernel.
-Use dedicated test disks for the [four-vCPU Node Unkernel trial](vms/unkernel/README.md).
+Unkernel.
+Use dedicated test disks for the [four-vCPU Unkernel trial](vms/unkernel/README.md).
 Preserve retained runtime pins, disks and GC roots. Keep host file sharing
 disabled on course VMs. Students clone the course repositories inside the
 guest and work from its persistent disk.
@@ -66,10 +66,10 @@ checkout through desktop VS Code Remote-SSH.
 ## Hard rules
 
 - **Guest architecture.** Verify images and native extensions on each target,
-  including x86-64 for the QEMU guest and ARM64 for Node Unkernel.
+  including x86-64 for the QEMU guest and ARM64 for Unkernel.
 - **Pinned inputs.** The NixOS revision, Docker images and Python lock are
   pinned deliberately. Change pins and their hashes together, then rerun the
-  relevant checks. Preserve the Node Unkernel kernel and base initramfs pins.
+  relevant checks. Preserve the Unkernel kernel and base initramfs pins.
   Do not build from `vendor/` trees.
 - **Container runtime.** Test the QEMU guest's rootless Docker. Preserve
   the Unkernel lab's crun adapter (`DOCKER_BUILDKIT_RUNC_COMMAND`), which

@@ -1,6 +1,6 @@
 # Evaluate the final module merge, including Unkernel boot compatibility.
 # This is a source check; it does not build or boot the guest.
-{ lab, nodeCloneFirst }:
+{ lab, cloneFirst }:
 let
   inherit (lab.system) config;
   inherit (lab.system.pkgs) lib;
@@ -13,8 +13,8 @@ let
       config.systemd.services.docker.environment.DOCKER_BUILDKIT_RUNC_COMMAND
       == config.virtualisation.docker.daemon.settings.runtimes.lab-crun.path;
     nixosAssertions = builtins.all (assertion: assertion.assertion) config.assertions;
-    labTransportOnly = builtins.attrNames transportServices == lib.optional nodeCloneFirst "lab-control";
-    exerciseProvisioning = (config.environment.etc ? "lab/example") == (!nodeCloneFirst);
+    labTransportOnly = builtins.attrNames transportServices == lib.optional cloneFirst "lab-control";
+    exerciseProvisioning = (config.environment.etc ? "lab/example") == (!cloneFirst);
     noPersonalSession =
       !(builtins.hasAttr "emulator-terminal" config.systemd.services)
       && !(builtins.hasAttr "home-manager-om" config.systemd.services)
@@ -24,9 +24,11 @@ let
       && lib.hasInfix "if ! " registration
       && lib.hasInfix "/nix/var/nix/.lab-registered; then" registration;
     systemProfile =
-      config.lab.bootFromSystemProfile == nodeCloneFirst
-      && (lib.hasInfix "nix-env --profile /nix/var/nix/profiles/system" registration) == nodeCloneFirst
-      && (lib.hasInfix "ln -sfn /run/current-system /nix/var/nix/profiles/system" registration) != nodeCloneFirst;
+      config.lab.bootFromSystemProfile == cloneFirst
+      && (lib.hasInfix "nix-env --profile /nix/var/nix/profiles/system" registration) == cloneFirst
+      &&
+        (lib.hasInfix "ln -sfn /run/current-system /nix/var/nix/profiles/system" registration)
+        != cloneFirst;
     storageRequired =
       builtins.all
         (
@@ -56,4 +58,4 @@ else
     passed = builtins.attrNames checks;
     system = config.system.build.toplevel.drvPath;
   }
-  // (if nodeCloneFirst then { image = lab.image.drvPath; } else { bundle = lab.bundle.drvPath; })
+  // (if cloneFirst then { image = lab.image.drvPath; } else { bundle = lab.bundle.drvPath; })

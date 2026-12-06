@@ -1,13 +1,13 @@
-# Node Unkernel validation
+# Unkernel validation
 
 See the [course plan](../../plan.md#apple-silicon-image-and-release) for the
-ARM64 QEMU pilot and the [maintainer handoff](../../handoff.md#node-unkernel-reference)
+ARM64 QEMU pilot and the [maintainer handoff](../../handoff.md#unkernel-reference)
 for repeating the Unkernel checks.
 
 ## Preload integration on 2026-12-02 Moscow
 
 The ARM64 configuration imports the shared `vms/vscode/default.nix` module. The
-all-systems flake check passed, and the Node configuration assertions include
+all-systems flake check passed, and the Unkernel configuration assertions include
 the `lab-vscode-preload` unit ordering before SSH and after `home.mount`.
 `nix build --dry-run` for `packages.aarch64-linux.node-unkernel` resolves the
 ARM64 `server-linux-arm64`, `cli-linux-arm64`, preload profile and
@@ -49,9 +49,9 @@ which the x86-64 daemon rejected with a platform mismatch. Image realization,
 a fresh boot, rebuild and rollback, and Compose with the current image are
 pending. Verify Docker resource limit enforcement before treating the
 Compose budgets as enforced limits.
-[Build and staging](README.md#build-the-clone-first-node-unkernel-image)
+[Build and staging](README.md#build-the-clone-first-unkernel-image)
 
-## Four-vCPU Node Unkernel trial on 2026-12-01 Moscow
+## Four-vCPU Unkernel trial on 2026-12-01 Moscow
 
 - On a Linux x86-64 host with eight logical CPUs and 31 GiB RAM, Node.js
   25.9.0 booted the retained `k2ydn227…` root image with
@@ -81,7 +81,7 @@ Compose budgets as enforced limits.
 
 Evidence is in `.scratch/unkernel-four-cpu.yfa44lrd/` and
 `.scratch/git-clone-smoke.C81CK5/unkernel/`.
-[Prototype reproduction](README.md#reproduce-the-four-vcpu-node-unkernel-trial)
+[Prototype reproduction](README.md#reproduce-the-four-vcpu-unkernel-trial)
 
 ### Clean restart on the recovered maintainer copy
 

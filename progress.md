@@ -7,7 +7,7 @@ Updated 2026-12-06 Moscow. See the [remaining work](plan.md) and
 | --- | --- | --- |
 | QEMU/KVM | On 2026-12-05 Moscow, the revised GitHub Actions workflow passed the forced-KVM probe and built and checked the compressed x86-64 disk in 4 min 27 s. A prior local four-vCPU clone exposed all five extensions, passed a desktop Remote-SSH edit and terminal probe, and retained a record and its OpenObserve event across a clean reboot. The preload-only image passed Python hover and profile re-seeding checks. [QEMU validation](vms/qemu/VALIDATION.md) | Repeat outbound Git, registry, PyPI and Nix cache access on other host networks. Repeat desktop forwarding, completion, definition and Markdown checks with the current image. Check first OpenObserve event delivery and shutdown with the stack running after cold Compose startup. |
 | QEMU/HVF on Apple Silicon | On 2026-12-06 Moscow, the downloaded ARM64 candidate booted in QEMU TCG on x86-64 Linux with four guest vCPUs. NoCloud student SSH, rootless Docker, and a student-home test file survived reboot. A fresh VS Code 1.148.0 desktop profile reused the preloaded server and passed the remote edit and integrated terminal probe. [Boot evidence](vms/qemu/VALIDATION.md#downloaded-arm64-artifact-boot-on-2026-12-06-moscow) · [Editor evidence](vms/qemu/VALIDATION.md#arm64-desktop-remote-ssh-on-2026-12-06-moscow) | Verify rebuild and rollback, test a different desktop version, and run the course checks with HVF on physical Apple Silicon. [Plan](plan.md#apple-silicon-image-and-release) |
-| Node Unkernel | Both the ARM64 configuration and packaged rebuild starter evaluated on x86-64. The retained four-vCPU prototype booted and ran the exercise. A recovered copy passed desktop forwarding and Python tooling after extension-host reconnects. [Node validation](vms/unkernel/VALIDATION.md) | Keep the prototype as reference during the QEMU pilot. A fresh clone-first image build and boot, rebuild and rollback, editor and memory checks, and Windows and macOS checks remain unverified. [Maintainer notes](handoff.md#node-unkernel-reference) |
+| Unkernel | Both the ARM64 configuration and packaged rebuild starter evaluated on x86-64. The retained four-vCPU prototype booted and ran the exercise. A recovered copy passed desktop forwarding and Python tooling after extension-host reconnects. [Unkernel validation](vms/unkernel/VALIDATION.md) | Keep the prototype as reference during the QEMU pilot. A fresh clone-first image build and boot, rebuild and rollback, editor and memory checks, and Windows and macOS checks remain unverified. [Maintainer notes](handoff.md#unkernel-reference) |
 | Department VMs | The shared student and rebuild modules evaluated together with a sample department configuration. [Provisioning](vms/department.md) | Agree on the platform and access with IT, then run the concurrent pilot on that platform. |
 
 The hosted workflow validated disk integrity for the KVM recipe on x86-64
@@ -42,12 +42,12 @@ features still need validation on ARM64.
 
 The `qemu-image` package is available for x86-64 with guest configuration
 `qemu`, and for ARM64 with `qemu-aarch64`. The disks are named
-`qemu-x86_64.qcow2` and `qemu-aarch64.qcow2`. The ARM64
-`node-unkernel-image` uses `node-unkernel`. On 2026-12-05, the local image recipes
-switched to taking the locked nixpkgs path from the VM flake, and
-`checks.aarch64-linux.node-unkernel-config` replaced the standalone Node
-config check. The offline all-systems flake check passed with image builds
-disabled.
+`qemu-x86_64.qcow2` and `qemu-aarch64.qcow2`. The ARM64 `unkernel-image`
+uses the `unkernel` configuration, with `unkernel-aarch64` as its hosted
+artifact name. On 2026-12-05, the local image recipes switched to taking
+the locked nixpkgs path from the VM flake, and the Unkernel configuration
+assertions moved into the flake's checks. The offline all-systems flake
+check passed with image builds disabled.
 
 The offline all-systems check also passed after moving the shared helpers
 into `vms/rebuild/` and `vms/vscode/`. Both image derivations reference the
