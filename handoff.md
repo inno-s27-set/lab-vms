@@ -81,7 +81,8 @@ The current build log and TCG smoke procedure are under
    `packages.aarch64-linux.qemu-image` on a qualified KVM builder if needed.
    Run `qemu-img check` on `qemu-aarch64.qcow2` and record its SHA-256.
    A software QEMU boot on a fresh overlay can check UEFI, serial console,
-   VirtIO storage and NoCloud SSH in CI. Use `/etc/nixos#qemu-aarch64` for
+   VirtIO storage and NoCloud SSH in CI. Use `.#qemu-aarch64` from the
+   [student checkout](vms/README.md#change-the-nixos-configuration) for
    rebuilds on the test guest.
 2. On a physical Apple Silicon Mac, verify the candidate's SHA-256 and use
    `qemu-system-aarch64`, the `virt` machine, HVF, and ARM64 UEFI firmware.
@@ -109,11 +110,23 @@ The current build log and TCG smoke procedure are under
 
 The local images ship the [VM flake](vms/flake.nix) and its lock file in
 `/etc/nixos`, with the pinned nixpkgs and editor catalog in the guest store.
-Rebuild with `sudo nixos-rebuild` and the configuration name for the image.
+New builds seed a student-owned Git checkout in `~/nixos-config` on the
+persistent guest disk. On older course images, use the documented steps
+to initialize the checkout. Rebuild from the checkout with
+`nixos-rebuild --elevate=sudo` and the configuration name for the image.
 [Guest rebuild check](vms/README.md#verify-guest-rebuilds)
 Unkernel initializes its system profile on
 persistent storage and uses the selected generation when its `init` is
 available. Otherwise it starts the baked generation.
+
+The source check for the Git seeding service passed. A disposable x86-64
+offline image build was started for the guest check, which remains pending.
+See `.scratch/nixos-config-validation.blGGQa/build.log` and check for
+`image/qemu-x86_64.qcow2` in that directory. If the build needs to be
+resumed, run `nix build path:./vms#qemu-image-offline` with `--out-link`
+pointing to that directory's `image`. Run its `smoke.sh` from the repo
+root to boot a fresh four-vCPU TCG overlay with a dedicated NoCloud seed,
+then check the first-login repository, rebuild, reboot and rollback.
 
 Before the preload-only consolidation, the 2026-12-02 shared-pin standard
 image passed the packaged-flake rebuild, switch, reboot and rollback check on

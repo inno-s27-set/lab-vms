@@ -4,7 +4,8 @@
 
 Give students the same VS Code Remote-SSH workflow on three targets. Build
 downloadable x86-64 and ARM64 NixOS images from one locked flake with Git,
-rootless Docker, Compose, Python, uv, SSH and an editable `/etc/nixos`.
+rootless Docker, Compose, Python, uv, SSH and a student-owned NixOS
+configuration repository.
 Students clone their assigned exercises into a persistent guest home. Use
 four vCPUs per guest and keep host file sharing disabled.
 
@@ -47,9 +48,14 @@ when the pilot starts.
 3. Clone and run a second exercise with a different published port. Reach
    it from the same VS Code connection using the same VM image and firewall
    settings.
-4. On a dedicated VM, verify the student can edit the installed NixOS
-   configuration, test, switch, reboot into the selected generation, and
-   roll back while keeping SSH and exercise data available.
+4. Boot fresh QEMU x86-64, QEMU ARM64 and Unkernel guests on dedicated test
+   disks. At first SSH login, check that `~/nixos-config` is student-owned
+   and has a clean baseline commit containing the packaged flake and lock.
+   As `student`, edit and stage a change, activate it with
+   `nixos-rebuild test --elevate=sudo`, commit it and switch. Reboot into
+   the selected generation, roll back and reboot again. Verify that SSH,
+   the Git commit and exercise data remain available. Repeat in the
+   department pilot with the checkout provided by IT.
    [Rebuild check](vms/README.md#verify-guest-rebuilds)
 
 ## Local QEMU

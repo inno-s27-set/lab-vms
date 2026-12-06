@@ -36,9 +36,11 @@ nix --extra-experimental-features 'nix-command flakes' flake check \
 
 The local images enable `nix-command` and `flakes`. The shared
 [rebuild source list](rebuild/source.nix) selects the VM flake, its lock file,
-an editable `configuration.nix` and the modules to ship in `/etc/nixos`.
-The locked sources are included in the guest Nix store. Use the configuration
-name from the table when rebuilding a guest from one of these images.
+the student-editable `configuration.nix` and the modules to ship in
+`/etc/nixos`. The locked inputs are included in the guest Nix store. At first
+boot, the image seeds a Git repository from the same packaged source in the
+student's persistent home. Use the configuration name from the table when
+rebuilding a guest from one of these images.
 For an older guest, check the installed `/etc/nixos/flake.nix` for its
 configuration name.
 
@@ -86,13 +88,68 @@ Open the checkout in the Remote-SSH window and follow the exercise README.
 Use the VS Code **Ports** panel for the listed application ports. Keep the
 checkout and Docker volumes on the VM's persistent disk.
 
+## Change the NixOS configuration
+
+Open `~/nixos-config` in a VS Code Remote-SSH window. The repository starts
+with a baseline commit containing the flake, `flake.lock` and its local
+modules. Set your Git identity in this repository before your first commit.
+
+```sh
+cd ~/nixos-config
+git config user.name "Your Name"
+git config user.email "your-course-email@example.org"
+```
+
+Edit `configuration.nix`, then stage the change. Run the rebuild as
+`student` with `--elevate=sudo` so that Git and Nix read your checkout as
+its owner and activation uses sudo. Replace `qemu` with `qemu-aarch64` for
+ARM64 QEMU or `unkernel` for Unkernel.
+
+```sh
+git add configuration.nix
+nixos-rebuild test --elevate=sudo --flake .#qemu
+```
+
+Run `git add` on any new module before testing so Nix includes it in the
+flake. Once you've checked the change, commit it and select the new boot
+generation.
+
+```sh
+git commit -m "Describe your NixOS change"
+nixos-rebuild switch --elevate=sudo --flake .#qemu
+```
+
+Keep credentials outside the checkout. The commit history is local to
+your VM.
+
+### Start from an older course image
+
+If your course image has the bundled flake in `/etc/nixos` and no
+`~/nixos-config`, create a student-owned copy. Review the source and the
+staged files for credentials before creating the baseline commit.
+
+```sh
+mkdir -m 0700 ~/nixos-config &&
+  cp -R /etc/nixos/. ~/nixos-config/ &&
+  chmod -R u+rwX ~/nixos-config &&
+  git -C ~/nixos-config init --initial-branch=main
+```
+
+Set your Git identity as above, then run `git add .`, review the staged files
+with `git diff --cached` and run `git commit -m "Record the course configuration"`.
+On an older release, check `nixos-rebuild --help` for the available sudo
+activation option. For a department VM, follow its [provisioning
+instructions](department.md) and use the source path and rebuild command
+supplied by IT.
+
 ## Verify guest rebuilds
 
 Use a fresh dedicated guest with the student administration module, its
 NixOS source on disk, and access to the configured Nix binary cache.
-Connect as `student` and edit `/etc/nixos/configuration.nix` with `sudoedit`.
-Add this setting inside the configuration module to make the change
-observable.
+For a previously built course image, first initialize the checkout using
+the steps above.
+Connect as `student`, check that `~/nixos-config` has a clean working tree
+and one baseline commit, and add this setting inside `configuration.nix`.
 
 ```nix
 environment.etc."rebuild-check".text = "rebuild passed\n";
@@ -104,16 +161,20 @@ for a flake-based department VM. On a non-flake department VM, use
 `sudo nixos-rebuild test` and `sudo nixos-rebuild switch`.
 
 ```sh
-sudo nixos-rebuild test --flake /etc/nixos#qemu
+cd ~/nixos-config
+git add configuration.nix
+nixos-rebuild test --elevate=sudo --flake .#qemu
 cat /etc/rebuild-check
 ```
 
 Check that `/nix/var/nix/profiles/system` still selects the original
-generation. Then run `sudo nixos-rebuild switch --flake /etc/nixos#qemu`
-and check that the profile selects the new generation. After a clean
-restart, reconnect over SSH and verify that
+generation. Commit the edit, then run
+`nixos-rebuild switch --elevate=sudo --flake .#qemu` and check that the
+profile selects the new generation. After a clean restart, reconnect over
+SSH and verify that the commit is still at `HEAD`, the working tree is clean,
 `/run/booted-system` resolves to the new generation, the marker still
 exists, and Docker and any existing exercise data are intact. Run
-`sudo nixos-rebuild switch --rollback --flake /etc/nixos#qemu`, restart
-again, and verify that the original generation boots and the source edits
-remain. On a non-flake department VM, use `sudo nixos-rebuild switch --rollback`.
+`nixos-rebuild switch --rollback --elevate=sudo --flake .#qemu` from the
+checkout, restart again, and verify that the original generation boots and
+the source commit remains at `HEAD`. On a non-flake department VM, use
+`sudo nixos-rebuild switch --rollback`.

@@ -38,8 +38,10 @@ system services, and the Docker/BuildKit crun path. Then run the
 clone-first image booted on x86-64 Linux and passed the desktop Remote-SSH
 edit and terminal probe. [Validation](VALIDATION.md#downloaded-clone-first-artifact-on-2026-12-06-moscow)
 
-The clone-first image enables flakes, ships the editable VM flake in
-`/etc/nixos`, and grants the `student` account sudo inside its dedicated VM.
+The clone-first image enables flakes, seeds a
+[NixOS configuration repository](../README.md#change-the-nixos-configuration)
+in the persistent student home, and grants the `student` account sudo
+inside its dedicated VM.
 At launch the image init reads the generation selected in the persistent
 system profile. The preload is seeded once; an existing student profile is
 left untouched.

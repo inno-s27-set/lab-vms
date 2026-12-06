@@ -1,11 +1,11 @@
 # Course lab status
 
-Updated 2026-12-06 Moscow. See the [remaining work](plan.md) and
+Updated 2026-12-07 Moscow. See the [remaining work](plan.md) and
 [maintainer handoff](handoff.md).
 
 | Target | Latest evidence | Open checks |
 | --- | --- | --- |
-| QEMU/KVM | On 2026-12-05 Moscow, the revised GitHub Actions workflow passed the forced-KVM probe and built and checked the compressed x86-64 disk in 4 min 27 s. A prior local four-vCPU clone exposed all five extensions, passed a desktop Remote-SSH edit and terminal probe, and retained a record and its OpenObserve event across a clean reboot. The preload-only image passed Python hover and profile re-seeding checks. [QEMU validation](vms/qemu/VALIDATION.md) | Repeat outbound Git, registry, PyPI and Nix cache access on other host networks. Repeat desktop forwarding, completion, definition and Markdown checks with the current image. Check first OpenObserve event delivery and shutdown with the stack running after cold Compose startup. |
+| QEMU/KVM | On 2026-12-07 Moscow, a fresh four-vCPU KVM clone of the downloaded x86-64 image passed local Git operations and checkout persistence across reboot. Public GitHub clone and fetch passed with a temporary Git address override after the default resolver failed. Earlier clones passed desktop Remote-SSH edit, terminal and hover checks and retained a record and its OpenObserve event across reboot. [Git evidence](vms/qemu/VALIDATION.md#x86-64-git-on-2026-12-07-moscow) | Repeat outbound Git, registry, PyPI and Nix cache access on other host networks. Repeat desktop forwarding, completion, definition and Markdown checks with the current image. Check first OpenObserve event delivery and shutdown with the stack running after cold Compose startup. |
 | QEMU/HVF on Apple Silicon | On 2026-12-06 Moscow, the downloaded ARM64 candidate booted in QEMU TCG on x86-64 Linux with four guest vCPUs. NoCloud student SSH, rootless Docker, and a student-home test file survived reboot. A fresh VS Code 1.148.0 desktop profile reused the preloaded server and passed the remote edit and integrated terminal probe. [Boot evidence](vms/qemu/VALIDATION.md#downloaded-arm64-artifact-boot-on-2026-12-06-moscow) · [Editor evidence](vms/qemu/VALIDATION.md#arm64-desktop-remote-ssh-on-2026-12-06-moscow) | Verify rebuild and rollback, test a different desktop version, and run the course checks with HVF on physical Apple Silicon. [Plan](plan.md#apple-silicon-image-and-release) |
 | Unkernel | On 2026-12-06 Moscow, the hosted clone-first ARM64 image booted with four vCPUs on x86-64 Linux and passed the desktop VS Code 1.148.0 Remote-SSH edit and terminal probe. The observability Compose retry started with zero cached images and reached both guest HTTP health endpoints in **7 min 21.103 s** with four native ARM64 images. The first PostgreSQL record and its OpenObserve event survived a clean guest restart. [Editor validation](vms/unkernel/VALIDATION.md#downloaded-clone-first-artifact-on-2026-12-06-moscow) · [Compose timings](vms/unkernel/VALIDATION.md#observability-compose-check-on-2026-12-06-moscow) | Keep Unkernel as a reference during the QEMU pilot. Rebuild and rollback, Compose down/up persistence, Docker limit enforcement, editor language and forwarding checks, and laptop memory and platform checks remain open for the clone-first image. [Maintainer notes](handoff.md#unkernel-reference) |
 | Department VMs | The shared student and rebuild modules evaluated together with a sample department configuration. [Provisioning](vms/department.md) | Agree on the platform and access with IT, then run the concurrent pilot on that platform. |
@@ -20,8 +20,8 @@ each checked QCOW2 with a SHA-256 manifest as a 90-day GitHub Actions
 artifact. The images include the pinned VS Code preload. On 2026-12-05
 Moscow, a manual run uploaded both disks, and maintainer downloads passed
 the archive digest, `sha256sum -c` and `qemu-img check`. The artifacts
-expire on 2027-03-05. Student-account download and booting the downloaded
-x86-64 disk remain open.
+expire on 2027-03-05. Both downloaded disks passed NoCloud SSH in local
+QEMU. Student-account download remains open.
 [Download evidence](vms/qemu/VALIDATION.md#release-artifact-download-on-2026-12-05-moscow) ·
 [Procedure](handoff.md#download-and-verify-the-qemu-images)
 
@@ -56,6 +56,23 @@ up an edit to `configuration.nix`. The department's direct module imports
 evaluated with the locked VS Code preload. These were source checks with
 image builds disabled.
 [Rebuild source list](vms/rebuild/source.nix)
+
+The QEMU and Unkernel configurations now include first-boot seeding of a
+student-owned Git repository at `~/nixos-config` from the packaged flake.
+On 2026-12-06 Moscow, the all-systems flake check passed with builds
+disabled. The seed script created a clean baseline commit in a test home.
+The Git checkout reproduced all three system derivations, picked up a
+staged module, and kept local edits and commits when the script ran again.
+Source-check evidence is in `.scratch/nixos-config-validation.blGGQa/check.log`.
+On 2026-12-07 Moscow, the first boot of the current configuration on an
+x86-64 KVM clone seeded a clean, student-owned repository and recognized
+a newly staged NixOS module in offline flake evaluation. The student's
+commit and the observability checkout survived reboot. Activation from
+the checkout, rollback and first boot from a newly assembled image remain
+open.
+[x86-64 guest evidence](vms/qemu/VALIDATION.md#student-configuration-repository)
+[Student workflow](vms/README.md#change-the-nixos-configuration) ·
+[Maintainer handoff](handoff.md#continue-student-nixos-rebuild-validation)
 
 The QEMU flake now builds a 1.63 GiB zlib-compressed QCOW2 with a 20 GiB
 virtual disk. It passed `qemu-img check`. Three fresh KVM boots per image

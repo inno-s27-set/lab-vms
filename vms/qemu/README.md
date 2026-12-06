@@ -4,9 +4,10 @@ The x86-64 QEMU/KVM guest uses UEFI, a 20 GiB virtual disk, **4 vCPUs and
 4 GiB RAM**. Use a host with at least four CPU threads available. The image
 uses the shared [NixOS 26.11 pin](../flake.lock) and sets
 `system.stateVersion = "26.11"` for new guests. It includes rootless Docker,
-Compose and an editable NixOS flake in `/etc/nixos`. The `student` account
-has guest sudo. Each student gets a dedicated VM and clones their exercises
-into its persistent home. [Validation status](VALIDATION.md)
+Compose and a [NixOS configuration repository](../README.md#change-the-nixos-configuration)
+in the persistent student home. The `student` account has guest sudo. Each
+student gets a dedicated VM and clones their exercises into that home.
+[Validation status](VALIDATION.md)
 
 ## Build and provision
 

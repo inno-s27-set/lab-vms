@@ -55,13 +55,18 @@ If the department uses a flake, it can import `nixosModules.student` and
 its existing host configuration. The department selects the nixpkgs input
 for its own systems.
 
-Apply from the administrative account with `nixos-rebuild`. Leave the active
-configuration, its imports and the nixpkgs pin on the guest's persistent
-disk. For a non-flake configuration, use `/etc/nixos/configuration.nix`
-and configure the root Nix search path for the pin. For a flake in
-`/etc/nixos`, give the student its configuration name and use
-`sudo nixos-rebuild switch --flake /etc/nixos#NAME`. Provide console or
-snapshot recovery through IT for changes that disrupt SSH or boot.
+Apply from the administrative account with `nixos-rebuild`. For a dedicated
+student VM, provision a student-owned Git checkout of the approved
+configuration, its local imports and the nixpkgs pin on the guest's
+persistent disk. Keep machine credentials in IT's provisioning system.
+Give the student the checkout path and the command to rebuild from it.
+For a non-flake configuration, configure the root Nix search path for the
+pin and point `nixos-rebuild` at the checked-out module with
+`-I nixos-config="$HOME/nixos-config/configuration.nix"`. For a flake,
+give the student its configuration name. On the course's NixOS release,
+run `nixos-rebuild switch --elevate=sudo --flake "$HOME/nixos-config#NAME"`.
+Provide console or snapshot recovery through IT for changes that disrupt
+SSH or boot.
 
 Verify student SSH access, then run these checks as the student.
 

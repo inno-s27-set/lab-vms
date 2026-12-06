@@ -4,6 +4,50 @@ The current target is x86-64 QEMU/KVM with UEFI, four vCPUs, 4096 MiB RAM
 and a 20 GiB virtual disk. The department hypervisor remains open.
 [Acceptance plan](../../plan.md#local-qemu)
 
+## x86-64 Git on 2026-12-07 Moscow
+
+The downloaded `qemu-x86_64.qcow2` from run `47539018234` passed its
+SHA-256 manifest and `qemu-img check`. QEMU 8.2.2 booted it with KVM,
+UEFI, four vCPUs and 4096 MiB RAM on an Intel i7-1165G7 Linux host. The
+test used a dedicated QCOW2 overlay and NoCloud seed, with host file
+sharing disabled. The first boot and the reboot each reached student
+SSH with the verified host key in **23 s**.
+
+Git 2.56.1 ran as `student` on the guest's ext4 disk. The student
+cloned a test repository, created a branch, staged and committed an edit,
+pushed to a bare repository on the guest, and fetched the branch back.
+The commit matched at both ends, `git fsck --full` passed, and the
+branch, commit and checkout files survived reboot.
+
+With the default QEMU resolver at `10.0.2.3`, the guest could not
+resolve `github.com`. A retry with a host-resolved IPv4 address supplied
+through Git's per-command `http.curloptResolve` cloned the public
+`octocat/Hello-World` repository over HTTPS in **0.893 s**, fetched from
+origin, and passed `git fsck --full`. Course repository access with
+student credentials still needs a test once its URL is available.
+The guest powered off cleanly and the overlay passed `qemu-img check`.
+Logs are in `.scratch/qemu-x86-git.4PA7Cn/`.
+
+### Student configuration repository
+
+A separate four-vCPU KVM overlay of the downloaded image booted the current
+NixOS configuration using `nixos-rebuild boot --elevate=sudo`. The rebuild
+fetched 12 paths from the Nix cache, totaling 1.8 MiB downloaded, using a
+temporary address override for `cache.nixos.org`.
+
+On first login to the updated generation, `~/nixos-config` was writable
+and owned by `student`. Its clean baseline commit matched the source used
+to build the generation, and its flake evaluated offline to the running
+system. The student staged a new NixOS module, verified its setting with
+offline flake evaluation, committed it, and cloned the observability
+exercise from a local Git bundle over the guest SSH connection.
+The clean configuration repository and the exercise checkout survived
+reboot. Both systemd managers reported zero failed units. The guest
+powered off cleanly and the overlay passed `qemu-img check`.
+The checkout activation and rollback sequence and first boot from a newly
+assembled image remain open. Logs are in
+`.scratch/qemu-x86-git.4PA7Cn/updated.1MfKbA/`.
+
 ## Downloaded ARM64 artifact boot on 2026-12-06 Moscow
 
 The downloaded `qemu-aarch64.qcow2` from artifact `15940254117`
@@ -82,9 +126,11 @@ Both archives were downloaded from the run's signed artifact URLs into
 `.scratch/release-artifacts-47539018234/`. Their SHA-256 values matched the
 artifact API digests. `sha256sum -c SHA256SUMS` and `qemu-img check` passed
 for both disks. The runners reported 79 GiB and 99 GiB free at the end of
-the x86-64 and ARM64 jobs. See the [ARM64 boot check](#downloaded-arm64-artifact-boot-on-2026-12-06-moscow).
-Booting the downloaded x86-64 disk, guest rebuild and rollback, and
-downloading with a student account remain open.
+the x86-64 and ARM64 jobs. Both disks subsequently booted.
+[x86-64 boot and Git check](#x86-64-git-on-2026-12-07-moscow) ·
+[ARM64 boot check](#downloaded-arm64-artifact-boot-on-2026-12-06-moscow)
+Guest rebuild and rollback and downloading with a student account remain
+open for these artifacts.
 
 ## Hosted build without KVM on ARM64 on 2026-12-05 Moscow
 
