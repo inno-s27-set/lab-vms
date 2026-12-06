@@ -33,8 +33,28 @@ SSH in 22.4 s on first boot and 23.3 s after reboot. The ARM64 guest took
 143.4 s and 108.3 s. Both runs passed, including checkout persistence,
 clean poweroff and overlay integrity. Logs are in
 `.scratch/qemu-smoke-x86_64.ppa72ejp/` and `.scratch/qemu-smoke-aarch64.m8s7km46/`.
-The first hosted run of the new boot steps remains open.
 [Runner procedure](../../handoff.md#boot-a-qemu-image-and-run-the-checks-automatically)
+
+## Hosted QEMU smoke checks on 2026-12-07 Moscow
+
+The manual workflow ran from `main` at `ef83889` with Nix 2.35.2. Both
+QEMU candidates passed `qemu-img check` before the four-vCPU, 4096 MiB
+boot trials. Build step time includes the integrity check and artifact
+staging. SSH times measure authenticated student SSH with the provisioned
+hostname.
+[Actions run](https://github.com/inno-s27-set/lab-vms/actions/runs/47710224480)
+
+| Guest and accelerator | Runner and image version | Build step | Boot and upload result |
+| --- | --- | ---: | --- |
+| x86-64 KVM | `ubuntu-24.04`, `20261129.29.1` | 4 min 22 s | SSH in 22.3 s on first boot and 23.2 s after reboot. Both smoke passes, checkout persistence and overlay integrity passed before upload. [Job](https://github.com/inno-s27-set/lab-vms/actions/runs/47710224480/job/146273943927) |
+| ARM64 TCG | `ubuntu-24.04-arm`, `20261129.199.1` | 4 min 41 s | QEMU exited before guest boot because `efi-virtio.rom` was missing. Upload was skipped. [Job](https://github.com/inno-s27-set/lab-vms/actions/runs/47710224480/job/146273943668) |
+
+The workflow installs dependencies with `--no-install-recommends`. Ubuntu's
+`ipxe-qemu` package supplies the missing virtio ROM. The Unkernel job on the
+same ARM64 runner image passed `e2fsck -fn` and uploaded its ext4 image.
+Job logs are in `.scratch/actions-smoke-47710224480/`.
+[Ubuntu package files](https://packages.ubuntu.com/noble/all/ipxe-qemu/filelist) ·
+[Unkernel job](https://github.com/inno-s27-set/lab-vms/actions/runs/47710224480/job/146273943923)
 
 ## Automated SSH smoke checks on 2026-12-07 Moscow
 

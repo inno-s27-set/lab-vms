@@ -15,11 +15,18 @@ either QEMU image is uploaded. On 2026-12-07 Moscow, the automation passed
 locally on the downloaded x86-64 image with KVM and TCG and on the downloaded
 ARM64 image with TCG. Each run confirmed four online vCPUs, rootless Docker,
 a changed boot ID and a persistent Git checkout. The shared SSH checks also
-passed across restart on ARM64 Unkernel using the retained launcher. The
-updated workflow's first hosted run and department VM checks remain open.
+passed across restart on ARM64 Unkernel using the retained launcher.
 [QEMU procedure](handoff.md#boot-a-qemu-image-and-run-the-checks-automatically) ·
 [QEMU evidence](vms/qemu/VALIDATION.md#ci-qemu-smoke-runner-on-2026-12-07-moscow) ·
 [Unkernel evidence](vms/unkernel/VALIDATION.md#automated-ssh-smoke-checks-on-2026-12-07-moscow)
+
+On 2026-12-07 Moscow, the first hosted run passed x86-64 KVM boot, SSH
+and checkout persistence across reboot, then uploaded the checked disk.
+The ARM64 QEMU disk passed its integrity check, but QEMU stopped before
+guest boot because the runner lacked `efi-virtio.rom`. The upload gate
+skipped the ARM64 QEMU artifact. The ARM64 Unkernel disk passed its ext4
+check and uploaded. ARM64 TCG and department VM smoke checks remain open.
+[Hosted evidence](vms/qemu/VALIDATION.md#hosted-qemu-smoke-checks-on-2026-12-07-moscow)
 
 The hosted workflow validated disk integrity for the KVM recipe on x86-64
 and the offline recipe on ARM64. The downloaded ARM64 disk passed NoCloud

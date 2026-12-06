@@ -61,10 +61,11 @@ when the pilot starts. Start with the
 
 ## Local QEMU
 
-Verify the boot and SSH smoke steps on the next authorized GitHub Actions
-run. Require a pass before artifact upload on both x86-64 KVM and ARM64
-TCG and record the runner details and timings.
-[CI procedure](handoff.md#qualify-the-github-actions-runners)
+Verify the ARM64 TCG boot and SSH smoke steps with the runner ROM package
+installed on the next authorized GitHub Actions run. Require a pass before
+artifact upload and record the runner details and timings.
+[CI procedure](handoff.md#qualify-the-github-actions-runners) ·
+[First hosted run](vms/qemu/VALIDATION.md#hosted-qemu-smoke-checks-on-2026-12-07-moscow)
 
 On x86-64, repeat outbound Git, registry and Python package access on
 additional supported host networks with the shared-pin image. Include the

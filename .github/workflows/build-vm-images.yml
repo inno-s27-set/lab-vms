@@ -102,7 +102,7 @@ jobs:
           read -r -a packages <<< "$QEMU_PACKAGES"
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            "${packages[@]}" qemu-utils openssh-client xorriso
+            "${packages[@]}" ipxe-qemu qemu-utils openssh-client xorriso
 
       - name: Boot QEMU image and check SSH across reboot
         if: matrix.format == 'qcow2'
