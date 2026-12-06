@@ -10,6 +10,15 @@ Updated 2026-12-07 Moscow. See the [remaining work](plan.md) and
 | Unkernel | On 2026-12-06 Moscow, the hosted clone-first ARM64 image booted with four vCPUs on x86-64 Linux and passed the desktop VS Code 1.148.0 Remote-SSH edit and terminal probe. The observability Compose retry started with zero cached images and reached both guest HTTP health endpoints in **7 min 21.103 s** with four native ARM64 images. The first PostgreSQL record and its OpenObserve event survived a clean guest restart. [Editor validation](vms/unkernel/VALIDATION.md#downloaded-clone-first-artifact-on-2026-12-06-moscow) · [Compose timings](vms/unkernel/VALIDATION.md#observability-compose-check-on-2026-12-06-moscow) | Keep Unkernel as a reference during the QEMU pilot. Rebuild and rollback, Compose down/up persistence, Docker limit enforcement, editor language and forwarding checks, and laptop memory and platform checks remain open for the clone-first image. [Maintainer notes](handoff.md#unkernel-reference) |
 | Department VMs | The shared student and rebuild modules evaluated together with a sample department configuration. [Provisioning](vms/department.md) | Agree on the platform and access with IT, then run the concurrent pilot on that platform. |
 
+On 2026-12-07 Moscow, the shared SSH smoke runner passed before and after
+restart on x86-64 QEMU under TCG and on ARM64 Unkernel. Both runs verified
+four online vCPUs, the target's Docker settings, a changed boot ID and the
+same checkout commit. Live runs of the smoke script on ARM64 QEMU and
+department VMs remain open.
+[Procedure](handoff.md#run-the-vm-smoke-checks) ·
+[QEMU evidence](vms/qemu/VALIDATION.md#automated-ssh-smoke-checks-on-2026-12-07-moscow) ·
+[Unkernel evidence](vms/unkernel/VALIDATION.md#automated-ssh-smoke-checks-on-2026-12-07-moscow)
+
 The hosted workflow validated disk integrity for the KVM recipe on x86-64
 and the offline recipe on ARM64. The downloaded ARM64 disk passed NoCloud
 SSH in local QEMU. Rebuild checks on the offline recipe remain pending.

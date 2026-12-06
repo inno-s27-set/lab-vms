@@ -4,6 +4,19 @@ The current target is x86-64 QEMU/KVM with UEFI, four vCPUs, 4096 MiB RAM
 and a 20 GiB virtual disk. The department hypervisor remains open.
 [Acceptance plan](../../plan.md#local-qemu)
 
+## Automated SSH smoke checks on 2026-12-07 Moscow
+
+The shared smoke runner passed on the x86-64 QCOW2 downloaded from run
+`47539018234`. QEMU 8.2.2 used TCG on Linux with UEFI, four vCPUs,
+4096 MiB RAM, a dedicated overlay and a NoCloud seed. SSH was bound to
+loopback and pinned to the host key fingerprint from the guest console.
+The runner confirmed four online vCPUs, zero failed system units, rootless
+Docker and a working Compose CLI. It reconnected after reboot, observed
+a changed boot ID and confirmed the same Git commit on the persistent
+overlay. The guest powered off cleanly and `qemu-img check` passed. Logs
+are in `.scratch/vm-smoke-qemu.6nLUvh/`.
+[Smoke check procedure](../../handoff.md#run-the-vm-smoke-checks)
+
 ## x86-64 Git on 2026-12-07 Moscow
 
 The downloaded `qemu-x86_64.qcow2` from run `47539018234` passed its

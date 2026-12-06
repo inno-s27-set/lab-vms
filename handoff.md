@@ -10,6 +10,39 @@ The current recipes ship the pinned VS Code Server, Remote-SSH bootstrap
 and five course extensions. `vms/vscode/preload.nix` defines the shared pin
 and seed service.
 
+## Run the VM smoke checks
+
+Boot a dedicated test guest and verify its SSH host fingerprint using the
+[VM access instructions](vms/README.md#connect-from-vs-code). From the
+repository root, run the smoke check against the student SSH destination
+with a key that can authenticate without prompting. Set `--arch aarch64`
+for ARM64 QEMU. For a department guest, use `--target department` and its
+expected architecture. The Unkernel example uses the `suite` directory
+from the [Unkernel launch instructions](vms/unkernel/README.md#build-the-clone-first-unkernel-image).
+
+```sh
+python3 tests/smoke.py --target qemu --arch x86_64 --wait 90 qemu-local
+python3 tests/smoke.py --target unkernel --wait 120 \
+  -F "$suite/instance/ssh_config" unkernel-lab
+```
+
+The runner checks student SSH access, architecture, four online vCPUs,
+common VM shared-folder filesystems, failed system units, Git, Python, uv,
+Docker and Compose. It expects rootless Docker on QEMU and department VMs,
+and the `lab-crun` default runtime on Unkernel. Confirm host file sharing
+is disabled in the launch or hypervisor configuration as well.
+
+To check a checkout across a restart, include `--checkout observability`
+and save the printed boot ID and checkout commit. Reboot the test guest
+using its target instructions, then run the check again with the same
+`--checkout`, `--after-boot-id` set to the earlier boot ID,
+and `--expect-commit` set to the earlier commit. `--wait` retries transient
+SSH failures, including stalled attempts, and waits for a changed boot ID
+when requested. Keep any saved output under `.scratch/` and require
+`PASS: VM smoke checks` and a zero exit status. Continue with the full
+[shared acceptance test](plan.md#shared-acceptance-test) for the desktop
+editor, exercise services and volumes.
+
 ## Qualify the GitHub Actions runners
 
 The [Build VM images](.github/workflows/build-vm-images.yml) workflow runs

@@ -4,6 +4,18 @@ See the [course plan](../../plan.md#apple-silicon-image-and-release) for the
 ARM64 QEMU pilot and the [maintainer handoff](../../handoff.md#unkernel-reference)
 for repeating the Unkernel checks.
 
+## Automated SSH smoke checks on 2026-12-07 Moscow
+
+The shared runner passed on the downloaded ARM64 clone-first image with
+Node.js 25.9.0 on x86-64 Linux, four guest vCPUs and 3072 MiB of guest RAM.
+The test used a dedicated data disk and the launcher's pinned SSH config.
+The runner confirmed four online vCPUs, zero failed system units, the
+`lab-crun` default runtime and a working Compose CLI. After a clean
+shutdown and relaunch, it observed a changed boot ID and the same commit
+in the test checkout. The final shutdown reported clean and released the
+instance lock. Logs are in `.scratch/vm-smoke-unkernel.7yqcrO/`.
+[Smoke check procedure](../../handoff.md#run-the-vm-smoke-checks)
+
 ## Downloaded clone-first artifact on 2026-12-06 Moscow
 
 The `ubuntu-24.04-arm` job at commit `75a51a6` uploaded

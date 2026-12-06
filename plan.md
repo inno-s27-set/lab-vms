@@ -29,7 +29,8 @@ them from inside each VM.
 
 Use this checklist for fresh clone-first guests. The target sections below
 track the remaining checks. Repeat the checklist on an IT-provisioned VM
-when the pilot starts.
+when the pilot starts. Start with the
+[automated SSH smoke checks](handoff.md#run-the-vm-smoke-checks).
 
 1. Confirm host file sharing is disabled in the VM launch or hypervisor
    configuration. Start a fresh VM and use `findmnt` inside the guest to
