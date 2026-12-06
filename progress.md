@@ -112,3 +112,16 @@ Git URL and student-account access are pending.
 [Exercise source](exercises/observability/README.md) ·
 [QEMU validation](vms/qemu/VALIDATION.md#observability-toolchain-on-2026-12-03-moscow) ·
 [Unkernel validation](vms/unkernel/VALIDATION.md#observability-compose-check-on-2026-12-06-moscow)
+
+On 2026-12-07 Moscow, the observability app switched to a uv builder and a
+non-root runtime. The venv stays at `/opt/venv` so the Compose source mount
+at `/app` can support live reload. On x86-64 Linux, Docker built the image
+with uv 0.13.13. The runtime imported the native dependencies as a non-root
+user without uv installed, and a source-only rebuild reused the dependency
+layer. The lock check and four app tests passed in the exercise dev shell.
+An isolated host Compose run passed HTTP health checks, reloaded an edit
+to `main.py`, and saved and read a PostgreSQL record through Caddy.
+OpenObserve accepted the app's event. The app log is in
+`.scratch/observability-multistage.agmPYi/app.log`. The new image still needs
+a guest run on the course targets.
+[App Dockerfile](exercises/observability/app/Dockerfile)
