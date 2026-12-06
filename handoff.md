@@ -12,7 +12,7 @@ and seed service.
 
 ## Qualify the GitHub Actions runners
 
-The [Build QEMU images](.github/workflows/build-qemu-images.yml) workflow runs
+The [Build VM images](.github/workflows/build-vm-images.yml) workflow runs
 from the tagged source when a GitHub release is published. Use **Run workflow**
 to build downloadable candidates from a branch or tag before release. The
 workflow selects a native package on each runner.
@@ -29,14 +29,16 @@ workflow selects a native package on each runner.
   `systemd-repart` and `qemu-img` to assemble the disk. The first-boot
   service initializes the writable VS Code profile from the bundled copy.
   A KVM-capable ARM64 Linux builder can still build `qemu-image`.
-- Both jobs run `qemu-img check` and record build time, compressed bytes,
-  SHA-256 and remaining disk space. Keep the runner label and image version,
-  Nix version and build log for each result. Each successful job uploads its
-  unbooted disk and `SHA256SUMS`.
+- A separate `ubuntu-24.04-arm` job builds `node-unkernel-image` and runs
+  a read-only `e2fsck` check on the raw ext4 root image.
+- Both QEMU jobs run `qemu-img check`. All three jobs record build time,
+  image size, SHA-256 and remaining disk space. Keep the runner label and
+  image version, Nix version and build log for each result. Each successful
+  job uploads its unbooted image and `SHA256SUMS`.
 
 ### Download and verify the QEMU images
 
-Open the [Build QEMU images runs](https://github.com/inno-s27-set/lab-vms/actions/workflows/build-qemu-images.yml),
+Open the [Build VM images runs](https://github.com/inno-s27-set/lab-vms/actions/workflows/build-vm-images.yml),
 select the successful run for the desired tag or branch, and choose
 `qemu-x86_64` or `qemu-aarch64` under **Artifacts**. Sign in with an account
 that has read access to the repository. The upload requests 90 days, the
@@ -165,12 +167,30 @@ save the failing check and repeat with the temporary IPv4 relay.
 ## Node Unkernel reference
 
 Keep the retained prototype and its evidence while the ARM64 QEMU pilot is
-in progress. If the course returns to the Unkernel path, build and stage
-the [clone-first Node image](vms/unkernel/README.md#build-the-clone-first-node-unkernel-image)
-on an ARM64 builder. On a dedicated instance, verify profile initialization,
+in progress. Download the clone-first root image from a successful
+[Build VM images run](#qualify-the-github-actions-runners) or
+[build it locally on ARM64](vms/unkernel/README.md#build-the-clone-first-node-unkernel-image).
+On a dedicated instance, verify profile initialization,
 switch, reboot and rollback, pinned SSH, persistent data and Compose with
 the crun adapter. Use a separate disposable instance to check fallback when
 the system profile is missing.
+
+### Download and verify the Unkernel root image
+
+Replace `RUN_ID` with the numeric ID of the desired successful run.
+
+```sh
+mkdir -p .scratch
+image_dir=$(mktemp -d .scratch/unkernel-download.XXXXXX)
+gh run download RUN_ID --repo inno-s27-set/lab-vms \
+  --name node-unkernel-aarch64 --dir "$image_dir" &&
+  (cd "$image_dir" && sha256sum -c SHA256SUMS && e2fsck -fn node-unkernel-aarch64.ext4)
+```
+
+After verification, pass `"$image_dir/node-unkernel-aarch64.ext4"` as
+`--root-image` in the [four-vCPU staging procedure](vms/unkernel/README.md#build-the-clone-first-node-unkernel-image).
+The staging script still uses the retained bundle for the launcher, kernel,
+base initramfs and data seed.
 
 ### Repeat the ARM64 editor diagnostics
 

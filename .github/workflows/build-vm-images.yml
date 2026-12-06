@@ -1,4 +1,4 @@
-name: Build QEMU images
+name: Build VM images
 
 on:
   workflow_dispatch:
@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build:
-    name: ${{ matrix.architecture }} on ${{ matrix.runner }}
+    name: ${{ matrix.artifact }} on ${{ matrix.runner }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
     strategy:
@@ -20,13 +20,28 @@ jobs:
           - runner: ubuntu-24.04
             architecture: x86_64
             package: qemu-image
+            artifact: qemu-x86_64
+            format: qcow2
+            compression: 0
             kvm: true
           - runner: ubuntu-24.04-arm
             architecture: aarch64
             package: qemu-image-offline
+            artifact: qemu-aarch64
+            format: qcow2
+            compression: 0
+            kvm: false
+          - runner: ubuntu-24.04-arm
+            architecture: aarch64
+            package: node-unkernel-image
+            artifact: node-unkernel-aarch64
+            format: ext4
+            compression: 1
             kvm: false
     env:
+      ARTIFACT_NAME: ${{ matrix.artifact }}
       BUILD_ARCH: ${{ matrix.architecture }}
+      IMAGE_FORMAT: ${{ matrix.format }}
       IMAGE_PACKAGE: ${{ matrix.package }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -41,41 +56,51 @@ jobs:
         if: matrix.kvm
         run: bash handoff/probe-actions-kvm.sh
 
-      - name: Build and check compressed QCOW2
+      - name: Build and check disk image
         shell: bash
         run: |
           test "$(uname -m)" = "$BUILD_ARCH"
           started=$SECONDS
           nix build --no-write-lock-file -L --builders '' \
             "path:./vms#packages.${BUILD_ARCH}-linux.${IMAGE_PACKAGE}" \
-            --out-link "$RUNNER_TEMP/lab-qemu-image"
+            --out-link "$RUNNER_TEMP/lab-image"
           elapsed=$((SECONDS - started))
-          image_name="qemu-${BUILD_ARCH}.qcow2"
-          image="$RUNNER_TEMP/lab-qemu-image/$image_name"
-          nix shell --no-write-lock-file --inputs-from path:./vms nixpkgs#qemu-utils \
-            --command qemu-img check -f qcow2 "$image"
+          image_name="$ARTIFACT_NAME.$IMAGE_FORMAT"
+          case "$IMAGE_FORMAT" in
+            qcow2)
+              image="$RUNNER_TEMP/lab-image/$image_name"
+              nix shell --no-write-lock-file --inputs-from path:./vms nixpkgs#qemu-utils \
+                --command qemu-img check -f qcow2 "$image"
+              ;;
+            ext4)
+              image="$RUNNER_TEMP/lab-image"
+              nix shell --no-write-lock-file --inputs-from path:./vms nixpkgs#e2fsprogs \
+                --command e2fsck -fn "$image"
+              ;;
+            *) printf 'Unsupported image format: %s\n' "$IMAGE_FORMAT" >&2; exit 1 ;;
+          esac
 
-          artifact_dir="$RUNNER_TEMP/qemu-artifact"
+          artifact_dir="$RUNNER_TEMP/image-artifact"
           mkdir -p "$artifact_dir"
-          cp -- "$image" "$artifact_dir/"
+          cp --sparse=always -- "$image" "$artifact_dir/$image_name"
           cd "$artifact_dir"
           checksum=$(sha256sum "$image_name")
           printf '%s\n' "$checksum" > SHA256SUMS
           {
             printf 'Built and checked %s.\n\n' "$image_name"
-            printf 'Build time | Compressed size | SHA-256\n--- | --- | ---\n'
+            printf 'Build time | Image size | SHA-256\n--- | --- | ---\n'
             printf '%s s | %s bytes | %s\n' "$elapsed" "$(stat -c %s "$image_name")" "${checksum%% *}"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload checked QCOW2 and checksum
+      - name: Upload checked image and checksum
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: qemu-${{ matrix.architecture }}
+          name: ${{ matrix.artifact }}
           path: |
-            ${{ runner.temp }}/qemu-artifact/qemu-${{ matrix.architecture }}.qcow2
-            ${{ runner.temp }}/qemu-artifact/SHA256SUMS
+            ${{ runner.temp }}/image-artifact/${{ matrix.artifact }}.${{ matrix.format }}
+            ${{ runner.temp }}/image-artifact/SHA256SUMS
           if-no-files-found: error
-          compression-level: 0
+          compression-level: ${{ matrix.compression }}
           overwrite: true
           # 90 days is the maximum retention for public repositories.
           retention-days: 90

@@ -127,7 +127,7 @@ recipe installs the guest closure and generation 1 with `nixos-install`,
 then assembles a 20 GiB GPT disk from FAT and ext4 filesystem images.
 The existing first-boot service copies the bundled VS Code profile into
 the student home. [Recipe](offline-image.nix) ·
-[Workflow](../../.github/workflows/build-qemu-images.yml)
+[Workflow](../../.github/workflows/build-vm-images.yml)
 
 - The offline all-systems flake evaluation and workflow lint passed.
   The ARM64 derivation targets `aarch64-linux`, includes
