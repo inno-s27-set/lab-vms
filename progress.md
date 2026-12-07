@@ -3,26 +3,23 @@
 Updated 2026-12-07 Moscow. See the [remaining work](plan.md) and
 [maintainer handoff](handoff.md).
 
-### CI checks in the working tree on 2026-12-07 Moscow
+### QEMU CI checks on 2026-12-07 Moscow
 
-The existing image workflow now has a source-check job for PRs and checks
-the writable VS Code profile against the built preload on both QEMU guests.
-The opt-in x86-64 `vscode` run starts Compose inside the guest, creates a
-PostgreSQL record, finds its OpenObserve event, and verifies both after
-reboot. It opens pinned desktop VS Code under Xvfb with guest outbound
-networking restricted, exercises Remote-SSH editing and language features,
-and requests both Compose health endpoints through VS Code's port forwards.
-The `integration` input additionally exercises Compose down/up and a
-student NixOS rebuild and rollback on its own disposable overlay.
+For manual image builds and release builds, both QEMU jobs are configured to
+run the student-shell and writable VS Code preload checks, the desktop
+Remote-SSH course probe, and the Compose persistence and NixOS rebuild and
+rollback checks before image upload. The x86-64 job uses KVM and the ARM64 job
+uses TCG. Each uses a pinned Linux desktop build for its architecture and
+uploads its own editor report. Pull requests run the source checks.
 [Workflow](.github/workflows/build-vm-images.yml) ·
-[Handoff](handoff.md#run-the-optional-qemu-integration-checks)
+[Handoff](handoff.md#run-the-qemu-ci-checks)
 
 Local workflow lint, shell and probe syntax, Compose rendering, the Python
 lock check, and four app unit tests passed. The sandbox blocked the local
 Nix daemon and the initial QEMU loopback listener. With loopback access,
 a fresh x86-64 KVM overlay passed pinned SSH, rootless Docker, and the
-writable VS Code preload and checkout checks across reboot. The revised
-workflow's hosted runs remain pending.
+writable VS Code preload and checkout checks across reboot. Hosted results
+for the full workflow remain pending on both runners.
 [Local preload evidence](vms/qemu/VALIDATION.md#ci-preload-check-on-2026-12-07-moscow)
 
 The x86-64 KVM integration run on the verified image from CI run

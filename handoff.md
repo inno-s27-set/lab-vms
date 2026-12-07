@@ -175,12 +175,13 @@ workflow selects a native package on each runner.
   for each result. Each successful job uploads its unbooted image and
   `SHA256SUMS`.
 
-### Run the optional QEMU integration checks
+### Run the QEMU CI checks
 
-In **Build VM images → Run workflow**, select `vscode` for an x86-64
-desktop test and `integration` for Compose down/up and student rebuild
-rollback. Both use a fresh overlay with four vCPUs and loopback-only SSH.
-The workflow uses the checked-in observability exercise as its fixture.
+Use **Build VM images → Run workflow** to run the full suite on x86-64 KVM
+and ARM64 TCG. The desktop Remote-SSH and Compose persistence, student
+rebuild, and rollback checks run before image upload on every manual or
+release build. Each suite uses a fresh overlay with four vCPUs and
+loopback-only SSH. The checked-in observability exercise is the fixture.
 
 The desktop test starts the exercise with `docker compose up --build`
 inside the VM. It creates a record and searches for its matching
@@ -190,23 +191,25 @@ existing server installation, a remote edit, the four running services in
 the integrated terminal, and the course language checks. It requests
 `/health` from the app and `/healthz` from OpenObserve through VS Code's
 forwarded ports 8080 and 5080. On GitHub, inspect the
-`qemu-x86_64-vscode-report` artifact for a fresh `passed: true` report and
-both successful forwards. The runner keeps the SSH keys and raw logs in
-its disposable trial directory.
+`qemu-x86_64-vscode-report` and `qemu-aarch64-vscode-report` artifacts for
+`passed: true` and both successful forwards. The runner keeps the SSH keys
+and raw logs in its disposable trial directory.
 
-To reproduce from the repository root, use a current, checksum-verified
-x86-64 image. Set `image` to its path and `code` to the matching desktop's
-`bin/code`. Use `--accel tcg` on a Linux host without KVM. The guest needs
-network access during exercise setup and the separate rebuild test.
+To reproduce from the repository root, set `image` to a current,
+checksum-verified image and `code` to the pinned desktop's `bin/code` for
+the Linux host. Use `arch=aarch64 config=qemu-aarch64 accel=tcg` for the
+ARM64 image and `accel=tcg` for x86-64 without KVM. The guest needs network
+access during exercise setup and the separate rebuild test.
 
 ```sh
+arch=x86_64 config=qemu accel=kvm
 preload=$(nix build --no-write-lock-file --no-link --print-out-paths \
-  path:./vms#nixosConfigurations.qemu.config.system.build.labVscodePreload.source)
-python3 -Bu tests/qemu-smoke.py --arch x86_64 --accel kvm --port 24220 \
+  "path:./vms#nixosConfigurations.$config.config.system.build.labVscodePreload.source")
+python3 -Bu tests/qemu-smoke.py --arch "$arch" --accel "$accel" --port 24220 \
   --image "$image" --student-shell --vscode-preload "$preload"
-xvfb-run -a python3 -Bu tests/qemu-smoke.py --arch x86_64 --accel kvm \
+xvfb-run -a python3 -Bu tests/qemu-smoke.py --arch "$arch" --accel "$accel" \
   --image "$image" --code "$code" --vscode-preload "$preload"
-python3 -Bu tests/qemu-smoke.py --arch x86_64 --accel kvm \
+python3 -Bu tests/qemu-smoke.py --arch "$arch" --accel "$accel" \
   --image "$image" --integration
 ```
 

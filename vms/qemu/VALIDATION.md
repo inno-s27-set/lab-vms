@@ -24,7 +24,7 @@ passed after power-off. The offline base SHA-256 was
 
 Local evidence is in `.scratch/qemu-smoke-x86_64.9preufmn/` (TCG) and
 `.scratch/qemu-smoke-x86_64.ggq8m3t_/` (KVM).
-[CI continuation](../../handoff.md#run-the-optional-qemu-integration-checks)
+[CI continuation](../../handoff.md#run-the-qemu-ci-checks)
 
 ## Compose persistence and rebuild on 2026-12-07 Moscow
 
