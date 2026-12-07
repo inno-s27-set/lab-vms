@@ -4,6 +4,8 @@ const {stripVTControlCharacters} = require('node:util');
 const vscode = require('vscode');
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
+const TERMINAL_COMMAND_TIMEOUT_MS = 180_000;
+
 async function checkTerminal(root, expectedArch, requireCompose, observations, save, within) {
   const output = vscode.Uri.joinPath(root, '.editor-terminal-probe');
   await within(vscode.workspace.fs.delete(output), 'Remove previous terminal marker').catch(error => {
@@ -12,17 +14,26 @@ async function checkTerminal(root, expectedArch, requireCompose, observations, s
 
   const terminal = vscode.window.createTerminal({name: 'Course VM probe', cwd: root});
   const listeners = [];
+  let closeTerminal;
   const closed = new Promise((_, reject) => {
-    listeners.push(vscode.window.onDidCloseTerminal(closedTerminal => {
-      if (closedTerminal !== terminal) return;
-      observations.terminalExit = terminal.exitStatus;
-      reject(new Error('Integrated terminal closed during the probe'));
-    }));
+    closeTerminal = reject;
   });
+  // Keep the probe's own report when the terminal closes, and never let the
+  // rejection surface after another signal has already settled the race.
+  closed.catch(() => {});
+  const listen = listener => {
+    listeners.push(listener);
+    return listener;
+  };
+  listen(vscode.window.onDidCloseTerminal(closedTerminal => {
+    if (closedTerminal !== terminal) return;
+    observations.terminalExit = terminal.exitStatus;
+    closeTerminal(new Error('Integrated terminal closed during the probe'));
+  }));
   let commandOutput = '';
   try {
     const ready = new Promise(resolve => {
-      listeners.push(vscode.window.onDidChangeTerminalShellIntegration(event => {
+      listen(vscode.window.onDidChangeTerminalShellIntegration(event => {
         if (event.terminal === terminal) resolve(event.shellIntegration);
       }));
       if (terminal.shellIntegration) resolve(terminal.shellIntegration);
@@ -41,7 +52,7 @@ async function checkTerminal(root, expectedArch, requireCompose, observations, s
     const command = `pwd && test "$PWD" = ${workspace} && python3 -c '${terminalCheck}' > .editor-terminal-probe`;
     let execution;
     const finished = new Promise(resolve => {
-      listeners.push(vscode.window.onDidEndTerminalShellExecution(event => {
+      listen(vscode.window.onDidEndTerminalShellExecution(event => {
         if (event.terminal === terminal && event.execution === execution) resolve(event.exitCode);
       }));
     });
@@ -49,11 +60,19 @@ async function checkTerminal(root, expectedArch, requireCompose, observations, s
     const capture = (async () => {
       for await (const chunk of execution.read()) commandOutput = (commandOutput + chunk).slice(-4096);
     })();
-    save({stage: 'waiting-for-terminal-command'});
-    const [exitCode] = await within(Promise.race([Promise.all([finished, capture]), closed]),
-      'Integrated terminal command completion');
+    save({stage: 'waiting-for-terminal-command', terminalCommandTimeoutMs: TERMINAL_COMMAND_TIMEOUT_MS});
+    // The exit event is the primary signal, but shell integration only reports
+    // it once the shell emits its prompt-end sequence after the command. A slow
+    // guest, or zsh editing or discarding the command before it runs, can leave
+    // it pending forever, so the end of the output stream is accepted instead
+    // and the marker written by the command remains the assertion.
+    const exitCode = await within(
+      Promise.race([Promise.race([finished, capture]), closed]),
+      'Integrated terminal command completion', TERMINAL_COMMAND_TIMEOUT_MS);
     observations.terminalCommandExitCode = exitCode ?? null;
-    assert.equal(exitCode, 0, `Integrated terminal command exited with status ${exitCode ?? 'unknown'}`);
+    if (exitCode !== undefined) {
+      assert.equal(exitCode, 0, `Integrated terminal command exited with status ${exitCode}`);
+    }
 
     save({stage: 'reading-terminal-marker'});
     const marker = Buffer.from(await within(vscode.workspace.fs.readFile(output), 'Read terminal marker', 10_000))
