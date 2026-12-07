@@ -1,12 +1,78 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const {stripVTControlCharacters} = require('node:util');
 const vscode = require('vscode');
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+async function checkTerminal(root, expectedArch, requireCompose, observations, save, within) {
+  const output = vscode.Uri.joinPath(root, '.editor-terminal-probe');
+  await within(vscode.workspace.fs.delete(output), 'Remove previous terminal marker').catch(error => {
+    if (error.code !== 'FileNotFound') throw error;
+  });
+
+  const terminal = vscode.window.createTerminal({name: 'Course VM probe', cwd: root});
+  const listeners = [];
+  const closed = new Promise((_, reject) => {
+    listeners.push(vscode.window.onDidCloseTerminal(closedTerminal => {
+      if (closedTerminal !== terminal) return;
+      observations.terminalExit = terminal.exitStatus;
+      reject(new Error('Integrated terminal closed during the probe'));
+    }));
+  });
+  let commandOutput = '';
+  try {
+    const ready = new Promise(resolve => {
+      listeners.push(vscode.window.onDidChangeTerminalShellIntegration(event => {
+        if (event.terminal === terminal) resolve(event.shellIntegration);
+      }));
+      if (terminal.shellIntegration) resolve(terminal.shellIntegration);
+    });
+    terminal.show();
+    save({stage: 'waiting-for-terminal-shell', composeRequired: requireCompose});
+    const integration = await within(Promise.race([ready, closed]), 'Integrated terminal shell integration', 180_000);
+
+    const terminalCheck = requireCompose
+      ? 'import platform, subprocess; '
+        + 'services=subprocess.check_output(["docker", "compose", "ps", "--status", "running", "--services"], text=True).splitlines(); '
+        + 'assert set(services) == {"app", "caddy", "postgres", "openobserve"}, services; '
+        + 'print("editor-terminal-ok", platform.machine(), "compose-ok")'
+      : 'import platform; print("editor-terminal-ok", platform.machine())';
+    const workspace = "'" + root.path.replaceAll("'", "'\\''") + "'";
+    const command = `pwd && test "$PWD" = ${workspace} && python3 -c '${terminalCheck}' > .editor-terminal-probe`;
+    let execution;
+    const finished = new Promise(resolve => {
+      listeners.push(vscode.window.onDidEndTerminalShellExecution(event => {
+        if (event.terminal === terminal && event.execution === execution) resolve(event.exitCode);
+      }));
+    });
+    execution = integration.executeCommand(command);
+    const capture = (async () => {
+      for await (const chunk of execution.read()) commandOutput = (commandOutput + chunk).slice(-4096);
+    })();
+    save({stage: 'waiting-for-terminal-command'});
+    const [exitCode] = await within(Promise.race([Promise.all([finished, capture]), closed]),
+      'Integrated terminal command completion');
+    observations.terminalCommandExitCode = exitCode ?? null;
+    assert.equal(exitCode, 0, `Integrated terminal command exited with status ${exitCode ?? 'unknown'}`);
+
+    save({stage: 'reading-terminal-marker'});
+    const marker = Buffer.from(await within(vscode.workspace.fs.readFile(output), 'Read terminal marker', 10_000))
+      .toString().trim();
+    assert.equal(marker, `editor-terminal-ok ${expectedArch}${requireCompose ? ' compose-ok' : ''}`);
+    observations.terminal = true;
+    observations.compose = requireCompose;
+  } finally {
+    observations.terminalOutput = stripVTControlCharacters(commandOutput).trim();
+    for (const listener of listeners) listener.dispose();
+    terminal.dispose();
+  }
+}
 
 exports.run = async () => {
   const report = process.env.UNKERNEL_LAB_VSCODE_REPORT || '/tmp/unkernel-lab-vscode/result.json';
   const observations = {};
   const started = Date.now();
+  let stage;
   const within = (operation, label, milliseconds = 60_000) => {
     let timer;
     return Promise.race([
@@ -17,6 +83,7 @@ exports.run = async () => {
     ]).finally(() => clearTimeout(timer));
   };
   const save = extra => {
+    stage = extra.stage;
     fs.writeFileSync(report + '.tmp', JSON.stringify({startedAt: new Date(started).toISOString(),
       seconds: (Date.now() - started) / 1000,
       ...observations, ...extra}, null, 2));
@@ -78,53 +145,18 @@ exports.run = async () => {
     assert.ok(saved.includes(marker));
     observations.edit = true;
     save({stage: 'remote-edit-saved'});
-    const output = vscode.Uri.joinPath(root, '.editor-terminal-probe');
-    await within(vscode.workspace.fs.delete(output), 'Remove previous terminal marker').catch(error => {
-      if (error.code !== 'FileNotFound') throw error;
-    });
-    const terminal = vscode.window.createTerminal({name: 'Course VM probe', cwd: root});
-    terminal.show();
     // The full acceptance check also requires the four-service Compose stack.
     // Set UNKERNEL_LAB_VSCODE_COMPOSE=1 for that run; the lighter default still
     // proves that the integrated terminal executes a real guest command.
     const requireCompose = course || process.env.UNKERNEL_LAB_VSCODE_COMPOSE === '1';
-    const terminalCheck = requireCompose
-      ? 'import platform, subprocess; '
-        + 'services=subprocess.check_output(["docker", "compose", "ps", "--status", "running", "--services"], text=True).splitlines(); '
-        + 'assert set(services) == {"app", "caddy", "postgres", "openobserve"}, services; '
-        + 'print("editor-terminal-ok", platform.machine(), "compose-ok")'
-      : 'import platform; print("editor-terminal-ok", platform.machine())';
-    const expected = `editor-terminal-ok ${expectedArch}${requireCompose ? ' compose-ok' : ''}`;
-    const writeMarker = "python3 -c '" + terminalCheck + "' > .editor-terminal-probe";
-    terminal.sendText(writeMarker, true);
-    observations.terminalCommand = terminalCheck.slice(0, 120);
-    save({stage: 'terminal-command-sent', composeRequired: requireCompose});
-    const terminalDeadline = Date.now() + 180_000;
-    for (;;) {
-      let marker = '';
-      try {
-        marker = Buffer.from(await within(vscode.workspace.fs.readFile(output), 'Read terminal marker', 10_000)).toString().trim();
-        assert.equal(marker, expected);
-        break;
-      } catch (error) {
-        if (Date.now() >= terminalDeadline) {
-          observations.terminalMarker = marker;
-          throw error;
-        }
-        save({stage: 'waiting-for-terminal', terminalMarker: marker, lastError: String(error)});
-        await delay(1000);
-      }
-    }
-    observations.terminal = true;
-    observations.compose = requireCompose;
+    await checkTerminal(root, expectedArch, requireCompose, observations, save, within);
     if (course) {
       const {checkCourse} = require('./course.cjs');
       await checkCourse(root, document, observations, save, within);
     }
     save({passed: true, stage: 'complete'});
-    terminal.dispose();
   } catch (error) {
-    save({passed: false, stage: 'failed', error: String(error.stack || error)});
+    save({passed: false, stage: 'failed', failedStage: stage, error: String(error.stack || error)});
     throw error;
   } finally {
     if (process.env.UNKERNEL_LAB_VSCODE_CLOSE === '1') {

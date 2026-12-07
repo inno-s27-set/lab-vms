@@ -112,7 +112,8 @@ def check_editor(cli, trial, arch, destination):
                     raise RuntimeError(f"VS Code exited before a final probe report. See {trial}")
                 time.sleep(2)
             if report.get("passed") is not True:
-                raise RuntimeError(f"VS Code probe failed at {report.get('stage', 'startup')}: "
+                stage = report.get("failedStage", report.get("stage", "startup"))
+                raise RuntimeError(f"VS Code probe failed at {stage}: "
                                    f"{report.get('error', 'no passing report before the deadline')}")
             hover = report.get("hover", {}).get("results", [])
             forwards = report.get("forwards", {})
