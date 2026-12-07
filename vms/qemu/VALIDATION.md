@@ -4,6 +4,31 @@ The current target is x86-64 QEMU/KVM with UEFI, four vCPUs, 4096 MiB RAM
 and a 20 GiB virtual disk. The department hypervisor remains open.
 [Acceptance plan](../../plan.md#local-qemu)
 
+## Hosted student shell checks on 2026-12-07 Moscow
+
+The manual run on `ci/student-shell-227c1d9` built commit `227c1d9`.
+Both base images passed `qemu-img check`. The runner booted each candidate
+with UEFI, four vCPUs, 4096 MiB RAM, a fresh overlay and NoCloud seed. SSH
+used the guest host key verified from the serial console. The table measures
+QEMU launch to authenticated student SSH on each boot. The ARM64 runner
+installed `ipxe-qemu` before launching QEMU.
+[Actions run](https://github.com/inno-s27-set/lab-vms/actions/runs/47844687687)
+
+| Guest and accelerator | Runner image version | First SSH | SSH after reboot |
+| --- | --- | ---: | ---: |
+| x86-64 KVM | `ubuntu-24.04`, `20261129.29.1` | 22.3 s | 23.2 s |
+| ARM64 TCG | `ubuntu-24.04-arm`, `20261129.199.1` | 141.6 s | 111.5 s |
+
+Both guests passed quiet non-interactive SSH, interactive Zsh and Starship,
+Git and Nix completions, and history across reconnect and reboot. The
+customized `.zshrc` retained its contents, owner and mode after reapplying
+tmpfiles and rebooting. The shared SSH checks and Git checkout persistence
+passed, both guests powered off cleanly, and both overlays passed
+`qemu-img check`. The workflow uploaded both QCOW2 images and their SHA-256
+manifests. The ARM64 Unkernel job passed its ext4 integrity check and
+uploaded its image. GitHub lists 2027-02-05 as the expiration date for all
+three artifacts. Job logs are under `.scratch/actions-smoke-47844687687/`.
+
 ## Student shell build attempts on 2026-12-07 Moscow
 
 The corrected x86-64 offline build installed the pinned guest closure and

@@ -82,11 +82,12 @@ these logs, artifact paths and host processes before starting another run.
 | --- | --- |
 | x86-64 offline QEMU | `build-x86-retry.log` reached raw disk assembly. Expected image is `qemu-image/qemu-x86_64.qcow2` in the run directory. A probe was queued on port 24223. Check `image-x86-check.log`, `image-x86-sha256.txt` and `guest-x86.log`. |
 | ARM64 QEMU and Unkernel builds | `build-arm.log` records the restarted TCG builder on port 24224. The dedicated builder directory is `.scratch/student-shell-arm-resume.o5nyt54r/`. Look for `Verified` entries for `qemu-aarch64.qcow2` and `unkernel-root.ext4` there before using the transferred files. |
-| ARM64 guest probes | Probes were queued after checksum verification. Check `image-arm-check.log`, `guest-arm.log` and `guest-unkernel.log` in the run directory. QEMU uses port 24225 and Unkernel uses 2222. |
+| ARM64 guest probes | Probes were queued to start once the transfers are verified. Check `image-arm-check.log`, `guest-arm.log` and `guest-unkernel.log` in the run directory. QEMU uses port 24225 and Unkernel uses 2222. |
 
 If the corrected x86-64 image is ready and the queued probe did not finish,
-run the integrity check and shell probe below against that image. If the
-build ended without an output link, check the Nix daemon build filesystem
+set `image=.scratch/student-shell-resume.wLStny9L/qemu-image/qemu-x86_64.qcow2`
+and run the final three commands in the x86-64 block below. If the build
+ended without an output link, check the Nix daemon build filesystem
 and `/nix/store` before retrying. The earlier conversion ran out of disk
 space. The latest retry cleared stalled cache downloads and entered disk
 assembly. Allow space for the staged root, raw filesystems, partitioned disk
@@ -138,8 +139,9 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 The helper uses the recovered pinned launch bundle, port 2222 and a fresh
 data disk. It checks `e2fsck -fn`, shell behavior and clean shutdown across
 two launches. Record checksums and completed results in the target
-validation files and `progress.md`. Hosted QEMU results and a department
-pilot still need their own runs.
+validation files and `progress.md`. Both hosted QEMU jobs passed the
+student shell checks on 2026-12-07 Moscow. The department pilot is pending.
+[Hosted evidence](vms/qemu/VALIDATION.md#hosted-student-shell-checks-on-2026-12-07-moscow) ·
 [Unkernel setup](vms/unkernel/README.md#build-the-clone-first-unkernel-image) ·
 [Shell acceptance checks](plan.md#verify-the-student-shell)
 

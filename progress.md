@@ -39,10 +39,14 @@ guest system derivations. The department sample evaluated with Zsh,
 Starship, completion and persistent history on both x86-64 and ARM64.
 These source checks are under `.scratch/student-shell-source.CbozmM/`.
 
-The QEMU upload gate now runs the student shell check on both architectures.
-On 2026-12-07 Moscow, the runner rejected the earlier x86-64 image when its
-first interactive login displayed the Zsh wizard. `actionlint` passed for
-the workflow. Hosted shell results are pending.
+On 2026-12-07 Moscow, the hosted run at `227c1d9` passed the student shell
+gate on x86-64 KVM and ARM64 TCG before uploading both QEMU images. Both
+guests passed interactive Zsh, Starship and completion checks and retained
+history and a customized `.zshrc` across reboot. The same run checked and
+uploaded the ARM64 Unkernel ext4 image. The Unkernel launcher and department
+pilot shell checks remain open. GitHub set the three artifacts to expire
+on 2027-02-05.
+[Hosted evidence](vms/qemu/VALIDATION.md#hosted-student-shell-checks-on-2026-12-07-moscow) ·
 [Test procedure](handoff.md#boot-a-qemu-image-and-run-the-checks-automatically)
 
 At 17:35 MSK on 2026-12-07, the x86-64 retry had installed the closure
@@ -70,7 +74,8 @@ and checkout persistence across reboot, then uploaded the checked disk.
 The ARM64 QEMU disk passed its integrity check, but QEMU stopped before
 guest boot because the runner lacked `efi-virtio.rom`. The upload gate
 skipped the ARM64 QEMU artifact. The ARM64 Unkernel disk passed its ext4
-check and uploaded. ARM64 TCG and department VM smoke checks remain open.
+check and uploaded. The later run at `227c1d9` passed ARM64 TCG with the
+ROM package installed.
 [Hosted evidence](vms/qemu/VALIDATION.md#hosted-qemu-smoke-checks-on-2026-12-07-moscow)
 
 The hosted workflow validated disk integrity for the KVM recipe on x86-64
@@ -79,8 +84,8 @@ SSH in local QEMU. Rebuild checks on the offline recipe remain pending.
 [Offline assembly evidence](vms/qemu/VALIDATION.md#offline-disk-assembly-prototype-on-2026-12-05-moscow)
 
 The workflow builds on published releases and on manual dispatch, and uploads
-each checked QCOW2 with a SHA-256 manifest as a 90-day GitHub Actions
-artifact. The images include the pinned VS Code preload. On 2026-12-05
+each checked QCOW2 with a SHA-256 manifest. The images include the pinned
+VS Code preload. On 2026-12-05
 Moscow, a manual run uploaded both disks, and maintainer downloads passed
 the archive digest, `sha256sum -c` and `qemu-img check`. The artifacts
 expire on 2027-03-05. Both downloaded disks passed NoCloud SSH in local

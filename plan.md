@@ -67,23 +67,14 @@ when the pilot starts. Start with the
    completion, history across reconnect and reboot, and preservation of a
    customized `.zshrc`. Record the guest result and base checksum.
    [Current runs and commands](handoff.md#continue-student-shell-validation)
-2. Collect the corrected ARM64 QEMU and Unkernel images. Verify their
-   integrity and repeat the shell checks on fresh dedicated disks. Record
-   the results in the target validation logs.
+2. Verify the corrected ARM64 Unkernel image and run the shell check with
+   the retained launcher on a fresh dedicated data disk. Record the result
+   in the Unkernel validation log.
    [Current runs and commands](handoff.md#continue-student-shell-validation)
 3. Repeat the login and history checks on a department pilot VM once IT
    provides access.
-4. Record the student shell gate results for both QEMU architectures on
-   the next authorized GitHub Actions image build.
-   [CI procedure](handoff.md#qualify-the-github-actions-runners)
 
 ## Local QEMU
-
-Verify the ARM64 TCG boot and SSH smoke steps with the runner ROM package
-installed on the next authorized GitHub Actions run. Require a pass before
-artifact upload and record the runner details and timings.
-[CI procedure](handoff.md#qualify-the-github-actions-runners) ·
-[First hosted run](vms/qemu/VALIDATION.md#hosted-qemu-smoke-checks-on-2026-12-07-moscow)
 
 On x86-64, repeat outbound Git, registry and Python package access on
 additional supported host networks with the shared-pin image. Include the
