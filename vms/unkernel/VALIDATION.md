@@ -4,6 +4,65 @@ See the [course plan](../../plan.md#apple-silicon-image-and-release) for the
 ARM64 QEMU pilot and the [maintainer handoff](../../handoff.md#unkernel-reference)
 for repeating the Unkernel checks.
 
+## CI editor trial on 2026-12-07 Moscow
+
+The new runner staged the pinned npm package and a new data disk on
+x86-64 Linux with an Intel i7-1165G7, Node.js 25.9.0 and VS Code 1.148.0
+under Xvfb. It used the downloaded ARM64 clone-first image and its
+embedded preload as the reference. The guest had four vCPUs and 3072 MiB
+of RAM. The cold launcher reached readiness in **61.5 s**. Pinned SSH,
+the five-extension preload, the locked Python environment and cold
+startup of all four Compose services passed.
+
+The container's native Python imports exceeded the original 30 s SSH
+command deadline. On relaunch, the VS Code Server CLI also exceeded 30 s
+while Compose started. Both guests shut down cleanly. With the Unkernel
+command deadline raised to 180 s, the retry passed the preload and
+ARM64 imports, found the new PostgreSQL record and its OpenObserve event,
+and shut down cleanly. Its editor-phase relaunch reached launcher
+readiness in **59.7 s** and passed pinned SSH with a changed boot ID.
+The original supervisor exited during the editor phase. A continuation
+checked the same running guest over pinned SSH and confirmed that
+PostgreSQL record 1 and its matching OpenObserve event survived relaunch.
+It verified the writable server and all five extension versions, and
+Remote-SSH logged that it found the existing server installation.
+
+The desktop saved its edit and saw all four Compose services from the
+integrated terminal. The remote extension host missed its 60 s startup
+deadline. Its guest log shows that the process started and acquired the
+workspace lock, with no Python or Pylance activation recorded. The
+probe got no Python hover content within 120 s and reported
+`passed: false`. The launcher logged that it flushed disk writes and
+released the lock. The stopped data disk passed `e2fsck -fn` with one
+optional extent-tree optimization.
+
+In a fresh isolated desktop profile with VS Code AI features disabled,
+the next launch reached readiness in **55.7 s**. The retry confirmed the
+saved record and event, the preload, the remote edit and all four
+Compose services in the integrated terminal. Python and Pylance
+activated. The Python log recorded the language server starting
+**37 s** before the first hover deadline. The request still timed out
+and the report recorded `passed: false`. The launcher flushed the disk
+and released the lock. The stopped disk passed `e2fsck -fn` again.
+The hosted editor check remains pending.
+
+The first report and desktop logs are under
+`.scratch/unkernel-vscode-aarch64.ovwr7sxd/`. The persistence, shutdown
+and disk-check output is in `continue-editor.log` and `retry-editor.log`
+under `.scratch/unkernel-ci-inputs.GZygZU/`.
+[Continuation](../../handoff.md#continue-the-local-unkernel-ci-trial)
+
+## Corrected student-shell image on 2026-12-07 Moscow
+
+The ARM64 artifact built from commit `227c1d9` passed the GitHub archive
+SHA-256, the image manifest and `e2fsck -fn`. The root image is
+3,599,122,432 bytes with SHA-256
+`549c12966c1664bf0874a15aaa0b7bd858c717c3af9ff91288d72eab6acf8582`.
+The image and verification log are in
+`.scratch/unkernel-shell-artifact.M1DEWc/`. The interactive shell checks
+on a fresh Unkernel data disk are pending.
+[GitHub Actions artifact](https://github.com/inno-s27-set/lab-vms/actions/runs/47844687687/artifacts/16069847952)
+
 ## Automated SSH smoke checks on 2026-12-07 Moscow
 
 The shared runner passed on the downloaded ARM64 clone-first image with

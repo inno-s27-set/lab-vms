@@ -136,11 +136,14 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
   .scratch/student-shell.9UhCC7/check-unkernel-shell.py "$builder/unkernel-root.ext4"
 ```
 
-The helper uses the recovered pinned launch bundle, port 2222 and a fresh
-data disk. It checks `e2fsck -fn`, shell behavior and clean shutdown across
-two launches. Record checksums and completed results in the target
-validation files and `progress.md`. Both hosted QEMU jobs passed the
-student shell checks on 2026-12-07 Moscow. The department pilot is pending.
+The Unkernel helper also accepts the verified artifact from run
+`47844687687` at
+`.scratch/unkernel-shell-artifact.M1DEWc/unkernel-aarch64.ext4`.
+It uses the recovered pinned launch bundle, port 2222 and a fresh data
+disk. It checks `e2fsck -fn`, shell behavior and clean shutdown across
+two launches. Record the results in the target validation files and
+`progress.md`. Both hosted QEMU jobs passed the student shell checks
+on 2026-12-07 Moscow. The department pilot is pending.
 [Hosted evidence](vms/qemu/VALIDATION.md#hosted-student-shell-checks-on-2026-12-07-moscow) ·
 [Unkernel setup](vms/unkernel/README.md#build-the-clone-first-unkernel-image) ·
 [Shell acceptance checks](plan.md#verify-the-student-shell)
@@ -164,12 +167,12 @@ workflow selects a native package on each runner.
   `systemd-repart` and `qemu-img` to assemble the disk. The first-boot
   service initializes the writable VS Code profile from the bundled copy.
   A KVM-capable ARM64 Linux builder can still build `qemu-image`.
-- A separate `ubuntu-24.04-arm` job builds `unkernel-image` and runs
-  a read-only `e2fsck` check on the raw ext4 root image.
+- A separate `ubuntu-24.04-arm` job builds `unkernel-image`, checks the
+  raw ext4 root image with read-only `e2fsck`, and runs the
+  [Unkernel desktop check](#run-the-unkernel-ci-editor-check).
 - Both QEMU jobs run `qemu-img check` and the automated boot and SSH smoke
   test on the candidate before upload. The x86-64 job uses KVM and the
-  ARM64 job uses TCG. The hosted Unkernel job checks the ext4 image. Its
-  boot test uses the retained launcher bundle in a maintainer run.
+  ARM64 job uses TCG.
 - All three jobs record build time, image size, SHA-256 and remaining disk
   space. Keep the runner label and image version, Nix version and build log
   for each result. Each successful job uploads its unbooted image and
@@ -384,6 +387,58 @@ On a dedicated instance, verify profile initialization,
 switch, reboot and rollback, pinned SSH, persistent data and Compose with
 the crun adapter. Use a separate disposable instance to check fallback when
 the system profile is missing.
+
+### Run the Unkernel CI editor check
+
+The Unkernel job uses the pinned Unkernel npm package on Node.js 24, four
+guest vCPUs, 3072 MiB of guest RAM and a dedicated 16 GiB sparse data disk.
+It reaches the guest through pinned loopback SSH on port 2222, starts the checked-in
+observability exercise, and checks that its PostgreSQL record and
+OpenObserve event survive a clean relaunch. The same desktop probe as QEMU
+then checks server preload reuse, editing, the integrated terminal, Python
+language features, Markdown lint and both VS Code port forwards. Inspect
+the `unkernel-aarch64-vscode-report` artifact for `passed: true` and both
+forwards. Image upload requires the probe and a clean shutdown.
+
+From the repository root, set `image` to the checksum-verified root image
+and `code` to the matching Linux desktop's `bin/code`. Use Node.js 24 or
+newer, `e2fsprogs`, OpenSSH, curl, Xvfb and an unused port 2222.
+
+```sh
+preload=$(nix build --no-write-lock-file --no-link --print-out-paths \
+  'path:./vms#nixosConfigurations.unkernel.config.system.build.labVscodePreload.source')
+xvfb-run -a python3 -Bu tests/unkernel-vscode.py \
+  --image "$image" --code "$code" --vscode-preload "$preload"
+```
+
+The runner stages the launcher from the checkout and generates a blank
+data seed using the archived ext4 recipe. It downloads the existing
+`unkernel@0.2.0-261128-df6d726` tarball from npm and verifies its SHA-256
+before offline installation. Use `--runtime-tarball` to supply a local
+copy under the same checksum check. The disposable instance and raw logs
+stay in `.scratch/unkernel-vscode-aarch64.*`.
+
+### Continue the local Unkernel CI trial
+
+The 2026-12-07 trial in `.scratch/unkernel-vscode-aarch64.ovwr7sxd/`
+verified that PostgreSQL record 1 and its OpenObserve event survived
+relaunch. The first desktop report failed at Python hover after the
+remote extension host missed its startup deadline. The guest powered off
+cleanly and the data disk passed `e2fsck -fn`. See the
+[local validation](vms/unkernel/VALIDATION.md#ci-editor-trial-on-2026-12-07-moscow).
+
+The retry used a fresh isolated desktop profile with VS Code AI features
+disabled. Pylance started its language server late in the hover check,
+and the report still failed at hover. Shutdown and the disk check passed.
+The evidence is in `editor-retry.y48nb197/editor-report.json`,
+`launcher-editor-retry.y48nb197.log`, and
+`.scratch/unkernel-ci-inputs.GZygZU/retry-editor.log`. In CI, require
+`passed: true`, all language observations and both HTTP forwards.
+The Remote-SSH log must show that it found the existing installation.
+Confirm that the launcher flushed disk writes, `instance/last-run.json`
+reports `clean: true` for this launch, and `running.lock` was released.
+For a fresh run use the [normal entry point](#run-the-unkernel-ci-editor-check)
+with the current build's preload and a new data disk.
 
 ### Download and verify the Unkernel root image
 

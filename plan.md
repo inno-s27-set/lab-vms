@@ -36,6 +36,13 @@ the QEMU pilot. See [current status](progress.md).
    dependency pull, startup, or editor failure. Confirm both jobs upload
    their images and checksums after all checks pass.
    [Run and reproduce the CI checks](handoff.md#run-the-qemu-ci-checks)
+4. Run the hosted Unkernel ARM64 job from the revised branch. Require the
+   five-extension preload, a passing report for Python hover, completion
+   and definition, Markdown lint and both port forwards, and a clean
+   shutdown before image upload. If the language checks time out,
+   compare the hosted extension-host startup with the local retry.
+   [Continue the local trial](handoff.md#continue-the-local-unkernel-ci-trial) ·
+   [Run and reproduce the Unkernel editor check](handoff.md#run-the-unkernel-ci-editor-check)
 
 ## Exercise distribution
 
@@ -85,9 +92,9 @@ when the pilot starts. Start with the
    completion, history across reconnect and reboot, and preservation of a
    customized `.zshrc`. Record the guest result and base checksum.
    [Current runs and commands](handoff.md#continue-student-shell-validation)
-2. Verify the corrected ARM64 Unkernel image and run the shell check with
-   the retained launcher on a fresh dedicated data disk. Record the result
-   in the Unkernel validation log.
+2. Run the shell check on the verified ARM64 Unkernel image from
+   run `47844687687`. Use the pinned launcher and a fresh dedicated data
+   disk, and record the result in the Unkernel validation log.
    [Current runs and commands](handoff.md#continue-student-shell-validation)
 3. Repeat the login and history checks on a department pilot VM once IT
    provides access.

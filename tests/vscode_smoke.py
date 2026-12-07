@@ -1,4 +1,4 @@
-"""Check a QEMU VS Code preload and exercise it through the desktop client."""
+"""Check a guest's VS Code preload and exercise it through the desktop client."""
 
 import hashlib
 import json
@@ -13,6 +13,10 @@ import time
 PROBE = Path(__file__).resolve().parents[1] / "handoff/vscode-probe"
 REMOTE_SSH = "ms-vscode-remote.remote-ssh"
 REMOTE_SSH_VERSION = "0.128.0"
+EXISTING_INSTALLATION = re.compile(
+    r"^\[[\d:.]+\] > Found existing installation at /home/student/\.vscode-server(?:[/.]|$)",
+    re.MULTILINE,
+)
 EXTENSIONS = {
     "davidanson.vscode-markdownlint", "ms-python.debugpy", "ms-python.python",
     "ms-python.vscode-pylance", "ms-python.vscode-python-envs",
@@ -49,7 +53,7 @@ def check_preload(ssh, expected):
     return actual
 
 
-def prepare_desktop(code, trial, expected):
+def prepare_desktop(code, trial, expected, *, ssh_config, destination, desktop_settings=None):
     commit, version, _, _ = expected
     local_version = subprocess.check_output([code, "--version"], text=True, timeout=30).splitlines()
     if local_version[:2] != [version, commit]:
@@ -59,8 +63,8 @@ def prepare_desktop(code, trial, expected):
     user = profile / "User"
     user.mkdir(parents=True)
     (user / "settings.json").write_text(json.dumps({
-        "remote.SSH.configFile": str(trial / "ssh_config"),
-        "remote.SSH.remotePlatform": {"qemu-smoke": "linux"},
+        "remote.SSH.configFile": str(ssh_config),
+        "remote.SSH.remotePlatform": {destination: "linux"},
         "remote.SSH.localServerDownload": "off",
         "remote.SSH.useExecServer": True,
         "remote.SSH.connectTimeout": 60,
@@ -72,6 +76,7 @@ def prepare_desktop(code, trial, expected):
         "extensions.autoCheckUpdates": False,
         "extensions.ignoreRecommendations": True,
         "workbench.startupEditor": "none",
+        **(desktop_settings or {}),
     }))
     extensions = trial / "editor-extensions"
     cli = [str(code), "--user-data-dir", str(profile), "--extensions-dir", str(extensions)]
@@ -83,7 +88,7 @@ def prepare_desktop(code, trial, expected):
     return cli
 
 
-def check_editor(cli, trial, arch):
+def check_editor(cli, trial, arch, destination):
     report_path = trial / "editor-report.json"
     env = {**os.environ, "UNKERNEL_LAB_VSCODE_AUTORUN": "1", "UNKERNEL_LAB_VSCODE_COURSE": "1",
            "UNKERNEL_LAB_VSCODE_WORKSPACE": "/home/student/observability",
@@ -94,7 +99,7 @@ def check_editor(cli, trial, arch):
         desktop = subprocess.Popen([
             *cli, "--new-window", "--wait",
             f"--extensionDevelopmentPath={PROBE}",
-            "--folder-uri", "vscode-remote://ssh-remote+qemu-smoke/home/student/observability",
+            "--folder-uri", f"vscode-remote://ssh-remote+{destination}/home/student/observability",
         ], env=env, cwd=trial, stdout=output, stderr=subprocess.STDOUT, start_new_session=True)
         try:
             deadline = time.monotonic() + 720
@@ -120,7 +125,8 @@ def check_editor(cli, trial, arch):
             ):
                 raise RuntimeError("VS Code reported success without all required observations")
             logs = (trial / "editor-data/logs").rglob("*Remote - SSH.log")
-            if not any("Found existing installation at " in log.read_text() for log in logs):
+            # The log can also contain the installer script that emits this message.
+            if not any(EXISTING_INSTALLATION.search(log.read_text()) for log in logs):
                 raise RuntimeError("Remote-SSH did not report finding the existing server installation")
         finally:
             # The --wait CLI and Electron share a dedicated process group.

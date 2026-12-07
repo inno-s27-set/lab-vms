@@ -81,6 +81,12 @@ for the separate recovered disks and restart evidence.
 
 ## Pinned launcher and assets
 
+The [CI editor check](../../handoff.md#run-the-unkernel-ci-editor-check)
+uses a checkout copy of the launcher and instance helpers from
+`c798aff376071de1058bce3ae2d10d153de1802b`, with the four-vCPU clone-first
+settings from the staging script. It installs the same pinned npm tarball
+and generates a blank ext4 data seed.
+
 On a fresh checkout, obtain the retained two-vCPU bundle from the
 maintainer's local archive. The GC root at
 `.scratch/gcroots/lab-bundle-two-cpu` points to

@@ -14,13 +14,13 @@ from contextlib import contextmanager
 from functools import partial
 from pathlib import Path
 
+from observability_smoke import COMPOSE, check_record, start_exercise
 from vscode_smoke import check_editor, check_preload, preload_manifest, prepare_desktop
 
 REPO = Path(__file__).resolve().parents[1]
 HOST_KEY = re.compile(r"sshd-keygen[^:\n]*: (SHA256:[A-Za-z0-9+/]+)")
 DESTINATION = "qemu-smoke"
 CHECKOUT = "ci-smoke-checkout"
-COMPOSE = 'cd "$HOME/observability" && docker compose'
 
 
 def prepare_clone(args, trial):
@@ -264,38 +264,23 @@ def run_smoke(args, trial, preload):
             print("Reboot preserved the customized .zshrc contents, owner, and mode")
         stop_guest(vm, trial, "poweroff")
 
-def start_exercise(trial, arch):
-    fixture = subprocess.check_output(["git", "archive", "HEAD:exercises/observability"], cwd=REPO)
-    ssh(trial, 'mkdir "$HOME/observability" && tar -xf - -C "$HOME/observability"',
-        input=fixture, text=False, check=True)
-    ssh(trial, 'cd "$HOME/observability" && nix develop --no-write-lock-file path:. --command python3 setup.py',
-        check=True, timeout=600)
-    ssh(trial, f"{COMPOSE} up --build --wait --wait-timeout 240", check=True, timeout=1200)
-    native_imports = ("import platform, psycopg, psycopg_binary.pq, pydantic_core._pydantic_core; "
-                      f"assert platform.machine() == {arch!r} and psycopg.pq.__impl__ == 'binary'")
-    ssh(trial, f'{COMPOSE} exec -T app python -c "{native_imports}"', check=True)
-    check_record(trial, "create")
-
-
-def check_record(trial, phase):
-    script = (REPO / "tests/guest-observability.py").read_text()
-    ssh(trial, f'cd "$HOME/observability" && python3 - {phase}', input=script, check=True, timeout=390)
-
 
 def run_editor(args, trial, preload):
     qemu = prepare_clone(args, trial)
-    cli = prepare_desktop(args.code, trial, preload)
+    guest_ssh = partial(ssh, trial)
+    cli = prepare_desktop(args.code, trial, preload,
+                          ssh_config=trial / "ssh_config", destination=DESTINATION)
     with launch([*qemu, *guest_network(args.port, outbound=True)], trial, "setup") as (vm, serial):
         wait_for_ssh(vm, serial, trial, args.port, args.boot_timeout)
-        start_exercise(trial, args.arch)
+        start_exercise(guest_ssh, args.arch)
         stop_guest(vm, trial, "reboot")
 
     with launch([*qemu, *guest_network(args.port)], trial, "editor") as (vm, serial):
         wait_for_ssh(vm, serial, trial, args.port, args.boot_timeout)
-        check_record(trial, "verify")
-        before = check_preload(partial(ssh, trial), preload)
-        check_editor(cli, trial, args.arch)
-        after = check_preload(partial(ssh, trial), preload)
+        check_record(guest_ssh, "verify")
+        before = check_preload(guest_ssh, preload)
+        check_editor(cli, trial, args.arch, DESTINATION)
+        after = check_preload(guest_ssh, preload)
         if before != after:
             raise RuntimeError("The first editor connection changed the preloaded server or extension versions")
         stop_guest(vm, trial, "poweroff")
@@ -304,6 +289,7 @@ def run_editor(args, trial, preload):
 
 def run_integration(args, trial):
     qemu = [*prepare_clone(args, trial), *guest_network(args.port, outbound=True)]
+    guest_ssh = partial(ssh, trial)
     rebuild_script = (REPO / "tests/guest-rebuild.sh").read_text()
     configuration = "qemu" if args.arch == "x86_64" else "qemu-aarch64"
 
@@ -312,22 +298,22 @@ def run_integration(args, trial):
 
     with launch(qemu, trial, "integration") as (vm, serial):
         wait_for_ssh(vm, serial, trial, args.port, args.boot_timeout)
-        start_exercise(trial, args.arch)
+        start_exercise(guest_ssh, args.arch)
         ssh(trial, f"{COMPOSE} down && docker compose up --wait --wait-timeout 240", check=True, timeout=360)
-        check_record(trial, "verify")
+        check_record(guest_ssh, "verify")
         check_rebuild("switch")
         stop_guest(vm, trial, "reboot")
 
     with launch(qemu, trial, "switched") as (vm, serial):
         wait_for_ssh(vm, serial, trial, args.port, args.boot_timeout)
-        check_record(trial, "verify")
+        check_record(guest_ssh, "verify")
         check_rebuild("rollback")
         stop_guest(vm, trial, "reboot")
 
     with launch(qemu, trial, "rolled-back") as (vm, serial):
         wait_for_ssh(vm, serial, trial, args.port, args.boot_timeout)
         check_rebuild("verify")
-        check_record(trial, "verify")
+        check_record(guest_ssh, "verify")
         stop_guest(vm, trial, "poweroff")
     print("PASS: Compose persistence, student rebuild, reboot, and rollback")
 

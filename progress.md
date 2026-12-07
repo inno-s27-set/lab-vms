@@ -36,6 +36,33 @@ and HTTP through both forwards. The guest shut down cleanly with the
 stack running.
 [Desktop evidence](vms/qemu/VALIDATION.md#desktop-vs-code-and-compose-on-2026-12-07-moscow)
 
+### Unkernel CI editor check on 2026-12-07 Moscow
+
+The ARM64 Unkernel image job now stages the pinned four-vCPU launcher
+from a fresh checkout and runs the desktop Remote-SSH course probe
+before uploading the image and checksum. The runner verifies the five
+preloaded extensions, checks record and event persistence across relaunch,
+and uploads the editor report as `unkernel-aarch64-vscode-report`.
+Workflow lint and all six archived launcher instance tests passed locally.
+On the downloaded ARM64 image, a fresh guest passed pinned SSH, all five
+preloaded extensions and cold Compose startup. Two probes hit the original
+30 s SSH command deadline. With a 180 s deadline for Unkernel, a retry
+on the disposable disk passed native imports and verified PostgreSQL
+record 1 and its OpenObserve event before a clean shutdown.
+After relaunch, pinned SSH saw a changed boot ID and verified the same
+record and event. Remote-SSH reused the installed server, saved a remote
+edit and saw all four Compose services in the terminal. The extension
+host missed its startup deadline and the report failed at Python hover.
+The guest powered off cleanly and its data disk passed a read-only ext4
+check. With VS Code AI features disabled, the retry reached Python and
+Pylance activation and passed the edit and terminal checks. The first
+hover still timed out after Pylance started its language server late.
+Clean shutdown and the disk check passed again. The runner now verifies
+clean shutdown even when a check fails. Hosted validation remains open.
+[Workflow](.github/workflows/build-vm-images.yml) ·
+[Local evidence](vms/unkernel/VALIDATION.md#ci-editor-trial-on-2026-12-07-moscow) ·
+[Continue the trial](handoff.md#continue-the-local-unkernel-ci-trial)
+
 | Target | Latest evidence | Open checks |
 | --- | --- | --- |
 | QEMU/KVM | On 2026-12-07 Moscow, the downloaded x86-64 image passed cold Compose, rebuild and rollback, and desktop Remote-SSH course checks. Public GitHub clone and fetch passed on a separate clone with a temporary Git address override after the default resolver failed. [Git evidence](vms/qemu/VALIDATION.md#x86-64-git-on-2026-12-07-moscow) | Repeat outbound Git, registry, PyPI and Nix cache access on other host networks and run the revised hosted workflow. |
@@ -76,9 +103,10 @@ On 2026-12-07 Moscow, the hosted run at `227c1d9` passed the student shell
 gate on x86-64 KVM and ARM64 TCG before uploading both QEMU images. Both
 guests passed interactive Zsh, Starship and completion checks and retained
 history and a customized `.zshrc` across reboot. The same run checked and
-uploaded the ARM64 Unkernel ext4 image. The Unkernel launcher and department
-pilot shell checks remain open. GitHub set the three artifacts to expire
-on 2027-02-05.
+uploaded the ARM64 Unkernel ext4 image. The downloaded Unkernel archive
+and root image passed both SHA-256 checks and a read-only ext4 check. The
+Unkernel guest and department pilot shell checks remain open. GitHub set
+the three artifacts to expire on 2027-02-05.
 [Hosted evidence](vms/qemu/VALIDATION.md#hosted-student-shell-checks-on-2026-12-07-moscow) ·
 [Test procedure](handoff.md#boot-a-qemu-image-and-run-the-checks-automatically)
 

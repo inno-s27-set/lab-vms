@@ -44,7 +44,7 @@ jobs:
 
       - name: Check VS Code probe syntax
         run: |
-          for source in handoff/vscode-probe/*.cjs; do
+          for source in handoff/vscode-probe/*.cjs vms/unkernel/launcher/*.mjs; do
             node --check "$source"
           done
 
@@ -65,6 +65,7 @@ jobs:
             compression: 0
             kvm: true
             qemu_packages: qemu-system-x86 ovmf
+            nixos_config: qemu
             vscode_platform: linux-x64
           - runner: ubuntu-24.04-arm
             architecture: aarch64
@@ -74,6 +75,7 @@ jobs:
             compression: 0
             kvm: false
             qemu_packages: qemu-system-arm qemu-efi-aarch64
+            nixos_config: qemu-aarch64
             vscode_platform: linux-arm64
           - runner: ubuntu-24.04-arm
             architecture: aarch64
@@ -82,6 +84,8 @@ jobs:
             format: ext4
             compression: 1
             kvm: false
+            nixos_config: unkernel
+            vscode_platform: linux-arm64
     env:
       ARTIFACT_NAME: ${{ matrix.artifact }}
       BUILD_ARCH: ${{ matrix.architecture }}
@@ -137,6 +141,9 @@ jobs:
             printf '%s s | %s bytes | %s\n' "$elapsed" "$(stat -c %s "$image_name")" "${checksum%% *}"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Update runner package index
+        run: sudo apt-get update
+
       - name: Install QEMU smoke test dependencies
         id: qemu-dependencies
         if: matrix.format == 'qcow2'
@@ -144,18 +151,16 @@ jobs:
           QEMU_PACKAGES: ${{ matrix.qemu_packages }}
         run: |
           read -r -a packages <<< "$QEMU_PACKAGES"
-          sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             "${packages[@]}" ipxe-qemu qemu-utils openssh-client xorriso
 
-      - name: Resolve the QEMU guest's VS Code preload
+      - name: Resolve the guest's VS Code preload
         id: vscode-preload
-        if: matrix.format == 'qcow2'
         env:
-          QEMU_CONFIG: ${{ matrix.architecture == 'x86_64' && 'qemu' || 'qemu-aarch64' }}
+          NIXOS_CONFIG: ${{ matrix.nixos_config }}
         run: |
           preload=$(nix build --no-write-lock-file --no-link --print-out-paths --builders '' \
-            "path:./vms#nixosConfigurations.$QEMU_CONFIG.config.system.build.labVscodePreload.source")
+            "path:./vms#nixosConfigurations.$NIXOS_CONFIG.config.system.build.labVscodePreload.source")
           printf 'VSCODE_PRELOAD=%s\n' "$preload" >> "$GITHUB_ENV"
 
       - name: Check QEMU boot, SSH, and student shell across reboot
@@ -168,14 +173,14 @@ jobs:
           printf '\nPassed QEMU (%s) boot, SSH, Git persistence, student shell, and VS Code preload checks across reboot.\n' \
             "$QEMU_ACCEL" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Check desktop Remote-SSH against the QEMU guest
+      - name: Check desktop Remote-SSH against the guest
         if: ${{ !cancelled() && steps.vscode-preload.outcome == 'success' }}
         timeout-minutes: 45
         env:
           VSCODE_PLATFORM: ${{ matrix.vscode_platform }}
         run: |
           sudo apt-get install -y --no-install-recommends xvfb xauth libgtk-3-0t64 \
-            libasound2t64 libgbm1 libnss3 libsecret-1-0
+            libasound2t64 libgbm1 libnss3 libsecret-1-0 openssh-client e2fsprogs
           editor_dir="$RUNNER_TEMP/vscode-desktop"
           mkdir -p "$editor_dir"
           server_products=("$VSCODE_PRELOAD"/cli/servers/Stable-*/server/product.json)
@@ -187,9 +192,19 @@ jobs:
           tar -xzf "$RUNNER_TEMP/vscode-desktop.tar.gz" --strip-components=1 -C "$editor_dir"
           sudo chown root:root "$editor_dir/chrome-sandbox"
           sudo chmod 4755 "$editor_dir/chrome-sandbox"
-          xvfb-run -a python3 -Bu tests/qemu-smoke.py --arch "$BUILD_ARCH" --accel "$QEMU_ACCEL" \
-            --code "$editor_dir/bin/code" --vscode-preload "$VSCODE_PRELOAD" \
-            --image "$RUNNER_TEMP/image-artifact/$ARTIFACT_NAME.$IMAGE_FORMAT"
+          editor_args=(--code "$editor_dir/bin/code" --vscode-preload "$VSCODE_PRELOAD")
+          case "$IMAGE_FORMAT" in
+            qcow2)
+              xvfb-run -a python3 -Bu tests/qemu-smoke.py --arch "$BUILD_ARCH" --accel "$QEMU_ACCEL" \
+                "${editor_args[@]}" --image "$RUNNER_TEMP/image-artifact/$ARTIFACT_NAME.$IMAGE_FORMAT"
+              ;;
+            ext4)
+              nix shell --no-write-lock-file --inputs-from path:./vms nixpkgs#nodejs_24 \
+                --command xvfb-run -a python3 -Bu tests/unkernel-vscode.py \
+                "${editor_args[@]}" --image "$RUNNER_TEMP/lab-image"
+              ;;
+            *) printf 'Unsupported image format: %s\n' "$IMAGE_FORMAT" >&2; exit 1 ;;
+          esac
           printf '\nPassed desktop Remote-SSH, language features, and HTTP through VS Code forwards for the app and OpenObserve.\n' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload VS Code probe report
@@ -197,7 +212,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.artifact }}-vscode-report
-          path: .scratch/qemu-vscode-${{ matrix.architecture }}.*/editor-report.json
+          path: .scratch/${{ matrix.format == 'qcow2' && 'qemu' || 'unkernel' }}-vscode-${{ matrix.architecture }}.*/editor-report.json
           include-hidden-files: true
           if-no-files-found: ignore
 
