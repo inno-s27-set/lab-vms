@@ -6,6 +6,7 @@ lib.fileset.toSource {
     ../flake.lock
     ../configuration.nix
     ../student.nix
+    ../student-shell.nix
     ../student-rebuild.nix
     ./guest.nix
     ./source.nix

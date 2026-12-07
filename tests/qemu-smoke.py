@@ -142,11 +142,63 @@ def wait_for_ssh(vm, serial, trial, port, timeout):
     raise RuntimeError(f"Timed out waiting for verified student SSH after {timeout} s. {last_error}".rstrip())
 
 
-def ssh(trial, command, *, check=False, **kwargs):
+def ssh(trial, command=None, *, check=False, timeout=30, **kwargs):
+    terminal = "-tt" if command is None else "-T"
+    invocation = ["ssh", terminal, "-F", "ssh_config", DESTINATION]
+    env = {**os.environ, "LC_ALL": "C"}
+    if command is None:
+        env["TERM"] = "xterm-256color"
+    else:
+        invocation.append(command)
     return subprocess.run(
-        ["ssh", "-T", "-F", "ssh_config", DESTINATION, command], cwd=trial,
-        env={**os.environ, "LC_ALL": "C"}, check=check, text=True, timeout=30, **kwargs,
+        invocation,
+        cwd=trial, env=env, check=check, text=True, timeout=timeout, **kwargs,
     )
+
+
+def check_interactive_shell(trial, phase, history_command, *, record_history=False):
+    commands = [
+        '[[ -o login && -o interactive && -n "$ZSH_VERSION" ]] || exit 41',
+        '[[ "$STARSHIP_SHELL" == zsh && "$PROMPT" == *starship* ]] || exit 42',
+        '(( $+functions[prompt_starship_precmd] )) || exit 42',
+        '[[ "${_comps[git]}" == _git && "${_comps[nix-shell]}" == _nix-shell ]] || exit 43',
+        '[[ "$HISTFILE" == "$HOME/.zsh_history" && "$HISTSIZE" == 10000 '
+        '&& "$SAVEHIST" == 10000 && -o sharehistory ]] || exit 44',
+    ]
+    if record_history:
+        commands.append(history_command)
+    else:
+        commands.append(
+            f"fc -l 1 | sed -E 's/^[[:space:]]*[0-9]+[[:space:]]+//' "
+            f"| grep -Fx '{history_command}' >/dev/null || exit 45"
+        )
+    completion_marker = "PASS: student shell checks"
+    commands.append(f"printf '\\n%s\\n' '{completion_marker}'; exit 0")
+
+    log = trial / f"shell-{phase}.log"
+    with log.open("w", encoding="utf-8") as output:
+        session = ssh(trial, input="\n".join(commands) + "\n", stdout=output,
+                      stderr=subprocess.STDOUT, timeout=90)
+    transcript = log.read_text(encoding="utf-8", errors="replace")
+    if "zsh-newuser-install" in transcript or "Z Shell configuration function" in transcript:
+        raise RuntimeError(f"{phase}: the Zsh first-run wizard appeared. See {log}")
+    if session.returncode:
+        checks = {41: "Zsh login", 42: "Starship", 43: "completion", 44: "history settings", 45: "saved history"}
+        failed = checks.get(session.returncode, f"SSH exit {session.returncode}")
+        raise RuntimeError(f"{phase}: {failed} check failed. See {log}")
+    if completion_marker not in transcript.splitlines():
+        raise RuntimeError(f"{phase}: the SSH session ended before completing the shell checks. See {log}")
+    print(f"{phase}: interactive Zsh, Starship, Git and Nix completion, and history passed")
+
+
+def check_quiet_shell(trial):
+    result = ssh(
+        trial, 'test -n "$ZSH_VERSION" && test -z "$STARSHIP_SHELL" && test -z "$HISTFILE"',
+        capture_output=True,
+    )
+    if result.returncode or result.stdout or result.stderr:
+        raise RuntimeError(f"Non-interactive Zsh SSH startup check failed: {result!r}")
+    print("Non-interactive Zsh SSH stayed quiet")
 
 
 def run_smoke(args, trial):
@@ -155,8 +207,25 @@ def run_smoke(args, trial):
         sys.executable, str(REPO / "tests/smoke.py"), "--target", "qemu", "--arch", args.arch,
         "-F", "ssh_config", "--checkout", CHECKOUT, DESTINATION,
     ]
+    history_command = f"print -r -- {trial.name}-history"
+    custom_zshrc = "# QEMU student shell smoke test"
+    check_zshrc = (
+        'test -O ~/.zshrc && test "$(stat -c %a ~/.zshrc)" = 600 '
+        f"&& printf '%s\\n' '{custom_zshrc}' | cmp - ~/.zshrc"
+    )
     with launch(qemu, trial, "initial") as (vm, serial):
         wait_for_ssh(vm, serial, trial, args.port, args.boot_timeout)
+        if args.student_shell:
+            check_quiet_shell(trial)
+            check_interactive_shell(trial, "initial", history_command, record_history=True)
+            check_interactive_shell(trial, "reconnect", history_command)
+            ssh(trial, f"""\
+                test -O ~/.zshrc && test "$(stat -c %a ~/.zshrc)" = 644 || exit 1
+                printf '%s\\n' '{custom_zshrc}' > ~/.zshrc && chmod 0600 ~/.zshrc || exit 1
+                sudo -n systemd-tmpfiles --create 20-lab-student-shell.conf
+            """, check=True)
+            ssh(trial, check_zshrc, check=True)
+            print("Tmpfiles preserved the customized .zshrc contents, owner, and mode")
         boot_id, commit = ssh(trial, "sh -se", check=True, stdout=subprocess.PIPE, input=f"""\
             cat /proc/sys/kernel/random/boot_id
             mkdir "$HOME/{CHECKOUT}"
@@ -176,6 +245,11 @@ def run_smoke(args, trial):
             *smoke, "--after-boot-id", boot_id, "--expect-commit", commit,
         ], cwd=trial, check=True)
         ssh(trial, f'git -C "$HOME/{CHECKOUT}" diff --exit-code HEAD --', check=True)
+        if args.student_shell:
+            check_quiet_shell(trial)
+            check_interactive_shell(trial, "rebooted", history_command)
+            ssh(trial, check_zshrc, check=True)
+            print("Reboot preserved the customized .zshrc contents, owner, and mode")
         stop_guest(vm, trial, "poweroff")
 
     subprocess.run(["qemu-img", "check", "-f", "qcow2", "disk.qcow2"], cwd=trial, check=True)
@@ -197,6 +271,8 @@ def main():
     parser.add_argument("--accel", choices=("kvm", "tcg"), default="tcg")
     parser.add_argument("--port", type=int, default=24220, help="unused loopback SSH port")
     parser.add_argument("--boot-timeout", type=int, default=360, metavar="SECONDS")
+    parser.add_argument("--student-shell", action="store_true",
+                        help="verify Zsh, Starship, completion, and history on a fresh student home")
     args = parser.parse_args()
     args.image = args.image.resolve()
     if not args.image.is_file():
@@ -215,6 +291,8 @@ def main():
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
         print(f"FAIL: {error}", file=sys.stderr)
         return 1
+    if args.student_shell:
+        print("PASS: student shell checks across reconnect and reboot")
     print("PASS: QEMU boot, SSH smoke checks, and checkout persistence")
     return 0
 

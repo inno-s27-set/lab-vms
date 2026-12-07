@@ -45,15 +45,15 @@ editor, exercise services and volumes.
 
 ### Boot a QEMU image and run the checks automatically
 
-On Ubuntu 24.04, use `qemu-utils`, `openssh-client` and `xorriso` with
+On Ubuntu 24.04, use `qemu-utils`, `openssh-client`, `xorriso` and `ipxe-qemu` with
 `qemu-system-x86` and `ovmf` for x86-64, or `qemu-system-arm` and
 `qemu-efi-aarch64` for ARM64. Run the same entry point as CI from the
 repository root.
 
 ```sh
-python3 -u tests/qemu-smoke.py --arch x86_64 --accel kvm \
+python3 -u tests/qemu-smoke.py --arch x86_64 --accel kvm --student-shell \
   --image /path/to/qemu-x86_64.qcow2
-python3 -u tests/qemu-smoke.py --arch aarch64 \
+python3 -u tests/qemu-smoke.py --arch aarch64 --student-shell \
   --image /path/to/qemu-aarch64.qcow2
 ```
 
@@ -65,6 +65,83 @@ shared smoke checks before and after reboot. A pass also requires a clean
 guest poweroff and a successful `qemu-img check` on the overlay. Use
 `--port` if loopback port 24220 is occupied and `--boot-timeout` to change
 the SSH readiness deadline for each boot. The default accelerator is TCG.
+
+CI passes `--student-shell` for both QEMU images. This checks quiet remote
+commands, a first interactive Zsh login with Starship and Git and Nix
+completion, history across reconnect and reboot, and preservation of a
+customized `.zshrc` when tmpfiles runs again and after reboot. The runner
+saves the interactive SSH transcripts alongside the overlay.
+
+## Continue student shell validation
+
+The 2026-12-07 17:35 MSK handoff uses `.scratch/student-shell-resume.wLStny9L/`
+for build and guest logs. A build or probe can outlive the session. Check
+these logs, artifact paths and host processes before starting another run.
+
+| Check | Resume point |
+| --- | --- |
+| x86-64 offline QEMU | `build-x86-retry.log` reached raw disk assembly. Expected image is `qemu-image/qemu-x86_64.qcow2` in the run directory. A probe was queued on port 24223. Check `image-x86-check.log`, `image-x86-sha256.txt` and `guest-x86.log`. |
+| ARM64 QEMU and Unkernel builds | `build-arm.log` records the restarted TCG builder on port 24224. The dedicated builder directory is `.scratch/student-shell-arm-resume.o5nyt54r/`. Look for `Verified` entries for `qemu-aarch64.qcow2` and `unkernel-root.ext4` there before using the transferred files. |
+| ARM64 guest probes | Probes were queued after checksum verification. Check `image-arm-check.log`, `guest-arm.log` and `guest-unkernel.log` in the run directory. QEMU uses port 24225 and Unkernel uses 2222. |
+
+If the corrected x86-64 image is ready and the queued probe did not finish,
+run the integrity check and shell probe below against that image. If the
+build ended without an output link, check the Nix daemon build filesystem
+and `/nix/store` before retrying. The earlier conversion ran out of disk
+space. The latest retry cleared stalled cache downloads and entered disk
+assembly. Allow space for the staged root, raw filesystems, partitioned disk
+and compressed output together. Preserve retained guest disks and GC roots.
+[Build evidence](vms/qemu/VALIDATION.md#student-shell-build-attempts-on-2026-12-07-moscow)
+
+For a rebuild, run from the repository root on an x86-64 builder with the
+host tools listed above.
+
+```sh
+mkdir -p .scratch
+trial=$(mktemp -d .scratch/student-shell.XXXXXXXX)
+XDG_CACHE_HOME="$PWD/$trial/cache" nix --extra-experimental-features 'nix-command flakes' \
+  build --offline -L path:./vms#packages.x86_64-linux.qemu-image-offline \
+  --out-link "$trial/qemu-image"
+image="$trial/qemu-image/qemu-x86_64.qcow2"
+qemu-img check "$image"
+sha256sum "$image"
+python3 -u tests/qemu-smoke.py --arch x86_64 --accel kvm --student-shell \
+  --port 24223 --image "$image"
+```
+
+Use `--accel tcg` if KVM is unavailable. Save the output under `.scratch/`
+and record the image checksum, accelerator, SSH timings and pass or failure
+in the QEMU validation log.
+
+For ARM64, prefer a native Linux builder with sufficient disk space. Build
+`path:./vms#packages.aarch64-linux.qemu-image-offline` and
+`path:./vms#packages.aarch64-linux.unkernel-image` separately. If the local
+TCG builder stopped before transferring the images, confirm it is stopped
+and run a read-only `qemu-img check` on its dedicated overlay. The host-local
+helper `.scratch/student-shell-resume.wLStny9L/resume-arm-after-wait.py`
+resumes that overlay. It uses a temporary DNS relay if needed, builds in
+detached guest services and verifies each transfer against the guest's
+SHA-256. Check the log for the existing build state before using the helper.
+
+If the queued ARM64 probes did not finish, run these commands from the
+repository root after verifying both transfers in `build-arm.log`.
+
+```sh
+builder=.scratch/student-shell-arm-resume.o5nyt54r
+qemu-img check "$builder/qemu-aarch64.qcow2"
+python3 -u tests/qemu-smoke.py --arch aarch64 --accel tcg --student-shell \
+  --port 24225 --boot-timeout 480 --image "$builder/qemu-aarch64.qcow2"
+PYTHONDONTWRITEBYTECODE=1 python3 -u \
+  .scratch/student-shell.9UhCC7/check-unkernel-shell.py "$builder/unkernel-root.ext4"
+```
+
+The helper uses the recovered pinned launch bundle, port 2222 and a fresh
+data disk. It checks `e2fsck -fn`, shell behavior and clean shutdown across
+two launches. Record checksums and completed results in the target
+validation files and `progress.md`. Hosted QEMU results and a department
+pilot still need their own runs.
+[Unkernel setup](vms/unkernel/README.md#build-the-clone-first-unkernel-image) ·
+[Shell acceptance checks](plan.md#verify-the-student-shell)
 
 ## Qualify the GitHub Actions runners
 

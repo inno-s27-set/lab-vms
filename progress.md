@@ -10,6 +10,51 @@ Updated 2026-12-07 Moscow. See the [remaining work](plan.md) and
 | Unkernel | On 2026-12-06 Moscow, the hosted clone-first ARM64 image booted with four vCPUs on x86-64 Linux and passed the desktop VS Code 1.148.0 Remote-SSH edit and terminal probe. The observability Compose retry started with zero cached images and reached both guest HTTP health endpoints in **7 min 21.103 s** with four native ARM64 images. The first PostgreSQL record and its OpenObserve event survived a clean guest restart. [Editor validation](vms/unkernel/VALIDATION.md#downloaded-clone-first-artifact-on-2026-12-06-moscow) · [Compose timings](vms/unkernel/VALIDATION.md#observability-compose-check-on-2026-12-06-moscow) | Keep Unkernel as a reference during the QEMU pilot. Rebuild and rollback, Compose down/up persistence, Docker limit enforcement, editor language and forwarding checks, and laptop memory and platform checks remain open for the clone-first image. [Maintainer notes](handoff.md#unkernel-reference) |
 | Department VMs | The shared student and rebuild modules evaluated together with a sample department configuration. [Provisioning](vms/department.md) | Agree on the platform and access with IT, then run the concurrent pilot on that platform. |
 
+### Student shell on 2026-12-07 Moscow
+
+The shared module configures Zsh and Starship for QEMU, Unkernel and
+department VMs that import the student profile. Zsh saves 10,000 history
+entries in `~/.zsh_history`. Before the first-login fix, the all-systems
+flake check passed, the department sample evaluated, and the packaged
+rebuild source reproduced all three guest configurations. The pinned
+x86-64 binaries and generated startup files passed an isolated prompt and
+history check across two sessions. The pinned ARM64 binaries passed
+architecture checks. [Student shell module](vms/student-shell.nix)
+
+The first x86-64 offline QCOW2 passed `qemu-img check` and a fresh
+four-vCPU TCG guest reached NoCloud student SSH in 150.6 s. The shell probe
+found Starship after Zsh's first-run wizard interrupted its input. The
+probe stopped before reboot. The non-interactive SSH check passed and the
+seeded `~/nixos-config` contained `student-shell.nix`. The original image,
+checksum and guest log are under `.scratch/student-shell.9UhCC7/`, and
+the console logs are under `.scratch/qemu-smoke-x86_64.vgd8sebv/`.
+
+The current module seeds a comment-only `.zshrc` to skip the wizard. An
+isolated test with pinned systemd 262.2 verified that the creation-only
+rule writes a missing file and preserves the contents and `0600` mode of
+an existing file. The corrected configuration passed
+`nix flake check --offline --no-build --all-systems path:./vms`. The
+packaged source seeded a clean Git checkout and reproduced all three
+guest system derivations. The department sample evaluated with Zsh,
+Starship, completion and persistent history on both x86-64 and ARM64.
+These source checks are under `.scratch/student-shell-source.CbozmM/`.
+
+The QEMU upload gate now runs the student shell check on both architectures.
+On 2026-12-07 Moscow, the runner rejected the earlier x86-64 image when its
+first interactive login displayed the Zsh wizard. `actionlint` passed for
+the workflow. Hosted shell results are pending.
+[Test procedure](handoff.md#boot-a-qemu-image-and-run-the-checks-automatically)
+
+At 17:35 MSK on 2026-12-07, the x86-64 retry had installed the closure
+and assembled the partitioned raw disk. The corrected QCOW2 output link
+was still pending. The separate ARM64 TCG builder had passed the overlay
+integrity check and reached pinned SSH after 198.8 s, with 28 GiB free in
+its 35 GiB guest root filesystem. Corrected ARM64 artifacts and fresh-guest
+results on all targets remained pending at the handoff. The department
+shell still needs a pilot login.
+[QEMU build evidence](vms/qemu/VALIDATION.md#student-shell-build-attempts-on-2026-12-07-moscow) ·
+[Resume the shell checks](handoff.md#continue-student-shell-validation)
+
 The image-build workflow now requires a boot and SSH smoke pass before
 either QEMU image is uploaded. On 2026-12-07 Moscow, the automation passed
 locally on the downloaded x86-64 image with KVM and TCG and on the downloaded

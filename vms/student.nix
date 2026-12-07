@@ -1,11 +1,13 @@
 { lib, pkgs, ... }:
 
 {
-  imports = [ ./vscode ];
+  imports = [
+    ./student-shell.nix
+    ./vscode
+  ];
 
   users.users.student = {
     isNormalUser = true;
-    shell = pkgs.zsh;
     hashedPassword = "!";
     linger = true;
   };
@@ -24,8 +26,6 @@
   };
 
   programs = {
-    zsh.enable = true;
-    starship.enable = true;
     nix-ld = {
       enable = true;
       libraries = with pkgs; [

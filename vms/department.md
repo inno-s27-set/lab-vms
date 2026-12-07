@@ -45,10 +45,11 @@ the host's provisioning mechanism. Here is an example with NixOS-managed keys.
 }
 ```
 
-The student module imports the shared [VS Code module](vscode/default.nix),
-which reads its catalog pin from the VM flake's lock file. Keep the
-`vscode/` directory and `flake.lock` alongside the student module, or
-import the flake outputs below.
+The student module imports the shared [shell module](student-shell.nix) and
+[VS Code module](vscode/default.nix). The VS Code module reads its catalog
+pin from the VM flake's lock file. Keep `student-shell.nix`, the `vscode/`
+directory and `flake.lock` alongside the student module, or import the
+flake outputs below.
 
 If the department uses a flake, it can import `nixosModules.student` and
 `nixosModules.student-rebuild` from the [course VM flake](flake.nix) into

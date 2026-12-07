@@ -4,6 +4,44 @@ The current target is x86-64 QEMU/KVM with UEFI, four vCPUs, 4096 MiB RAM
 and a 20 GiB virtual disk. The department hypervisor remains open.
 [Acceptance plan](../../plan.md#local-qemu)
 
+## Student shell build attempts on 2026-12-07 Moscow
+
+The corrected x86-64 offline build installed the pinned guest closure and
+assembled the partitioned raw disk. `qemu-img convert` failed with
+`No space left on device` at output byte offset 1,041,301,504. The
+`qemu-image-preserve` output link was absent. The earlier QCOW2 in the
+same scratch directory passed disk integrity and booted in x86-64 TCG,
+but the Zsh wizard interrupted the first interactive login before the
+history and reboot checks.
+
+The ARM64 build attempt used QEMU 8.2.2 TCG on an Intel i7-1165G7 Linux
+host, with four guest vCPUs, 4096 MiB RAM and a separate builder overlay.
+The first builder boot reached authenticated SSH in 218.4 s and failed to
+resolve `cache.nixos.org`. A fresh builder overlay reached SSH in 219.7 s.
+The temporary DNS relay reached the Nix cache and the build began copying
+its closure into the offline assembly root. SSH then timed out. The
+test harness sent SIGTERM to QEMU after the 90 s poweroff wait expired.
+The cause of the SSH timeout is unconfirmed. There was no corrected ARM64
+image available for a boot check.
+
+The build logs are under `.scratch/student-shell.9UhCC7/`. The second ARM64
+builder overlay and console are under
+`.scratch/student-shell-arm-builder.bvigw4yp/`.
+
+The tracked `--student-shell` runner rejected the earlier x86-64 QCOW2
+after verified SSH at 42.5 s. The non-interactive check passed, and the
+first interactive login displayed the Zsh wizard. The runner exited with
+status 1 and saved the transcript under `.scratch/qemu-smoke-x86_64.81zdp_o0/`.
+`actionlint` passed on the updated workflow.
+
+At 17:35 MSK the x86-64 retry had installed the closure and assembled the
+raw disk. The corrected output link was pending. A separate 36 GiB ARM64
+builder overlay used the stopped builder disk as its read-only backing.
+The overlay passed `qemu-img check` before restart, then reached verified
+SSH in 198.8 s with four vCPUs, 4096 MiB RAM and 28 GiB free in the guest.
+The new build and runner logs are under `.scratch/student-shell-resume.wLStny9L/`.
+[Resume the shell checks](../../handoff.md#continue-student-shell-validation)
+
 ## CI QEMU smoke runner on 2026-12-07 Moscow
 
 The CI smoke runner was exercised locally against both QCOW2 files from
@@ -297,9 +335,11 @@ copies retained 20 GiB of virtual capacity. Sizes are host file lengths.
 
 Both compressed QCOW2 copies passed `qemu-img check` and `qemu-img compare`
 against the original. A fresh overlay passed `qemu-img check` and matched
-its zstd backing image in `qemu-img compare`. The download archive passed
-`zstd -t` and requires decompression before use. Local artifacts are in
-`.scratch/qemu-compression.ACul20/`.
+its zstd backing image in `qemu-img compare`. The original archive
+`.scratch/qemu-compression.ACul20/qemu-original.qcow2.zst` passed
+`zstd -t`. On 2026-12-07 Moscow, cleanup removed both generated variants
+and their obsolete test overlays. Decompress the archive to repeat the
+conversions.
 
 ### KVM boot comparison
 

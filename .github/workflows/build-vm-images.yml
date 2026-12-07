@@ -104,15 +104,15 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             "${packages[@]}" ipxe-qemu qemu-utils openssh-client xorriso
 
-      - name: Boot QEMU image and check SSH across reboot
+      - name: Check QEMU boot, SSH, and student shell across reboot
         if: matrix.format == 'qcow2'
         timeout-minutes: 18
         env:
           QEMU_ACCEL: ${{ matrix.kvm && 'kvm' || 'tcg' }}
         run: |
           python3 -u tests/qemu-smoke.py --arch "$BUILD_ARCH" --accel "$QEMU_ACCEL" \
-            --image "$RUNNER_TEMP/image-artifact/$ARTIFACT_NAME.$IMAGE_FORMAT"
-          printf '\nPassed QEMU (%s) boot, SSH smoke checks, and Git persistence across reboot.\n' \
+            --student-shell --image "$RUNNER_TEMP/image-artifact/$ARTIFACT_NAME.$IMAGE_FORMAT"
+          printf '\nPassed QEMU (%s) boot, SSH, Git persistence, and student shell checks across reboot.\n' \
             "$QEMU_ACCEL" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload checked image and checksum

@@ -48,6 +48,7 @@ in
 {
   imports = [
     ./unkernel.nix
+    ../../student-shell.nix
     ../../vscode
   ];
   nixpkgs.hostPlatform = "aarch64-linux";
@@ -74,7 +75,6 @@ in
     uid = 1000;
     group = "students";
     extraGroups = [ "docker" ];
-    shell = pkgs.bashInteractive;
     initialHashedPassword = "!";
   };
   users.groups.students.gid = 1000;

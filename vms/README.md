@@ -73,6 +73,10 @@ Host**. The guest profile already contains the pinned Python, Pylance,
 markdownlint, Debugpy and Python Environments extensions; there is no install
 step.
 
+Interactive sessions for `student` use Zsh with the Starship prompt. Zsh
+shares up to 10,000 history entries across terminals and saves them in
+`~/.zsh_history` on the guest's persistent disk.
+
 ### Get the exercise files
 
 Course VMs keep host file sharing disabled. In the VS Code remote terminal,
