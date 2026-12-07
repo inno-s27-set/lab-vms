@@ -60,24 +60,50 @@ async function checkTerminal(root, expectedArch, requireCompose, observations, s
     const capture = (async () => {
       for await (const chunk of execution.read()) commandOutput = (commandOutput + chunk).slice(-4096);
     })();
-    save({stage: 'waiting-for-terminal-command', terminalCommandTimeoutMs: TERMINAL_COMMAND_TIMEOUT_MS});
-    // The exit event is the primary signal, but shell integration only reports
-    // it once the shell emits its prompt-end sequence after the command. A slow
-    // guest, or zsh editing or discarding the command before it runs, can leave
-    // it pending forever, so the end of the output stream is accepted instead
-    // and the marker written by the command remains the assertion.
-    const exitCode = await within(
-      Promise.race([Promise.race([finished, capture]), closed]),
-      'Integrated terminal command completion', TERMINAL_COMMAND_TIMEOUT_MS);
-    observations.terminalCommandExitCode = exitCode ?? null;
+    save({stage: 'waiting-for-terminal-command', terminalCommandTimeoutMs: TERMINAL_COMMAND_TIMEOUT_MS,
+      terminalCommand: command});
+    const expected = `editor-terminal-ok ${expectedArch}${requireCompose ? ' compose-ok' : ''}`;
+    const readMarker = () => within(vscode.workspace.fs.readFile(output), 'Read terminal marker', 10_000)
+      .then(buffer => Buffer.from(buffer).toString().trim());
+    const pollMarker = async () => {
+      const deadline = Date.now() + TERMINAL_COMMAND_TIMEOUT_MS;
+      for (;;) {
+        try {
+          return await readMarker();
+        } catch (error) {
+          if (Date.now() >= deadline) throw error;
+          save({stage: 'waiting-for-terminal-marker', lastError: String(error),
+            terminalOutput: stripVTControlCharacters(commandOutput).trim()});
+          await delay(1000);
+        }
+      }
+    };
+    let exitCode;
+    let marker;
+    try {
+      // The exit event is the primary signal.
+      exitCode = await within(Promise.race([Promise.race([finished, capture]), closed]),
+        'Integrated terminal command completion', TERMINAL_COMMAND_TIMEOUT_MS);
+    } catch (error) {
+      observations.terminalCompletion = String(error);
+      save({stage: 'terminal-command-unreported', stageError: String(error),
+        terminalOutput: stripVTControlCharacters(commandOutput).trim()});
+    }
+    // Shell integration does not always report a command. Zsh delivers the
+    // probe's command as a bracketed paste, and its start hook can run before
+    // the paste ends, where it is ignored; the end hook can then report the
+    // command as ended without a start. The terminal's Enter-to-run setting
+    // still runs it, so fall back to the marker the command writes.
     if (exitCode !== undefined) {
       assert.equal(exitCode, 0, `Integrated terminal command exited with status ${exitCode}`);
+      save({stage: 'reading-terminal-marker'});
+      marker = await readMarker();
+    } else {
+      save({stage: 'waiting-for-terminal-marker'});
+      marker = await pollMarker();
     }
-
-    save({stage: 'reading-terminal-marker'});
-    const marker = Buffer.from(await within(vscode.workspace.fs.readFile(output), 'Read terminal marker', 10_000))
-      .toString().trim();
-    assert.equal(marker, `editor-terminal-ok ${expectedArch}${requireCompose ? ' compose-ok' : ''}`);
+    observations.terminalCommandExitCode = exitCode ?? null;
+    assert.equal(marker, expected, `Integrated terminal marker differed from ${JSON.stringify(expected)}`);
     observations.terminal = true;
     observations.compose = requireCompose;
   } finally {
