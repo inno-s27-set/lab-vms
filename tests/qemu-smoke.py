@@ -11,12 +11,16 @@ import tempfile
 import time
 from collections import deque
 from contextlib import contextmanager
+from functools import partial
 from pathlib import Path
+
+from vscode_smoke import check_editor, check_preload, preload_manifest, prepare_desktop
 
 REPO = Path(__file__).resolve().parents[1]
 HOST_KEY = re.compile(r"sshd-keygen[^:\n]*: (SHA256:[A-Za-z0-9+/]+)")
 DESTINATION = "qemu-smoke"
 CHECKOUT = "ci-smoke-checkout"
+COMPOSE = 'cd "$HOME/observability" && docker compose'
 
 
 def prepare_clone(args, trial):
@@ -52,10 +56,10 @@ def prepare_clone(args, trial):
         "    HostName 127.0.0.1\n"
         "    User student\n"
         f"    Port {args.port}\n"
-        "    IdentityFile ./student-key\n"
+        f'    IdentityFile "{trial / "student-key"}"\n'
         "    IdentitiesOnly yes\n"
         "    IdentityAgent none\n"
-        "    UserKnownHostsFile ./known_hosts\n"
+        f'    UserKnownHostsFile "{trial / "known_hosts"}"\n'
         "    GlobalKnownHostsFile /dev/null\n"
         "    HostKeyAlgorithms ssh-ed25519\n"
         "    StrictHostKeyChecking yes\n"
@@ -73,8 +77,12 @@ def prepare_clone(args, trial):
         "-drive", "if=none,id=system,format=qcow2,file=disk.qcow2",
         "-device", "virtio-blk-pci,drive=system,bootindex=0",
         *devices,
-        "-nic", f"user,restrict=on,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:{args.port}-:22",
     ]
+
+
+def guest_network(port, *, outbound=False):
+    restrict = "off" if outbound else "on"
+    return ["-nic", f"user,restrict={restrict},model=virtio-net-pci,hostfwd=tcp:127.0.0.1:{port}-:22"]
 
 
 @contextmanager
@@ -142,7 +150,7 @@ def wait_for_ssh(vm, serial, trial, port, timeout):
     raise RuntimeError(f"Timed out waiting for verified student SSH after {timeout} s. {last_error}".rstrip())
 
 
-def ssh(trial, command=None, *, check=False, timeout=30, **kwargs):
+def ssh(trial, command=None, *, check=False, timeout=30, text=True, **kwargs):
     terminal = "-tt" if command is None else "-T"
     invocation = ["ssh", terminal, "-F", "ssh_config", DESTINATION]
     env = {**os.environ, "LC_ALL": "C"}
@@ -152,7 +160,7 @@ def ssh(trial, command=None, *, check=False, timeout=30, **kwargs):
         invocation.append(command)
     return subprocess.run(
         invocation,
-        cwd=trial, env=env, check=check, text=True, timeout=timeout, **kwargs,
+        cwd=trial, env=env, check=check, text=text, timeout=timeout, **kwargs,
     )
 
 
@@ -201,8 +209,8 @@ def check_quiet_shell(trial):
     print("Non-interactive Zsh SSH stayed quiet")
 
 
-def run_smoke(args, trial):
-    qemu = prepare_clone(args, trial)
+def run_smoke(args, trial, preload):
+    qemu = [*prepare_clone(args, trial), *guest_network(args.port)]
     smoke = [
         sys.executable, str(REPO / "tests/smoke.py"), "--target", "qemu", "--arch", args.arch,
         "-F", "ssh_config", "--checkout", CHECKOUT, DESTINATION,
@@ -215,6 +223,8 @@ def run_smoke(args, trial):
     )
     with launch(qemu, trial, "initial") as (vm, serial):
         wait_for_ssh(vm, serial, trial, args.port, args.boot_timeout)
+        if preload:
+            check_preload(partial(ssh, trial), preload)
         if args.student_shell:
             check_quiet_shell(trial)
             check_interactive_shell(trial, "initial", history_command, record_history=True)
@@ -241,6 +251,8 @@ def run_smoke(args, trial):
 
     with launch(qemu, trial, "rebooted") as (vm, serial):
         wait_for_ssh(vm, serial, trial, args.port, args.boot_timeout)
+        if preload:
+            check_preload(partial(ssh, trial), preload)
         subprocess.run([
             *smoke, "--after-boot-id", boot_id, "--expect-commit", commit,
         ], cwd=trial, check=True)
@@ -252,7 +264,72 @@ def run_smoke(args, trial):
             print("Reboot preserved the customized .zshrc contents, owner, and mode")
         stop_guest(vm, trial, "poweroff")
 
-    subprocess.run(["qemu-img", "check", "-f", "qcow2", "disk.qcow2"], cwd=trial, check=True)
+def start_exercise(trial, arch):
+    fixture = subprocess.check_output(["git", "archive", "HEAD:exercises/observability"], cwd=REPO)
+    ssh(trial, 'mkdir "$HOME/observability" && tar -xf - -C "$HOME/observability"',
+        input=fixture, text=False, check=True)
+    ssh(trial, 'cd "$HOME/observability" && nix develop --no-write-lock-file path:. --command python3 setup.py',
+        check=True, timeout=600)
+    ssh(trial, f"{COMPOSE} up --build --wait --wait-timeout 240", check=True, timeout=1200)
+    native_imports = ("import platform, psycopg, psycopg_binary.pq, pydantic_core._pydantic_core; "
+                      f"assert platform.machine() == {arch!r} and psycopg.pq.__impl__ == 'binary'")
+    ssh(trial, f'{COMPOSE} exec -T app python -c "{native_imports}"', check=True)
+    check_record(trial, "create")
+
+
+def check_record(trial, phase):
+    script = (REPO / "tests/guest-observability.py").read_text()
+    ssh(trial, f'cd "$HOME/observability" && python3 - {phase}', input=script, check=True, timeout=390)
+
+
+def run_editor(args, trial, preload):
+    qemu = prepare_clone(args, trial)
+    cli = prepare_desktop(args.code, trial, preload)
+    with launch([*qemu, *guest_network(args.port, outbound=True)], trial, "setup") as (vm, serial):
+        wait_for_ssh(vm, serial, trial, args.port, args.boot_timeout)
+        start_exercise(trial, args.arch)
+        stop_guest(vm, trial, "reboot")
+
+    with launch([*qemu, *guest_network(args.port)], trial, "editor") as (vm, serial):
+        wait_for_ssh(vm, serial, trial, args.port, args.boot_timeout)
+        check_record(trial, "verify")
+        before = check_preload(partial(ssh, trial), preload)
+        check_editor(cli, trial, args.arch)
+        after = check_preload(partial(ssh, trial), preload)
+        if before != after:
+            raise RuntimeError("The first editor connection changed the preloaded server or extension versions")
+        stop_guest(vm, trial, "poweroff")
+    print("PASS: the pinned desktop reused the guest preload with guest networking restricted")
+
+
+def run_integration(args, trial):
+    qemu = [*prepare_clone(args, trial), *guest_network(args.port, outbound=True)]
+    rebuild_script = (REPO / "tests/guest-rebuild.sh").read_text()
+    configuration = "qemu" if args.arch == "x86_64" else "qemu-aarch64"
+
+    def check_rebuild(phase):
+        ssh(trial, f"bash -s -- {phase} {configuration}", input=rebuild_script, check=True, timeout=900)
+
+    with launch(qemu, trial, "integration") as (vm, serial):
+        wait_for_ssh(vm, serial, trial, args.port, args.boot_timeout)
+        start_exercise(trial, args.arch)
+        ssh(trial, f"{COMPOSE} down && docker compose up --wait --wait-timeout 240", check=True, timeout=360)
+        check_record(trial, "verify")
+        check_rebuild("switch")
+        stop_guest(vm, trial, "reboot")
+
+    with launch(qemu, trial, "switched") as (vm, serial):
+        wait_for_ssh(vm, serial, trial, args.port, args.boot_timeout)
+        check_record(trial, "verify")
+        check_rebuild("rollback")
+        stop_guest(vm, trial, "reboot")
+
+    with launch(qemu, trial, "rolled-back") as (vm, serial):
+        wait_for_ssh(vm, serial, trial, args.port, args.boot_timeout)
+        check_rebuild("verify")
+        check_record(trial, "verify")
+        stop_guest(vm, trial, "poweroff")
+    print("PASS: Compose persistence, student rebuild, reboot, and rollback")
 
 
 def stop_guest(vm, trial, action):
@@ -273,6 +350,11 @@ def main():
     parser.add_argument("--boot-timeout", type=int, default=360, metavar="SECONDS")
     parser.add_argument("--student-shell", action="store_true",
                         help="verify Zsh, Starship, completion, and history on a fresh student home")
+    parser.add_argument("--vscode-preload", type=Path,
+                        help="verify the guest preload against this built Nix profile")
+    suite = parser.add_mutually_exclusive_group()
+    suite.add_argument("--code", type=Path, help="run the Remote-SSH course probe with this VS Code executable")
+    suite.add_argument("--integration", action="store_true", help="run the Compose and rebuild integration checks")
     args = parser.parse_args()
     args.image = args.image.resolve()
     if not args.image.is_file():
@@ -281,19 +363,34 @@ def main():
         parser.error("--port must be between 1 and 65535")
     if args.boot_timeout <= 0:
         parser.error("--boot-timeout must be positive")
+    if args.code and not args.vscode_preload:
+        parser.error("--code requires --vscode-preload")
+    if (args.code or args.integration) and args.student_shell:
+        parser.error("run --student-shell separately from --code and --integration")
+    if args.code:
+        args.code = args.code.resolve()
 
     try:
+        preload = preload_manifest(args.vscode_preload) if args.vscode_preload else None
         scratch = REPO / ".scratch"
         scratch.mkdir(exist_ok=True)
-        trial = Path(tempfile.mkdtemp(prefix=f"qemu-smoke-{args.arch}.", dir=scratch))
+        suite_name = "vscode" if args.code else "integration" if args.integration else "smoke"
+        trial = Path(tempfile.mkdtemp(prefix=f"qemu-{suite_name}-{args.arch}.", dir=scratch))
         print(f"QEMU smoke logs and overlay: {trial}")
-        run_smoke(args, trial)
+        if args.code:
+            run_editor(args, trial, preload)
+        elif args.integration:
+            run_integration(args, trial)
+        else:
+            run_smoke(args, trial, preload)
+        subprocess.run(["qemu-img", "check", "-f", "qcow2", "disk.qcow2"], cwd=trial, check=True)
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
         print(f"FAIL: {error}", file=sys.stderr)
         return 1
     if args.student_shell:
         print("PASS: student shell checks across reconnect and reboot")
-    print("PASS: QEMU boot, SSH smoke checks, and checkout persistence")
+    if not args.code and not args.integration:
+        print("PASS: QEMU boot, SSH smoke checks, and checkout persistence")
     return 0
 
 

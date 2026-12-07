@@ -25,10 +25,13 @@ exports.run = async () => {
   save({stage: 'test-started'});
   try {
     const hoverOnly = process.env.UNKERNEL_LAB_VSCODE_HOVER === '1';
+    const course = process.env.UNKERNEL_LAB_VSCODE_COURSE === '1';
+    const expectedWorkspace = process.env.UNKERNEL_LAB_VSCODE_WORKSPACE || '/home/student/lab';
+    const expectedArch = process.env.UNKERNEL_LAB_VSCODE_ARCH || 'aarch64';
     assert.equal(vscode.env.remoteName, 'ssh-remote');
     const root = vscode.workspace.workspaceFolders?.[0]?.uri;
     assert.equal(root?.scheme, 'vscode-remote');
-    if (!hoverOnly) assert.equal(root.path, '/home/student/lab');
+    if (!hoverOnly) assert.equal(root.path, expectedWorkspace);
     observations.remote = root.toString();
     save({stage: 'remote-workspace'});
     const source = vscode.Uri.joinPath(root, 'app/main.py');
@@ -79,21 +82,21 @@ exports.run = async () => {
     await within(vscode.workspace.fs.delete(output), 'Remove previous terminal marker').catch(error => {
       if (error.code !== 'FileNotFound') throw error;
     });
-    const terminal = vscode.window.createTerminal({name: 'Unkernel acceptance'});
+    const terminal = vscode.window.createTerminal({name: 'Course VM probe', cwd: root});
     terminal.show();
     // The full acceptance check also requires the four-service Compose stack.
     // Set UNKERNEL_LAB_VSCODE_COMPOSE=1 for that run; the lighter default still
     // proves that the integrated terminal executes a real guest command.
-    const requireCompose = process.env.UNKERNEL_LAB_VSCODE_COMPOSE === '1';
+    const requireCompose = course || process.env.UNKERNEL_LAB_VSCODE_COMPOSE === '1';
     const terminalCheck = requireCompose
-      ? 'import json, platform, subprocess; '
-        + 'rows=[json.loads(line) for line in subprocess.check_output(["docker", "compose", "ps", "--format", "json"], cwd="/home/student/lab", text=True).splitlines()]; '
-        + 'assert {row["Service"] for row in rows} == {"app", "caddy", "postgres", "openobserve"}, rows; '
-        + 'assert all(row["State"] == "running" for row in rows), rows; '
+      ? 'import platform, subprocess; '
+        + 'services=subprocess.check_output(["docker", "compose", "ps", "--status", "running", "--services"], text=True).splitlines(); '
+        + 'assert set(services) == {"app", "caddy", "postgres", "openobserve"}, services; '
         + 'print("editor-terminal-ok", platform.machine(), "compose-ok")'
       : 'import platform; print("editor-terminal-ok", platform.machine())';
-    const expected = requireCompose ? 'editor-terminal-ok aarch64 compose-ok' : 'editor-terminal-ok aarch64';
-    terminal.sendText("python3 -c '" + terminalCheck + "' > /home/student/lab/.editor-terminal-probe", true);
+    const expected = `editor-terminal-ok ${expectedArch}${requireCompose ? ' compose-ok' : ''}`;
+    const writeMarker = "python3 -c '" + terminalCheck + "' > .editor-terminal-probe";
+    terminal.sendText(writeMarker, true);
     observations.terminalCommand = terminalCheck.slice(0, 120);
     save({stage: 'terminal-command-sent', composeRequired: requireCompose});
     const terminalDeadline = Date.now() + 180_000;
@@ -114,6 +117,10 @@ exports.run = async () => {
     }
     observations.terminal = true;
     observations.compose = requireCompose;
+    if (course) {
+      const {checkCourse} = require('./course.cjs');
+      await checkCourse(root, document, observations, save, within);
+    }
     save({passed: true, stage: 'complete'});
     terminal.dispose();
   } catch (error) {

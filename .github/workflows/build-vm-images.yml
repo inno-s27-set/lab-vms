@@ -1,7 +1,17 @@
 name: Build VM images
 
 on:
+  pull_request:
   workflow_dispatch:
+    inputs:
+      vscode:
+        description: Run Compose in the x86-64 guest and check it through desktop Remote-SSH
+        type: boolean
+        default: false
+      integration:
+        description: Run x86-64 Compose persistence and NixOS rebuild checks
+        type: boolean
+        default: false
   release:
     types: [published]
 
@@ -9,10 +19,49 @@ permissions:
   contents: read
 
 jobs:
+  source:
+    name: Check lab source
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@13d8dd58da0234aa297dedd986986ccb8e7f3e24 # v31.11.1
+
+      - name: Evaluate VM outputs for both architectures
+        run: nix flake check --no-build --all-systems --no-write-lock-file path:./vms
+
+      - name: Validate the Compose configuration
+        working-directory: exercises/observability
+        env:
+          POSTGRES_PASSWORD: validation-only
+          ZO_ROOT_USER_EMAIL: validation@lab.invalid
+          ZO_ROOT_USER_PASSWORD: validation-only
+        run: docker compose config --quiet
+
+      - name: Check the Python lock and run app tests
+        working-directory: exercises/observability
+        run: |
+          nix develop --no-write-lock-file path:. --command sh -ec '
+            cd app
+            uv lock --check
+            uv run --locked python -m unittest discover -s tests -v
+          '
+
+      - name: Check VS Code probe syntax
+        run: |
+          for source in handoff/vscode-probe/*.cjs; do
+            node --check "$source"
+          done
+
   build:
     name: ${{ matrix.artifact }} on ${{ matrix.runner }}
+    if: github.event_name != 'pull_request'
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 90
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -109,11 +158,55 @@ jobs:
         timeout-minutes: 18
         env:
           QEMU_ACCEL: ${{ matrix.kvm && 'kvm' || 'tcg' }}
+          QEMU_CONFIG: ${{ matrix.architecture == 'x86_64' && 'qemu' || 'qemu-aarch64' }}
         run: |
-          python3 -u tests/qemu-smoke.py --arch "$BUILD_ARCH" --accel "$QEMU_ACCEL" \
-            --student-shell --image "$RUNNER_TEMP/image-artifact/$ARTIFACT_NAME.$IMAGE_FORMAT"
-          printf '\nPassed QEMU (%s) boot, SSH, Git persistence, and student shell checks across reboot.\n' \
+          preload=$(nix build --no-write-lock-file --no-link --print-out-paths --builders '' \
+            "path:./vms#nixosConfigurations.$QEMU_CONFIG.config.system.build.labVscodePreload.source")
+          printf 'VSCODE_PRELOAD=%s\n' "$preload" >> "$GITHUB_ENV"
+          python3 -Bu tests/qemu-smoke.py --arch "$BUILD_ARCH" --accel "$QEMU_ACCEL" \
+            --student-shell --vscode-preload "$preload" \
+            --image "$RUNNER_TEMP/image-artifact/$ARTIFACT_NAME.$IMAGE_FORMAT"
+          printf '\nPassed QEMU (%s) boot, SSH, Git persistence, student shell, and VS Code preload checks across reboot.\n' \
             "$QEMU_ACCEL" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check desktop Remote-SSH against the QEMU guest
+        if: matrix.kvm && inputs.vscode
+        timeout-minutes: 45
+        run: |
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgtk-3-0t64 \
+            libasound2t64 libgbm1 libnss3 libsecret-1-0
+          editor_dir="$RUNNER_TEMP/vscode-desktop"
+          mkdir -p "$editor_dir"
+          server_products=("$VSCODE_PRELOAD"/cli/servers/Stable-*/server/product.json)
+          test "${#server_products[@]}" = 1
+          commit=$(jq -er '.commit | select(test("^[0-9a-f]{40}$"))' "${server_products[0]}")
+          curl --fail --location --retry 3 --max-time 180 \
+            "https://update.code.visualstudio.com/commit:$commit/linux-x64/stable" \
+            --output "$RUNNER_TEMP/vscode-desktop.tar.gz"
+          tar -xzf "$RUNNER_TEMP/vscode-desktop.tar.gz" --strip-components=1 -C "$editor_dir"
+          sudo chown root:root "$editor_dir/chrome-sandbox"
+          sudo chmod 4755 "$editor_dir/chrome-sandbox"
+          xvfb-run -a python3 -Bu tests/qemu-smoke.py --arch "$BUILD_ARCH" --accel kvm \
+            --code "$editor_dir/bin/code" --vscode-preload "$VSCODE_PRELOAD" \
+            --image "$RUNNER_TEMP/image-artifact/$ARTIFACT_NAME.$IMAGE_FORMAT"
+          printf '\nPassed desktop Remote-SSH, language features, and HTTP through VS Code forwards for the app and OpenObserve.\n' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload VS Code probe report
+        if: ${{ !cancelled() && matrix.kvm && inputs.vscode }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: qemu-x86_64-vscode-report
+          path: .scratch/qemu-vscode-x86_64.*/editor-report.json
+          include-hidden-files: true
+          if-no-files-found: ignore
+
+      - name: Check Compose data and student rebuild across rollback
+        if: matrix.kvm && inputs.integration
+        timeout-minutes: 50
+        run: |
+          python3 -Bu tests/qemu-smoke.py --arch "$BUILD_ARCH" --accel kvm --integration \
+            --image "$RUNNER_TEMP/image-artifact/$ARTIFACT_NAME.$IMAGE_FORMAT"
+          printf '\nPassed Compose record and event persistence, student rebuild, and rollback.\n' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload checked image and checksum
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

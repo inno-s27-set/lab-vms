@@ -175,6 +175,61 @@ workflow selects a native package on each runner.
   for each result. Each successful job uploads its unbooted image and
   `SHA256SUMS`.
 
+### Run the optional QEMU integration checks
+
+In **Build VM images → Run workflow**, select `vscode` for an x86-64
+desktop test and `integration` for Compose down/up and student rebuild
+rollback. Both use a fresh overlay with four vCPUs and loopback-only SSH.
+The workflow uses the checked-in observability exercise as its fixture.
+
+The desktop test starts the exercise with `docker compose up --build`
+inside the VM. It creates a record and searches for its matching
+OpenObserve event. After a reboot it checks that both persisted, then
+starts the pinned VS Code desktop under Xvfb. The probe verifies the
+existing server installation, a remote edit, the four running services in
+the integrated terminal, and the course language checks. It requests
+`/health` from the app and `/healthz` from OpenObserve through VS Code's
+forwarded ports 8080 and 5080. On GitHub, inspect the
+`qemu-x86_64-vscode-report` artifact for a fresh `passed: true` report and
+both successful forwards. The runner keeps the SSH keys and raw logs in
+its disposable trial directory.
+
+To reproduce from the repository root, use a current, checksum-verified
+x86-64 image. Set `image` to its path and `code` to the matching desktop's
+`bin/code`. Use `--accel tcg` on a Linux host without KVM. The guest needs
+network access during exercise setup and the separate rebuild test.
+
+```sh
+preload=$(nix build --no-write-lock-file --no-link --print-out-paths \
+  path:./vms#nixosConfigurations.qemu.config.system.build.labVscodePreload.source)
+python3 -Bu tests/qemu-smoke.py --arch x86_64 --accel kvm --port 24220 \
+  --image "$image" --student-shell --vscode-preload "$preload"
+xvfb-run -a python3 -Bu tests/qemu-smoke.py --arch x86_64 --accel kvm \
+  --image "$image" --code "$code" --vscode-preload "$preload"
+python3 -Bu tests/qemu-smoke.py --arch x86_64 --accel kvm \
+  --image "$image" --integration
+```
+
+The runner prints the path to each `.scratch/qemu-*` trial directory. For
+the editor run, start with `editor-report.json`, then inspect
+`editor-launch.log` and the Remote-SSH output under `editor-data/logs`.
+For Compose and rebuild failures, use the failing step's console output
+and the serial log for that boot. Keep the instance and reports private.
+
+On 2026-12-07 Moscow, the `qemu-x86_64` artifact from run `47844687687`
+passed its published `SHA256SUMS` and `qemu-img check` after a parallel
+range download. The verified base is in `.scratch/ci-current-image.ai6g3H/ranged/`.
+On this host, the default guest resolver failed for the Nix cache, PyPI,
+Docker Hub and ECR. The temporary IPv4 relay restored access for the lab
+exercise setup. The host's `code --version` matches the 1.148.0 preload.
+Xvfb and `xauth` were unpacked locally under
+`.scratch/ci-xvfb.T1yb5X/`. To use them without a system install, add that
+directory's `usr/bin` to `PATH` and its `usr/lib/x86_64-linux-gnu` to
+`LD_LIBRARY_PATH` when running `xvfb-run`.
+The local KVM integration log is in `.scratch/ci-current-image.ai6g3H/`.
+The passing desktop report is in `.scratch/qemu-editor-continuation.bqwldhi0/`.
+[Local desktop evidence](vms/qemu/VALIDATION.md#desktop-vs-code-and-compose-on-2026-12-07-moscow)
+
 ### Download and verify the QEMU images
 
 Open the [Build VM images runs](https://github.com/inno-s27-set/lab-vms/actions/workflows/build-vm-images.yml),

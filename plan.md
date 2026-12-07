@@ -19,6 +19,24 @@ Use the same exercise checkout, Compose commands and editor checks on all
 three targets. Keep Unkernel available as the ARM64 reference during
 the QEMU pilot. See [current status](progress.md).
 
+## Validate the new CI checks
+
+1. Run **Build VM images** from the revised branch. Confirm that both QEMU
+   runners verify the writable VS Code preload and all five pinned extension
+   versions across reboot and still pass the existing student-shell checks.
+2. Enable the **vscode** input for an x86-64 run. Require a passing report
+   with server preload reuse, a remote edit, all four Compose services seen
+   from the integrated terminal, Python hover/completion/definition,
+   Markdown diagnostics, and HTTP responses through both VS Code port
+   forwards. Confirm that the original PostgreSQL record and its OpenObserve
+   event survive the reboot before opening the editor.
+3. Run the **integration** input. Require the original record and event
+   after Compose down/up, and verify the student rebuild, the booted
+   generation, and rollback across two reboots. Investigate any DNS,
+   dependency pull, startup, or editor failure before making the optional
+   checks part of the default artifact gate.
+   [Run and reproduce the CI checks](handoff.md#run-the-optional-qemu-integration-checks)
+
 ## Exercise distribution
 
 Choose the course Git host and publish each exercise repository once
@@ -78,11 +96,7 @@ when the pilot starts. Start with the
 
 On x86-64, repeat outbound Git, registry and Python package access on
 additional supported host networks with the shared-pin image. Include the
-Nix binary cache and check when first use needs the IPv4 DNS relay. Repeat the desktop
-Remote-SSH forwarding, Python completion and definition lookup, and
-Markdown checks with the preloaded image. Repeat cold Compose startup to
-check first OpenObserve event delivery and guest shutdown while the stack
-is running.
+Nix binary cache and check when first use needs the IPv4 DNS relay.
 [Continuation](handoff.md#repeat-the-qemu-exercise-checks)
 
 ### Reduce the QEMU base image

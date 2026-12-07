@@ -3,9 +3,45 @@
 Updated 2026-12-07 Moscow. See the [remaining work](plan.md) and
 [maintainer handoff](handoff.md).
 
+### CI checks in the working tree on 2026-12-07 Moscow
+
+The existing image workflow now has a source-check job for PRs and checks
+the writable VS Code profile against the built preload on both QEMU guests.
+The opt-in x86-64 `vscode` run starts Compose inside the guest, creates a
+PostgreSQL record, finds its OpenObserve event, and verifies both after
+reboot. It opens pinned desktop VS Code under Xvfb with guest outbound
+networking restricted, exercises Remote-SSH editing and language features,
+and requests both Compose health endpoints through VS Code's port forwards.
+The `integration` input additionally exercises Compose down/up and a
+student NixOS rebuild and rollback on its own disposable overlay.
+[Workflow](.github/workflows/build-vm-images.yml) ·
+[Handoff](handoff.md#run-the-optional-qemu-integration-checks)
+
+Local workflow lint, shell and probe syntax, Compose rendering, the Python
+lock check, and four app unit tests passed. The sandbox blocked the local
+Nix daemon and the initial QEMU loopback listener. With loopback access,
+a fresh x86-64 KVM overlay passed pinned SSH, rootless Docker, and the
+writable VS Code preload and checkout checks across reboot. The revised
+workflow's hosted runs remain pending.
+[Local preload evidence](vms/qemu/VALIDATION.md#ci-preload-check-on-2026-12-07-moscow)
+
+The x86-64 KVM integration run on the verified image from CI run
+`47844687687` passed cold Compose startup, record and event persistence
+after Compose down/up, and a student rebuild and rollback across two
+reboots. Exercise setup used the temporary IPv4 DNS relay on this host.
+[Integration evidence](vms/qemu/VALIDATION.md#compose-persistence-and-rebuild-on-2026-12-07-moscow)
+
+The desktop probe now loads from the checkout so VS Code activates it in
+the isolated profile. On the same KVM guest, the corrected run passed
+Remote-SSH preload reuse, editing, all four Compose services in the
+integrated terminal, Python hover/completion/definition, Markdown lint,
+and HTTP through both forwards. The guest shut down cleanly with the
+stack running.
+[Desktop evidence](vms/qemu/VALIDATION.md#desktop-vs-code-and-compose-on-2026-12-07-moscow)
+
 | Target | Latest evidence | Open checks |
 | --- | --- | --- |
-| QEMU/KVM | On 2026-12-07 Moscow, a fresh four-vCPU KVM clone of the downloaded x86-64 image passed local Git operations and checkout persistence across reboot. Public GitHub clone and fetch passed with a temporary Git address override after the default resolver failed. Earlier clones passed desktop Remote-SSH edit, terminal and hover checks and retained a record and its OpenObserve event across reboot. [Git evidence](vms/qemu/VALIDATION.md#x86-64-git-on-2026-12-07-moscow) | Repeat outbound Git, registry, PyPI and Nix cache access on other host networks. Repeat desktop forwarding, completion, definition and Markdown checks with the current image. Check first OpenObserve event delivery and shutdown with the stack running after cold Compose startup. |
+| QEMU/KVM | On 2026-12-07 Moscow, the downloaded x86-64 image passed cold Compose, rebuild and rollback, and desktop Remote-SSH course checks. Public GitHub clone and fetch passed on a separate clone with a temporary Git address override after the default resolver failed. [Git evidence](vms/qemu/VALIDATION.md#x86-64-git-on-2026-12-07-moscow) | Repeat outbound Git, registry, PyPI and Nix cache access on other host networks and run the revised hosted workflow. |
 | QEMU/HVF on Apple Silicon | On 2026-12-06 Moscow, the downloaded ARM64 candidate booted in QEMU TCG on x86-64 Linux with four guest vCPUs. NoCloud student SSH, rootless Docker, and a student-home test file survived reboot. A fresh VS Code 1.148.0 desktop profile reused the preloaded server and passed the remote edit and integrated terminal probe. [Boot evidence](vms/qemu/VALIDATION.md#downloaded-arm64-artifact-boot-on-2026-12-06-moscow) · [Editor evidence](vms/qemu/VALIDATION.md#arm64-desktop-remote-ssh-on-2026-12-06-moscow) | Verify rebuild and rollback, test a different desktop version, and run the course checks with HVF on physical Apple Silicon. [Plan](plan.md#apple-silicon-image-and-release) |
 | Unkernel | On 2026-12-06 Moscow, the hosted clone-first ARM64 image booted with four vCPUs on x86-64 Linux and passed the desktop VS Code 1.148.0 Remote-SSH edit and terminal probe. The observability Compose retry started with zero cached images and reached both guest HTTP health endpoints in **7 min 21.103 s** with four native ARM64 images. The first PostgreSQL record and its OpenObserve event survived a clean guest restart. [Editor validation](vms/unkernel/VALIDATION.md#downloaded-clone-first-artifact-on-2026-12-06-moscow) · [Compose timings](vms/unkernel/VALIDATION.md#observability-compose-check-on-2026-12-06-moscow) | Keep Unkernel as a reference during the QEMU pilot. Rebuild and rollback, Compose down/up persistence, Docker limit enforcement, editor language and forwarding checks, and laptop memory and platform checks remain open for the clone-first image. [Maintainer notes](handoff.md#unkernel-reference) |
 | Department VMs | The shared student and rebuild modules evaluated together with a sample department configuration. [Provisioning](vms/department.md) | Agree on the platform and access with IT, then run the concurrent pilot on that platform. |

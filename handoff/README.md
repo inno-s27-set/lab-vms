@@ -24,6 +24,15 @@ for the reconnect check, or `UNKERNEL_LAB_VSCODE_CLOSE=1` to close the window
 after the report. `UNKERNEL_LAB_VSCODE_FILESYSTEM_TIMEOUT_MS` sets the
 probe's filesystem deadline, which defaults to 180000 ms.
 
+`UNKERNEL_LAB_VSCODE_WORKSPACE` and `UNKERNEL_LAB_VSCODE_ARCH` select the
+expected workspace and guest architecture. The defaults are
+`/home/student/lab` and `aarch64`. `UNKERNEL_LAB_VSCODE_COURSE=1` checks
+the running observability stack, Python hover/completion/definition,
+Markdown diagnostics, and HTTP responses through the app and OpenObserve
+port forwards. The QEMU CI runner loads this probe from the checkout with
+`--extensionDevelopmentPath` in an isolated desktop profile.
+[QEMU CI procedure](../handoff.md#run-the-optional-qemu-integration-checks)
+
 Require a fresh report with `passed: true` and each asserted observation.
 For the clone-first checkout, use the workspace-specific language probe
 described in the [maintainer handoff](../handoff.md#repeat-the-qemu-exercise-checks).

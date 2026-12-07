@@ -4,6 +4,81 @@ The current target is x86-64 QEMU/KVM with UEFI, four vCPUs, 4096 MiB RAM
 and a 20 GiB virtual disk. The department hypervisor remains open.
 [Acceptance plan](../../plan.md#local-qemu)
 
+## CI preload check on 2026-12-07 Moscow
+
+The revised smoke runner booted the retained x86-64 offline image in a
+fresh four-vCPU, 4096 MiB QEMU TCG overlay with restricted guest networking.
+It verified pinned student SSH after **179.0 s**. On that boot the student
+owned the writable VS Code profile, the 1.148.0 server and bootstrap
+matched the built preload, and the server CLI registered all five pinned
+extension versions. The across-reboot result was pending at handoff. This
+run used the earlier offline image and the SSH preload check.
+
+A separate fresh KVM overlay completed the SSH smoke and preload checks
+on the same base. Pinned SSH took **64.7 s** on first boot and **37.4 s**
+after reboot. Both boots verified the writable server and all five pinned
+extension versions, four online vCPUs, rootless Docker, and no failed
+system units. The checkout and commit survived reboot, and `qemu-img check`
+passed after power-off. The offline base SHA-256 was
+`e2a3d785e3198b6d77be3621eb77a36d21719fd17561b2e1450d4f16b48e5c54`.
+
+Local evidence is in `.scratch/qemu-smoke-x86_64.9preufmn/` (TCG) and
+`.scratch/qemu-smoke-x86_64.ggq8m3t_/` (KVM).
+[CI continuation](../../handoff.md#run-the-optional-qemu-integration-checks)
+
+## Compose persistence and rebuild on 2026-12-07 Moscow
+
+The x86-64 image from [CI run 47844687687](https://github.com/inno-s27-set/lab-vms/actions/runs/47844687687)
+passed `SHA256SUMS` and `qemu-img check`. A fresh 4-vCPU, 4096 MiB KVM
+overlay booted to pinned student SSH in **40.4 s**. Exercise setup and
+image pulls used the temporary IPv4 DNS relay after the guest's default
+resolver failed. The suite built the current observability app under
+rootless Docker, verified its native x86-64 Python imports, and found the
+first PostgreSQL record and its matching `record.created` event in
+OpenObserve. Both persisted after Compose down/up.
+
+The student tested and switched a staged NixOS module, committed it,
+and rebooted into the new generation. Pinned SSH returned after **30.4 s**.
+After rollback, SSH returned after **23.3 s** and the guest booted the
+original generation with the student's commit still in Git. Both reboots
+retained the original record and event. The guest powered off and its
+overlay passed `qemu-img check`.
+
+The image and run log are under `.scratch/ci-current-image.ai6g3H/`.
+The overlay and serial logs are in `.scratch/qemu-integration-x86_64.qsmun6e2/`.
+
+## Desktop VS Code and Compose on 2026-12-07 Moscow
+
+The earlier x86-64 offline image also started the stack in a fresh
+four-vCPU, 4096 MiB TCG overlay. Its four container images reported
+`linux/amd64`. The first PostgreSQL record and matching OpenObserve event
+survived reboot with Compose running. That trial used the temporary IPv4
+DNS relay and the current comment-only `.zshrc` to skip the first-login
+wizard on the older image. Its serial and Compose logs are under
+`.scratch/qemu-vscode-x86_64.8_i6lo3j/`.
+
+VS Code initially marked the probe extension as removed because the
+harness had copied it into a profile with an existing extension registry.
+The harness now loads the probe with `--extensionDevelopmentPath`.
+The retry booted the current CI artifact's KVM integration overlay with
+guest outbound networking restricted. It verified the original record and
+event before connecting with VS Code 1.148.0 and Remote-SSH 0.128.0. Remote-SSH
+reported finding the server, and the server and bootstrap hashes and inodes
+and all five extension versions matched before and after the connection.
+
+The corrected probe reported `passed: true` in **13.0 s** from activation.
+It saved a remote edit, saw all four Compose services from the integrated
+terminal, passed all three Python hover checks, resolved the psycopg
+definition into the locked `.venv`, found `AsyncClient` in completion, and
+detected and cleared Markdown MD001. The app `/health` and OpenObserve
+`/healthz` returned healthy responses through the desktop forwards. Clean
+power-off with the stack running took **3.1 s** from the SSH shutdown
+request to QEMU exit. The overlay passed `qemu-img check` afterward.
+
+The final report and Remote-SSH log are under
+`.scratch/qemu-editor-continuation.bqwldhi0/`. The launcher and shutdown
+timing are in `.scratch/ci-current-image.ai6g3H/kvm-desktop-retry.log`.
+
 ## Hosted student shell checks on 2026-12-07 Moscow
 
 The manual run on `ci/student-shell-227c1d9` built commit `227c1d9`.
