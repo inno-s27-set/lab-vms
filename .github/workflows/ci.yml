@@ -26,7 +26,7 @@ jobs:
         run: nix flake check --no-build --all-systems --no-write-lock-file path:./vms
 
       - name: Validate the Compose configuration
-        working-directory: fixtures/observability
+        working-directory: fixtures/lab-observability
         env:
           POSTGRES_PASSWORD: validation-only
           ZO_ROOT_USER_EMAIL: validation@lab.invalid
@@ -34,7 +34,7 @@ jobs:
         run: docker compose config --quiet
 
       - name: Check the Python lock and run app tests
-        working-directory: fixtures/observability
+        working-directory: fixtures/lab-observability
         run: |
           nix develop --no-write-lock-file path:. --command sh -ec '
             cd app

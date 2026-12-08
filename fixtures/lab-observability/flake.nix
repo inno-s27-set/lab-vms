@@ -1,5 +1,5 @@
 {
-  description = "Python development shell for the observability exercise";
+  description = "Python development shell for the observability lab";
 
   inputs.nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
 

@@ -1,4 +1,4 @@
-"""Set up the checked-in observability fixture and verify record persistence."""
+"""Set up the checked-in observability lab and verify record persistence."""
 
 from pathlib import Path
 import subprocess
@@ -9,9 +9,9 @@ COMPOSE = 'cd "$HOME/observability" && docker compose'
 
 
 def start_exercise(ssh, arch):
-    fixture = subprocess.check_output(["git", "archive", "HEAD:fixtures/observability"], cwd=REPO)
+    archive = subprocess.check_output(["git", "archive", "HEAD:fixtures/lab-observability"], cwd=REPO)
     ssh('mkdir "$HOME/observability" && tar -xf - -C "$HOME/observability"',
-        input=fixture, text=False, check=True)
+        input=archive, text=False, check=True)
     ssh('cd "$HOME/observability" && nix develop --no-write-lock-file path:. --command python3 setup.py',
         check=True, timeout=600)
     ssh(f"{COMPOSE} up --build --wait --wait-timeout 240", check=True, timeout=1200)

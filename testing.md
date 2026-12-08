@@ -138,8 +138,8 @@ Use **Test VM images → Run workflow** to run the full suite on x86-64 KVM
 and ARM64 TCG. The desktop Remote-SSH and Compose persistence, student
 rebuild, and rollback checks run before image upload on every manual or
 release build. Each suite uses a fresh overlay with four vCPUs and
-loopback-only SSH. The checked-in observability workload under `fixtures/` is
-the fixture.
+loopback-only SSH. The checked-in example lab under
+`fixtures/lab-observability` is the reference stack.
 
 The desktop test starts the workload with `docker compose up --build`
 inside the VM. It creates a record and searches for its matching
@@ -157,7 +157,7 @@ To reproduce from the repository root, set `image` to a current,
 checksum-verified image and `code` to the pinned desktop's `bin/code` for
 the Linux host. Use `arch=aarch64 config=qemu-aarch64 accel=tcg` for the
 ARM64 image and `accel=tcg` for x86-64 without KVM. The guest needs network
-access during fixture setup and the separate rebuild test.
+access during lab setup and the separate rebuild test.
 
 ```sh
 arch=x86_64 config=qemu accel=kvm

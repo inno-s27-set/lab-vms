@@ -33,7 +33,7 @@ guest and work from its persistent disk.
 | `vms/` | Shared SSH instructions, NixOS student profile and department provisioning |
 | `vms/qemu/` | QEMU/KVM image, provisioning, instructions and validation |
 | `vms/unkernel/` | ARM64 image, four-vCPU Node launcher staging and validation |
-| `fixtures/` | Checked-in Compose fixture used by the VM and editor checks; course exercises are distributed separately |
+| `fixtures/` | Checked-in copy of the example observability lab repository used by the VM and editor checks; students clone the matching lab repository separately |
 
 ## Commands
 
@@ -44,13 +44,13 @@ Run quick source checks from the umbrella repository:
 nix --extra-experimental-features 'nix-command flakes' flake check \
   --no-build --all-systems path:./vms
 
-# Render the course Compose workload (needs a host Docker Compose CLI)
-(cd fixtures/observability && POSTGRES_PASSWORD=validation-only \
+# Render the example lab Compose stack (needs a host Docker Compose CLI)
+(cd fixtures/lab-observability && POSTGRES_PASSWORD=validation-only \
   ZO_ROOT_USER_EMAIL=validation@lab.invalid \
   ZO_ROOT_USER_PASSWORD=validation-only docker compose config --quiet)
 
-# Application lockfile and mocked-database tests in the fixture dev shell
-(cd fixtures/observability &&
+# Application lockfile and mocked-database tests in the lab dev shell
+(cd fixtures/lab-observability &&
   nix --extra-experimental-features 'nix-command flakes' develop path:. --command sh -ec '
     cd app
     uv lock --check
