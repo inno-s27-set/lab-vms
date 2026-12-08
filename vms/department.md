@@ -125,3 +125,5 @@ five course extensions and that desktop VS Code reuses the preinstalled
 server. Run the
 [department pilot](../plan.md#department-pilot) and the
 [rebuild check](README.md#verify-guest-rebuilds) on the actual platform.
+The 2026-12-08 pilot results are in the
+[Hyper-V validation](hyperv/VALIDATION.md).

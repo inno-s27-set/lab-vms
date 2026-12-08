@@ -185,8 +185,7 @@ integrity, UEFI boot, NoCloud SSH, and an in-guest rebuild and rollback.
    Python dependencies and desktop editor downloads.
 3. Measure CPU, memory, disk and network demand during a small concurrent
    first-use pilot with Compose and desktop VS Code. If IT uses course images,
-   verify that the approved image serves the pilot. Verify Python tooling and
-   Markdown lint through a real Remote-SSH window, then check an upgrade of
+   verify that the approved image serves the pilot. Then check an upgrade of
    the managed desktop, its server and the course extensions.
 
 Use dedicated test disks and preserve existing instances and GC roots. Keep

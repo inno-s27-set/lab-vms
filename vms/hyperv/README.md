@@ -36,12 +36,15 @@ only when the segment supplies DHCP; it enables DHCP on all interfaces.
 ignores the key when any parent directory is group- or world-writable
 (`StrictModes`). A `umask 002` shell creates the tree as `0775`, which locks
 the guest out of SSH on first boot. Create the tree with explicit modes.
+Replace `KEY.pub` with the public key for the account you will use; the
+current pilot uses `~/.ssh/set-uni.pub`. Do not assume
+`~/.ssh/id_ed25519.pub` exists.
 
 ```sh
 install -d -m 0755 .scratch/hyperv-extra/etc/classroom/authorized_keys
-install -m 0644 ~/.ssh/id_ed25519.pub \
+install -m 0644 ~/.ssh/KEY.pub \
   .scratch/hyperv-extra/etc/classroom/authorized_keys/student
-install -m 0644 ~/.ssh/id_ed25519.pub \
+install -m 0644 ~/.ssh/KEY.pub \
   .scratch/hyperv-extra/etc/classroom/authorized_keys/lab-admin
 chmod -R go-w .scratch/hyperv-extra
 
@@ -66,6 +69,9 @@ not boot until the host reboots it. To check the new root first, pass
 `/etc/classroom` modes before rebooting.
 
 Keep `.scratch/` out of Git; it holds the key material for this run.
+The installation regenerates the guest's SSH host keys. Remove the old
+entries with `ssh-keygen -R HOST` and verify the new fingerprint from the
+Hyper-V console or IT before accepting it.
 
 After the reboot, verify the guest as the student account.
 
@@ -87,6 +93,12 @@ The installed flake is seeded at `~/nixos-config`. Rebuild the pilot with
 `nixos-rebuild test --elevate=sudo --flake .#hyperv-pilot`; use `#hyperv` only
 on the DHCP variant. A switch back to the QEMU name would install a different
 root filesystem and initrd and would not boot this disk.
+
+Then run the [VM smoke checks](../../handoff.md#run-the-vm-smoke-checks) and
+the shared Compose and editor checks from
+[the acceptance plan](../../plan.md#shared-acceptance-test). The
+2026-12-08 pilot results and the outstanding 4-vCPU baseline are recorded in
+[VALIDATION.md](VALIDATION.md).
 
 ## If kexec cannot find the disk
 

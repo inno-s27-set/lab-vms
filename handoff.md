@@ -31,6 +31,10 @@ common VM shared-folder filesystems, failed system units, Git, Python, uv,
 Docker and Compose. It expects rootless Docker on QEMU and department VMs,
 and the `lab-crun` default runtime on Unkernel. Confirm host file sharing
 is disabled in the launch or hypervisor configuration as well.
+Guests below the four-vCPU baseline exit at that assertion before the mount,
+failed-unit and tool checks run. Record the unmet baseline and the remaining
+checks separately; do not treat the vCPU failure as a guest failure. The
+2026-12-08 department pilot had 2 vCPU and was checked directly.
 
 To check a checkout across a restart, include `--checkout observability`
 and save the printed boot ID and checkout commit. Reboot the test guest

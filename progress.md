@@ -1,6 +1,6 @@
 # Course lab status
 
-Updated 2026-12-07 Moscow. See the [remaining work](plan.md) and
+Updated 2026-12-08 Moscow. See the [remaining work](plan.md) and
 [maintainer handoff](handoff.md).
 
 ### QEMU CI checks on 2026-12-07 Moscow
@@ -68,7 +68,27 @@ clean shutdown even when a check fails. Hosted validation remains open.
 | QEMU/KVM | On 2026-12-07 Moscow, the downloaded x86-64 image passed cold Compose, rebuild and rollback, and desktop Remote-SSH course checks. Public GitHub clone and fetch passed on a separate clone with a temporary Git address override after the default resolver failed. [Git evidence](vms/qemu/VALIDATION.md#x86-64-git-on-2026-12-07-moscow) | Repeat outbound Git, registry, PyPI and Nix cache access on other host networks and run the revised hosted workflow. |
 | QEMU/HVF on Apple Silicon | On 2026-12-06 Moscow, the downloaded ARM64 candidate booted in QEMU TCG on x86-64 Linux with four guest vCPUs. NoCloud student SSH, rootless Docker, and a student-home test file survived reboot. A fresh VS Code 1.148.0 desktop profile reused the preloaded server and passed the remote edit and integrated terminal probe. [Boot evidence](vms/qemu/VALIDATION.md#downloaded-arm64-artifact-boot-on-2026-12-06-moscow) · [Editor evidence](vms/qemu/VALIDATION.md#arm64-desktop-remote-ssh-on-2026-12-06-moscow) | Verify rebuild and rollback, test a different desktop version, and run the course checks with HVF on physical Apple Silicon. [Plan](plan.md#apple-silicon-image-and-release) |
 | Unkernel | On 2026-12-06 Moscow, the hosted clone-first ARM64 image booted with four vCPUs on x86-64 Linux and passed the desktop VS Code 1.148.0 Remote-SSH edit and terminal probe. The observability Compose retry started with zero cached images and reached both guest HTTP health endpoints in **7 min 21.103 s** with four native ARM64 images. The first PostgreSQL record and its OpenObserve event survived a clean guest restart. [Editor validation](vms/unkernel/VALIDATION.md#downloaded-clone-first-artifact-on-2026-12-06-moscow) · [Compose timings](vms/unkernel/VALIDATION.md#observability-compose-check-on-2026-12-06-moscow) | Keep Unkernel as a reference during the QEMU pilot. Rebuild and rollback, Compose down/up persistence, Docker limit enforcement, editor language and forwarding checks, and laptop memory and platform checks remain open for the clone-first image. [Maintainer notes](handoff.md#unkernel-reference) |
-| Department VMs | On 2026-12-08 Moscow, the Hyper-V pilot guest was reinstalled at 10.93.26.233: Gen2 UEFI with Secure Boot disabled, 2 vCPU, 3.7 GiB RAM and a 60 GiB GPT disk. nixos-anywhere installed the disko GPT/ESP layout, the Hyper-V initrd modules, KVP/heartbeat and the pilot's static networking. The installed NixOS 26.11 booted twice with `eth0` at 10.93.26.233, zero failed units, student and lab-admin key access, passwordless sudo, refused root login, rootless Docker and Compose 5.7.1, and accepted a `nixos-rebuild test --flake .#hyperv-pilot`. The first guest at 10.93.26.232 locked SSH out because the extra-files tree was `0775`; the rebuilt tree is `0755/0644`. [Platform and provisioning](vms/department.md#platform) · [Hyper-V instructions](vms/hyperv/README.md) | Run the Compose and VS Code editor checks and raise the pilot to 4 vCPU and 4 GiB. |
+| Department VMs | On 2026-12-08 Moscow, the Hyper-V pilot guest was reinstalled at 10.93.26.233: Gen2 UEFI with Secure Boot disabled, 2 vCPU, 3.7 GiB RAM and a 60 GiB GPT disk. nixos-anywhere installed the disko GPT/ESP layout, the Hyper-V initrd modules, KVP/heartbeat and the pilot's static networking. The installed NixOS 26.11 booted twice with `eth0` at 10.93.26.233, zero failed units, student and lab-admin key access, passwordless sudo, refused root login, rootless Docker and Compose 5.7.1, and accepted a `nixos-rebuild test --flake .#hyperv-pilot`. On the same guest, the checked-in observability exercise pulled and built four images and reached healthy in **110 s**; record 1 and its OpenObserve event survived Compose down/up and a reboot. The isolated VS Code 1.148.0 Remote-SSH course probe passed in **15.5 s** with preload reuse, the remote edit, all four terminal services, Python hover/completion/definition, Markdown lint and both forwards. The smoke runner still stops at the 2-vCPU count. [Platform and provisioning](vms/department.md#platform) · [Hyper-V instructions](vms/hyperv/README.md) · [Pilot checks](vms/hyperv/VALIDATION.md#compose-and-remote-ssh-on-2026-12-08-moscow) | Raise the pilot to 4 vCPU and 4 GiB, repeat the timings, and measure concurrent first-use load. Per-VM key rotation, desktop/server/extension upgrades, the guest mount check and the student-shell check remain open. |
+
+### Department pilot Compose and editor checks on 2026-12-08 Moscow
+
+The Hyper-V pilot guest at 10.93.26.233 passed the Compose and editor
+checks. The smoke runner stopped at its four-vCPU expectation; the guest
+has 2 online vCPUs. The reinstall replaced the Ubuntu host keys, so the
+pinned scratch connection used the new ED25519 fingerprint
+`SHA256:SyqN7NsTJcC7JB28D+RgzVLYQOdIxU+FzSFGrhQNiq4`; the existing
+`~/.ssh/set-uni` student key authenticated.
+
+The checked-in observability exercise built and started all four services
+from no cached images in 110 s. A Compose down/up restart took 20 s, and
+record 1 and its matching OpenObserve event survived that cycle and a
+reboot. Student SSH returned in about 30 s and the four containers
+restarted automatically. The pinned VS Code 1.148.0 preload and its five
+extension versions matched the built profile before and after the isolated
+desktop course probe. Its report passed in 15.5 s with the remote edit, the
+four terminal services, Python hover/completion/definition, Markdown lint
+and both HTTP forwards, and Remote-SSH reused the installed server.
+[Validation](vms/hyperv/VALIDATION.md#compose-and-remote-ssh-on-2026-12-08-moscow)
 
 ### Student shell on 2026-12-07 Moscow
 

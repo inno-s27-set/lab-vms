@@ -67,6 +67,15 @@ and confirm that the tooltip replaces “Loading…” with the Python signature
 Hold the configured modifier if `editor.hover.enabled` is
 `onKeyboardModifier`.
 
+On a sandboxed host or a two-vCPU guest, the isolated profile may need
+`"chat.disableAIFeatures": true` and a longer `remote.SSH.connectTimeout` to
+keep Copilot startup from competing with Pylance. If the default runtime
+directory is read-only, or the scratch path is too long for a Unix socket,
+set `XDG_RUNTIME_DIR` to a short writable directory. These are host-only
+settings: record them with the report. `tests/vscode_smoke.prepare_desktop`
+accepts them in `desktop_settings`. The 2026-12-08 department pilot passed
+with AI features disabled in **15.5 s**.
+
 ## Host memory sampling
 
 In the host process namespace, identify the launcher, isolated editor and
