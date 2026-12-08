@@ -28,12 +28,12 @@ guest and work from its persistent disk.
 | `plan.md` | Remaining work only, with open acceptance criteria and gates |
 | `progress.md` | Current status and links to validation evidence |
 | `testing.md` | How to reproduce the checks and qualify the CI runners |
-| `tests/` | Reproducible VM, CI, exercise and editor checks, including the `editor-probe/` extension |
+| `tests/` | Reproducible VM, CI, workload and editor checks, including the `editor-probe/` extension |
 | `tools/` | Maintainer measurements that are not pass/fail checks |
 | `vms/` | Shared SSH instructions, NixOS student profile and department provisioning |
 | `vms/qemu/` | QEMU/KVM image, provisioning, instructions and validation |
 | `vms/unkernel/` | ARM64 image, four-vCPU Node launcher staging and validation |
-| `exercises/` | Representative smoke workloads for checking VM compatibility with the separately distributed course exercises |
+| `fixtures/` | Checked-in Compose fixture used by the VM and editor checks; course exercises are distributed separately |
 
 ## Commands
 
@@ -45,12 +45,12 @@ nix --extra-experimental-features 'nix-command flakes' flake check \
   --no-build --all-systems path:./vms
 
 # Render the course Compose workload (needs a host Docker Compose CLI)
-(cd exercises/observability && POSTGRES_PASSWORD=validation-only \
+(cd fixtures/observability && POSTGRES_PASSWORD=validation-only \
   ZO_ROOT_USER_EMAIL=validation@lab.invalid \
   ZO_ROOT_USER_PASSWORD=validation-only docker compose config --quiet)
 
-# Application lockfile and mocked-database tests in the exercise dev shell
-(cd exercises/observability &&
+# Application lockfile and mocked-database tests in the fixture dev shell
+(cd fixtures/observability &&
   nix --extra-experimental-features 'nix-command flakes' develop path:. --command sh -ec '
     cd app
     uv lock --check

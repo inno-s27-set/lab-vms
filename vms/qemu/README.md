@@ -177,7 +177,7 @@ Each exercise lists its ports with `docker compose ps`. Use the VS Code
 **Ports** panel to forward them to the laptop. Keep checkouts and Docker
 data on the VM's persistent Linux disk.
 To check the VM with a representative Compose stack, follow the
-[observability smoke workload](../../exercises/observability/README.md).
+[observability smoke workload](../../fixtures/observability/README.md).
 
 Rootless Docker runs under the student UID, and the user service persists
 across logout. The student uses sudo for NixOS configuration and runs

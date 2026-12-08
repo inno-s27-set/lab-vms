@@ -5,7 +5,7 @@ exercise repository inside the guest, and run its services with Docker Compose.
 
 - [Course VMs](vms/README.md) covers SSH access, local QEMU/KVM and Node
   Unkernel, and department-provided guests.
-- [Observability smoke workload](exercises/observability/README.md) checks
+- [Observability smoke workload](fixtures/observability/README.md) checks
   that a guest can build and run a representative Docker Compose stack and
   forward its service ports through VS Code.
 - [Plan](plan.md), [progress](progress.md), and [testing](testing.md) track

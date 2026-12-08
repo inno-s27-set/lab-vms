@@ -46,7 +46,7 @@ SSH failures, including stalled attempts, and waits for a changed boot ID
 when requested. Keep any saved output under `.scratch/` and require
 `PASS: VM smoke checks` and a zero exit status. Continue with the full
 [shared acceptance test](plan.md#shared-acceptance-test) for the desktop
-editor, exercise services and volumes.
+editor, workload services and volumes.
 
 Add `--containers` on a dedicated guest to check Docker itself: it pulls the
 pinned image, requires the guest's native architecture, checks default-bridge
@@ -138,9 +138,10 @@ Use **Build VM images → Run workflow** to run the full suite on x86-64 KVM
 and ARM64 TCG. The desktop Remote-SSH and Compose persistence, student
 rebuild, and rollback checks run before image upload on every manual or
 release build. Each suite uses a fresh overlay with four vCPUs and
-loopback-only SSH. The checked-in observability exercise is the fixture.
+loopback-only SSH. The checked-in observability workload under `fixtures/` is
+the fixture.
 
-The desktop test starts the exercise with `docker compose up --build`
+The desktop test starts the workload with `docker compose up --build`
 inside the VM. It creates a record and searches for its matching
 OpenObserve event. After a reboot it checks that both persisted, then
 starts the pinned VS Code desktop under Xvfb. The probe verifies the
@@ -156,7 +157,7 @@ To reproduce from the repository root, set `image` to a current,
 checksum-verified image and `code` to the pinned desktop's `bin/code` for
 the Linux host. Use `arch=aarch64 config=qemu-aarch64 accel=tcg` for the
 ARM64 image and `accel=tcg` for x86-64 without KVM. The guest needs network
-access during exercise setup and the separate rebuild test.
+access during fixture setup and the separate rebuild test.
 
 ```sh
 arch=x86_64 config=qemu accel=kvm
@@ -276,7 +277,7 @@ the system profile is missing.
 The Unkernel job uses the pinned Unkernel npm package on Node.js 24, four
 guest vCPUs, 3072 MiB of guest RAM and a dedicated 16 GiB sparse data disk.
 It reaches the guest through pinned loopback SSH on port 2222, starts the checked-in
-observability exercise, and checks that its PostgreSQL record and
+observability workload, and checks that its PostgreSQL record and
 OpenObserve event survive a clean relaunch. The same desktop probe as QEMU
 then checks server preload reuse, editing, the integrated terminal, Python
 language features, Markdown lint and both VS Code port forwards. Inspect
@@ -365,7 +366,7 @@ described in [repeat the QEMU exercise checks](#repeat-the-qemu-exercise-checks)
 
 #### Python hover
 
-Clone the observability exercise on the test guest and run its setup to
+Clone the observability workload on the test guest and run its setup to
 prepare the locked `.venv`. Use the preloaded Python and Pylance extensions.
 Open the checkout as the workspace root in the isolated desktop profile.
 For example, with `test_dir` set to the absolute path of the configured
