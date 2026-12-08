@@ -10,5 +10,6 @@ dependencies = [
 ]
 
 [tool.uv]
-required-version = "==0.13.*"
+# Keep in lockstep with pkgs.uv in flake.nix; the flake asserts equality.
+required-version = "==0.13.10"
 environments = ["sys_platform == 'linux' and (platform_machine == 'aarch64' or platform_machine == 'x86_64')"]

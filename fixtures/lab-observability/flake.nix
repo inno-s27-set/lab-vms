@@ -13,13 +13,13 @@
         system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
-          uvSeries = pkgs.lib.versions.majorMinor pkgs.uv.version;
+          uvVersion = pkgs.uv.version;
         in
         {
           default =
             assert pkgs.lib.assertMsg (
-              app.tool.uv.required-version == "==${uvSeries}.*"
-            ) "Set tool.uv.required-version in app/pyproject.toml to ==${uvSeries}.* to match nixpkgs.";
+              app.tool.uv.required-version == "==${uvVersion}"
+            ) "Set tool.uv.required-version in app/pyproject.toml to ==${uvVersion} to match nixpkgs.";
             pkgs.mkShellNoCC {
               packages = [
                 pkgs.python313

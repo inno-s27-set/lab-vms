@@ -9,6 +9,7 @@ ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
     UV_PYTHON_DOWNLOADS=never
 
 COPY pyproject.toml ./
+# The flake asserts this exact version matches the development shell's pkgs.uv.
 RUN uv_requirement="$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["tool"]["uv"]["required-version"])')" \
     && pip install --no-cache-dir --no-deps --only-binary=:all: "uv${uv_requirement}"
 RUN --mount=type=cache,target=/root/.cache/uv \

@@ -17,9 +17,10 @@ docker compose ps
 ```
 
 The development shell provides Python 3.13 and uv from the lab's locked
-nixpkgs. The app image picks a patch release from the same uv series, which is
-set in [pyproject.toml](app/pyproject.toml). The first run downloads the
-development tools, container images and Python dependencies.
+nixpkgs. The app image build installs that same exact uv version, which is
+pinned in [pyproject.toml](app/pyproject.toml); the flake asserts the two
+match. The first run downloads the development tools, container images and
+Python dependencies.
 Use **Python: Select Interpreter** to choose `.venv` if VS Code asks. Forward
 VM ports **8080** and **5080** in the VS Code **Ports** panel and use the local
 addresses shown there.

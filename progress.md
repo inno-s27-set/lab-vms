@@ -260,9 +260,9 @@ platform still needs the guest mount check during the pilot.
 
 The standalone observability checkout provides a Python 3.13 development
 shell for x86-64 and ARM64 Linux. The shell gets uv 0.13.10 from locked
-nixpkgs, and the app image resolves a patch release in the `0.13.*` series
-declared in `pyproject.toml`.
-The Linux host validated the lock with both the shell and Docker's uv
+nixpkgs, and `pyproject.toml` pins that exact version for the app image
+build; the flake fails evaluation if the two differ.
+Earlier validation ran the lock with both the shell and Docker's uv
 0.13.12. Setup reruns and all four application tests passed on the host and
 in a fresh QEMU clone. All four Compose services reached healthy under
 rootless Docker using the temporary IPv4 DNS relay. A source-only rebuild
@@ -286,3 +286,9 @@ OpenObserve accepted the app's event. The app log is in
 `.scratch/observability-multistage.agmPYi/app.log`. The new image still needs
 a guest run on the course targets.
 [App Dockerfile](exercises/observability/app/Dockerfile)
+
+On 2026-12-08 Moscow, the fixture pinned `required-version` to `==0.13.10`,
+the locked nixpkgs uv. The shell assertion evaluated, shell uv 0.13.10 passed
+`uv lock --check` and the four app tests, and a local Docker image build
+installed uv 0.13.10 and ran the locked sync. The QEMU and Unkernel guest
+runs above predate the pin and were not repeated.
