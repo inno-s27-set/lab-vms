@@ -66,7 +66,7 @@ when the pilot starts. Start with the
    From the remote terminal, clone the first exercise from its course Git
    URL into the guest's persistent home, run its setup, and start it with
    `docker compose up --build -d`. Verify Python completion, definition
-   lookup, [hover](handoff/README.md#python-hover) and Markdown lint.
+   lookup, [hover](testing.md#python-hover) and Markdown lint.
 2. Forward ports 8080 and 5080 for this exercise. Create a record through the
    app and find the matching `record.created` event in OpenObserve. Run
    `docker compose down`, start the stack again, and verify that the record

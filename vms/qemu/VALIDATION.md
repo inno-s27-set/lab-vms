@@ -551,7 +551,7 @@ the disabled setting. The exercise source remained clean, both systemd
 managers had zero failed units, and the overlay passed `qemu-img check`
 after poweroff. Reports and screenshots are in
 `.scratch/qemu-hover.7mDqy5/`.
-[Hover check](../../handoff/README.md#python-hover)
+[Hover check](../../testing.md#python-hover)
 
 ## Guest flake on 2026-12-02 Moscow
 

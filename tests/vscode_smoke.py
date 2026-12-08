@@ -10,7 +10,7 @@ import subprocess
 import time
 
 
-PROBE = Path(__file__).resolve().parents[1] / "handoff/vscode-probe"
+PROBE = Path(__file__).resolve().parent / "editor-probe"
 REMOTE_SSH = "ms-vscode-remote.remote-ssh"
 REMOTE_SSH_VERSION = "0.128.0"
 EXISTING_INSTALLATION = re.compile(

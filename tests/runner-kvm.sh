@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Qualify a GitHub Actions runner before building the QEMU image. Run from the
+# repository root: the Nix expression below resolves ./vms against the cwd.
 set -euo pipefail
 
 architecture=$(uname -m)

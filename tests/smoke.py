@@ -34,6 +34,8 @@ def main():
     parser.add_argument("--after-boot-id", help="require a boot ID different from this one")
     parser.add_argument("--checkout", help="guest Git checkout, absolute or relative to its home")
     parser.add_argument("--expect-commit", help="require this full Git commit ID in --checkout")
+    parser.add_argument("--containers", action="store_true",
+                        help="also check Docker pulls, bridges, published ports and builds")
     args = parser.parse_args()
 
     if args.target == "unkernel":
@@ -65,20 +67,25 @@ def main():
     ]
     if args.ssh_config is not None:
         ssh.extend(("-F", str(args.ssh_config)))
-    remote_command = shlex.join([
-        "sh", "-s", "--", args.target, args.arch, args.after_boot_id or "",
-        args.checkout or "", args.expect_commit or "",
-    ])
-    ssh.extend(("--", args.destination, remote_command))
+
+    def remote(script, *arguments, shell="sh", timeout=30):
+        invocation = [
+            *ssh, "--", args.destination,
+            shlex.join([shell, "-s", "--", *arguments]),
+        ]
+        return subprocess.run(
+            invocation, input=script, capture_output=True, encoding="utf-8",
+            errors="replace", env={**os.environ, "LC_ALL": "C"}, timeout=timeout,
+        )
 
     try:
         script = Path(__file__).with_name("guest-smoke.sh").read_text(encoding="utf-8")
         deadline = time.monotonic() + args.wait
         while True:
             try:
-                result = subprocess.run(
-                    ssh, input=script, capture_output=True, encoding="utf-8",
-                    errors="replace", env={**os.environ, "LC_ALL": "C"}, timeout=30,
+                result = remote(
+                    script, args.target, args.arch, args.after_boot_id or "",
+                    args.checkout or "", args.expect_commit or "",
                 )
             except subprocess.TimeoutExpired:
                 result = None
@@ -105,6 +112,27 @@ def main():
         return 1
     if result.stdout.splitlines()[-1:] != ["PASS: VM smoke checks"]:
         print("FAIL: guest did not report completed smoke checks", file=sys.stderr)
+        return 1
+    if not args.containers:
+        return 0
+    return check_containers(remote, args.arch)
+
+
+def check_containers(remote, arch):
+    script = Path(__file__).with_name("guest-containers.sh").read_text(encoding="utf-8")
+    try:
+        result = remote(script, arch, shell="bash", timeout=600)
+    except subprocess.TimeoutExpired:
+        print("FAIL: guest container checks timed out after 600 seconds", file=sys.stderr)
+        return 1
+    sys.stdout.write(result.stdout)
+    sys.stderr.write(result.stderr)
+    if result.returncode:
+        print(f"FAIL: guest container checks exited with status {result.returncode}",
+              file=sys.stderr)
+        return 1
+    if result.stdout.splitlines()[-1:] != ["PASS: guest container checks"]:
+        print("FAIL: the guest did not report completed container checks", file=sys.stderr)
         return 1
     return 0
 

@@ -44,7 +44,7 @@ jobs:
 
       - name: Check VS Code probe syntax
         run: |
-          for source in handoff/vscode-probe/*.cjs vms/unkernel/launcher/*.mjs; do
+          for source in tests/editor-probe/*.cjs vms/unkernel/launcher/*.mjs; do
             node --check "$source"
           done
 
@@ -103,7 +103,7 @@ jobs:
 
       - name: Qualify native KVM
         if: matrix.kvm
-        run: bash handoff/probe-actions-kvm.sh
+        run: bash tests/runner-kvm.sh
 
       - name: Build and check disk image
         shell: bash

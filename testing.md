@@ -3,8 +3,9 @@
 Use the [plan](plan.md) for acceptance criteria and [progress](progress.md)
 for recorded evidence. Record each run in the target validation log:
 [QEMU](vms/qemu/VALIDATION.md) or [Unkernel](vms/unkernel/VALIDATION.md).
-Maintainer tooling, including the desktop editor probe and the host memory
-sampler, is documented in [handoff/README.md](handoff/README.md).
+Maintainer tooling lives in `tests/` and `tools/`; see
+[maintainer tools](#maintainer-tools) for the by-hand editor probe and the
+host memory sampler.
 
 The standard image and its runtime `lab-install-extensions` path are retired.
 The current recipes ship the pinned VS Code Server, Remote-SSH bootstrap
@@ -46,6 +47,14 @@ when requested. Keep any saved output under `.scratch/` and require
 `PASS: VM smoke checks` and a zero exit status. Continue with the full
 [shared acceptance test](plan.md#shared-acceptance-test) for the desktop
 editor, exercise services and volumes.
+
+Add `--containers` on a dedicated guest to check Docker itself: it pulls the
+pinned image, requires the guest's native architecture, checks default-bridge
+DNS and HTTP, checks user-bridge service DNS and a published guest port, and
+builds an image with `RUN` and `COPY`. CI does not run this check because the
+Compose integration already builds and pulls images; the script exits at its
+first failed assertion and prints `PASS: guest container checks` only at the
+end.
 
 ### Boot a QEMU image and run the checks automatically
 
@@ -101,7 +110,7 @@ to build downloadable candidates from a branch or tag before release. The
 workflow selects a native package on each runner.
 [Runner evidence](vms/qemu/VALIDATION.md#github-actions-build-on-2026-12-05-moscow)
 
-- On `ubuntu-24.04`, the [KVM probe](handoff/probe-actions-kvm.sh) checks the
+- On `ubuntu-24.04`, the [KVM runner check](tests/runner-kvm.sh) checks the
   device, logs the Nix version and runs a fresh KVM derivation. The job
   then builds `qemu-image` using the pinned Nixpkgs `make-disk-image.nix`.
   If the probe fails, check the Nix daemon's `kvm` feature, device
@@ -235,7 +244,7 @@ supports byte ranges, so parallel ranged requests are a fallback.
 
 Use a fresh [QEMU clone](vms/qemu/README.md#boot-a-local-qemu-clone) from
 the current shared-pin image and one isolated desktop window. Run the
-[Python hover probe](handoff/README.md#python-hover) or the full desktop
+[Python hover probe](#python-hover) or the full desktop
 check on the cloned exercise. Require a fresh `passed: true` report with a
 psycopg definition in the checkout's `.venv` and completion including
 `AsyncClient`. Check both checkouts and their data after reboot, then power
@@ -317,11 +326,98 @@ profiles with Python and Pylance disabled and enabled. Run one isolated
 window at a time. Collect timestamped renderer, extension-host and Pylance
 logs alongside a pinned SSH heartbeat. Check HTTP through each reported
 port forward and require fresh passing language and
-[hover reports](handoff/README.md#python-hover) with Python and Pylance
+[hover reports](#python-hover) with Python and Pylance
 enabled. After each trial, verify the launcher's instance path, interrupt
 it once and check for `clean: true` and release of `running.lock`.
 Compare with the recorded
 [timeout timeline](vms/unkernel/VALIDATION.md#timeout-timeline-reviewed-on-2026-12-02-moscow).
+
+## Maintainer tools
+
+These helpers are not CI gates. They run against a live guest or host session
+and produce a report or a measurement, so record the date, conditions and
+units with each result.
+
+### Run the desktop editor probe by hand
+
+The probe edits the project and writes a terminal marker. For an isolated
+normal window, set `UNKERNEL_LAB_VSCODE_AUTORUN=1` and a unique
+`UNKERNEL_LAB_VSCODE_REPORT` path. Load the probe with
+`--extensionDevelopmentPath` or install it in the isolated profile's
+extensions directory. Set `UNKERNEL_LAB_VSCODE_COMPOSE=1` to assert all four
+services in the integrated terminal, `UNKERNEL_LAB_VSCODE_RECONNECT=1` for the
+reconnect check, or `UNKERNEL_LAB_VSCODE_CLOSE=1` to close the window after
+the report. `UNKERNEL_LAB_VSCODE_FILESYSTEM_TIMEOUT_MS` sets the probe's
+filesystem deadline, which defaults to 180000 ms.
+
+`UNKERNEL_LAB_VSCODE_WORKSPACE` and `UNKERNEL_LAB_VSCODE_ARCH` select the
+expected workspace and guest architecture. The defaults are
+`/home/student/lab` and `aarch64`. `UNKERNEL_LAB_VSCODE_COURSE=1` checks the
+running observability stack, Python hover/completion/definition, Markdown
+diagnostics, and HTTP responses through the app and OpenObserve port forwards.
+The QEMU CI runner loads this probe from the checkout with
+`--extensionDevelopmentPath` in an isolated desktop profile.
+[QEMU CI procedure](#run-the-qemu-ci-checks)
+
+Require a fresh report with `passed: true` and each asserted observation.
+For the clone-first checkout, use the workspace-specific language probe
+described in [repeat the QEMU exercise checks](#repeat-the-qemu-exercise-checks).
+
+#### Python hover
+
+Clone the observability exercise on the test guest and run its setup to
+prepare the locked `.venv`. Use the preloaded Python and Pylance extensions.
+Open the checkout as the workspace root in the isolated desktop profile.
+For example, with `test_dir` set to the absolute path of the configured
+profile's test directory and `ssh_alias` set to its Remote-SSH destination,
+run this from the repository root.
+
+```sh
+UNKERNEL_LAB_VSCODE_AUTORUN=1 \
+UNKERNEL_LAB_VSCODE_HOVER=1 \
+UNKERNEL_LAB_VSCODE_REPORT="$test_dir/hover-01.json" \
+  code --new-window --user-data-dir "$test_dir/editor-data" \
+    --extensions-dir "$test_dir/editor-extensions" \
+    --extensionDevelopmentPath="$PWD/tests/editor-probe" \
+    --folder-uri "vscode-remote://ssh-remote+${ssh_alias}/home/student/observability"
+```
+
+Hover mode opens `app/main.py` and checks the effective hover setting and
+provider output for `database`, `httpx.AsyncClient`, and
+`psycopg.AsyncConnection`. Each symbol has up to 120 s to return matching
+content. The host-side report records elapsed seconds and returned content
+for each symbol. Require a fresh `startedAt`, `passed: true`, and three
+passing entries in `hover.results`. Use a new report path for each run.
+To check the visible tooltip, also hover over each symbol in the editor
+and confirm that the tooltip replaces “Loading…” with the Python signature.
+Hold the configured modifier if `editor.hover.enabled` is
+`onKeyboardModifier`.
+
+On a sandboxed host or a two-vCPU guest, the isolated profile may need
+`"chat.disableAIFeatures": true` and a longer `remote.SSH.connectTimeout` to
+keep Copilot startup from competing with Pylance. If the default runtime
+directory is read-only, or the scratch path is too long for a Unix socket,
+set `XDG_RUNTIME_DIR` to a short writable directory. These are host-only
+settings: record them with the report. `tests/vscode_smoke.prepare_desktop`
+accepts them in `desktop_settings`. The 2026-12-08 department pilot passed
+with AI features disabled in **15.5 s**.
+
+### Sample host memory
+
+In the host process namespace, identify the launcher, isolated editor and
+browser PIDs. Replace the example PIDs below.
+
+```sh
+mkdir -p .scratch/logs
+python3 tools/memory_sample.py .scratch/logs/desktop-memory.csv 120 \
+  launcher=12345 editor=12346 browser=12347 > .scratch/logs/desktop-memory.json
+```
+
+The sampler includes descendants and deduplicates overlapping process trees.
+RSS counts shared pages in each process, and PSS apportions them. PSS is
+empty when a selected process cannot be read. Check that all three process
+groups stayed present over the reported interval. Host available memory also
+includes unrelated workloads. SIGINT and SIGTERM write the final summary.
 
 ## Interrupted runs
 

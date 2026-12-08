@@ -28,7 +28,8 @@ guest and work from its persistent disk.
 | `plan.md` | Remaining work only, with open acceptance criteria and gates |
 | `progress.md` | Current status and links to validation evidence |
 | `testing.md` | How to reproduce the checks and qualify the CI runners |
-| `handoff/` | Host-specific maintainer probes, including the VS Code editor probe |
+| `tests/` | Reproducible VM, CI, exercise and editor checks, including the `editor-probe/` extension |
+| `tools/` | Maintainer measurements that are not pass/fail checks |
 | `vms/` | Shared SSH instructions, NixOS student profile and department provisioning |
 | `vms/qemu/` | QEMU/KVM image, provisioning, instructions and validation |
 | `vms/unkernel/` | ARM64 image, four-vCPU Node launcher staging and validation |
@@ -109,9 +110,8 @@ checkout through desktop VS Code Remote-SSH.
   readiness.
 - Keep student instructions limited to validated steps. Record pending editor,
   8 GB, and Windows/macOS work in target validation and `progress.md`.
-- `handoff/README.md` documents the host-specific probe helpers.
-  Keep the installed VS Code probe extension copy in sync after editing
-  `handoff/vscode-probe/`.
+- `testing.md` documents the maintainer tools. Keep the installed VS Code
+  probe extension copy in sync after editing `tests/editor-probe/`.
 
 ## Git
 
