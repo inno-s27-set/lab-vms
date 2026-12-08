@@ -167,14 +167,18 @@ integrity, UEFI boot, NoCloud SSH, and an in-guest rebuild and rollback.
 
 ## Department pilot
 
-1. Confirm the department's hypervisor, image format, provisioning interface,
-   private network, VM access lifecycle and course dates with IT. Ask whether
-   IT supplies an existing guest or imports a course image. Agree on how
-   students receive the SSH destination and trusted host identity. Confirm
-   one dedicated VM per student, guest sudo, editable NixOS source and an
-   IT recovery route.
+1. The pilot platform is Microsoft Hyper-V on x86-64 with Generation 2 UEFI
+   firmware and Secure Boot disabled; see the
+   [platform notes](vms/department.md#platform). Confirm with IT whether it
+   imports a VHDX per guest or provisions NixOS itself, plus the private
+   network, VM access lifecycle and course dates. Agree on how students
+   receive the SSH destination and trusted host identity. Confirm one
+   dedicated VM per student, guest sudo, editable NixOS source and an IT
+   recovery route.
 2. Confirm a NixOS release supported through the course term. Verify the
-   4-vCPU, 4-GiB configuration on the target platform. Use two fresh
+   4-vCPU, 4-GiB configuration on the target platform; the current pilot
+   guest reports 2 vCPU and 3.7 GiB, so request the baseline before timing
+   any workload. Use two fresh
    guests with different student keys to check per-VM SSH identity,
    peer-key and password rejection, and key rotation across reboot.
    Verify DNS and outbound access to course repos, container registries,

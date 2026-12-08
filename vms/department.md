@@ -10,6 +10,37 @@ Compose, Git, Python 3.13 and uv. Import the student module to preinstall the
 pinned VS Code Server, Remote-SSH bootstrap and five course extensions.
 Use the department's supported packages and account provisioning.
 
+### Platform
+
+Observed on 2026-12-08 Moscow from the pilot guest, which runs Ubuntu:
+
+| Property | Value | Consequence |
+| --- | --- | --- |
+| Hypervisor | Microsoft Hyper-V, `systemd-detect-virt` reports `microsoft` | Generation 2 VM, synthetic SCSI disk and network adapter |
+| Firmware | UEFI, Secure Boot disabled | The systemd-boot chain boots without signing |
+| Architecture | x86-64 | Use the x86-64 artifacts |
+| Disk | 60 GiB GPT: 1 GiB ESP at `/boot/efi`, ext4 root | The QEMU image's root grows on boot; its ESP does not grow |
+| CPU and memory | 2 vCPU, 3.7 GiB RAM | Below the 4 vCPU / 4 GiB pilot baseline |
+
+The installed Hyper-V layout uses a 512 MiB ESP at `/boot` and an ext4 root,
+not the pilot's 1 GiB ESP at `/boot/efi`; the QEMU image uses a smaller ESP.
+Confirm with IT whether the ESP size is a requirement.
+
+The department's EFI-with-GPT requirement is already met: the
+[QEMU image](qemu/README.md) is built with `partitionTableType = "efi"`,
+which produces a GPT, a FAT32 EFI system partition and an ext4 root, and its
+ESP carries the `EFI/BOOT/BOOTX64.EFI` fallback that Gen2 firmware uses when
+no NVRAM entry exists.
+
+A Hyper-V Gen2 guest boots its disk through the synthetic SCSI controller,
+so the storage modules must be in the initrd. The QEMU image requests virtio
+and SATA modules only and does not boot on Hyper-V as built: add `hv_vmbus`,
+`hv_storvsc` and `hv_netvsc` to `boot.initrd.availableKernelModules` and
+import `virtualisation.hypervGuest` for KVP, heartbeat and clean shutdown.
+The flake's `nixosConfigurations.hyperv` carries those changes and the
+[Hyper-V instructions](hyperv/README.md) install it with nixos-anywhere,
+which replaces the target disk with the GPT/ESP layout.
+
 ### NixOS
 
 Import [student.nix](student.nix) into the course VM. It creates a `student`
@@ -28,8 +59,12 @@ provisioning.
 
 If the department imports images, use an image for its hypervisor and add
 its provisioning mechanism. The [QEMU image](qemu/README.md)
-is the QEMU/KVM implementation and adds NoCloud access provisioning. On an
-existing NixOS VM, keep the host's boot,
+is the QEMU/KVM implementation and adds NoCloud access provisioning. There is
+no Hyper-V disk-image output yet: the QEMU image's initrd has virtio and SATA
+storage only, so converting its QCOW2 to VHDX does not boot on the synthetic
+SCSI controller. Use the in-place nixos-anywhere path in the
+[Hyper-V instructions](hyperv/README.md). On an existing NixOS VM, keep the
+host's boot,
 storage, network, SSH access policy and `system.stateVersion`. Add the
 module to the host's NixOS source and give `student` the public key through
 the host's provisioning mechanism. Here is an example with NixOS-managed keys.

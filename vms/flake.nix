@@ -2,22 +2,47 @@
   description = "NixOS VMs";
 
   inputs.nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
+  inputs.disko = {
+    url = "github:nix-community/disko/0c6ee81232d47064f46f9d83a3dde70a2ac56d2c";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
   inputs.nix-vscode-extensions = {
     url = "github:nix-community/nix-vscode-extensions/8689236c7e2da35d2fa4d69cc5db50220f745477";
     flake = false;
   };
 
   outputs =
-    { nixpkgs, nix-vscode-extensions, ... }:
+    {
+      nixpkgs,
+      disko,
+      nix-vscode-extensions,
+      ...
+    }:
     let
       guestArgs = {
         nixpkgsPath = nixpkgs.outPath;
-        specialArgs.vscodeCatalog = nix-vscode-extensions.outPath;
+        specialArgs = {
+          vscodeCatalog = nix-vscode-extensions.outPath;
+          # Keep the disko input in the guest store so the shipped flake can
+          # evaluate the Hyper-V configuration without a network fetch.
+          diskoSource = disko.outPath;
+        };
       };
       qemu = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" ] (
         system: import ./qemu (guestArgs // { inherit system; })
       );
       unkernel = import ./unkernel guestArgs;
+      # Installed by nixos-anywhere. The disko layout replaces the Ubuntu disk
+      # with the GPT/ESP layout the department asked for.
+      hyperv = import (nixpkgs.outPath + "/nixos/lib/eval-config.nix") {
+        system = "x86_64-linux";
+        inherit (guestArgs) specialArgs;
+        modules = [
+          disko.nixosModules.disko
+          ./hyperv/disko.nix
+          ./hyperv/system.nix
+        ];
+      };
       unkernelConfig = import ./unkernel/nix/check-config.nix {
         lab = unkernel;
         cloneFirst = true;
@@ -39,6 +64,12 @@
       nixosConfigurations = {
         qemu = qemu.x86_64-linux.system;
         qemu-aarch64 = qemu.aarch64-linux.system;
+        hyperv = hyperv;
+        # The pilot guest keeps the department-assigned static address; the
+        # shared Hyper-V configuration assumes DHCP.
+        hyperv-pilot = hyperv.extendModules {
+          modules = [ ./hyperv/pilot.nix ];
+        };
         unkernel = unkernel.system;
       };
 

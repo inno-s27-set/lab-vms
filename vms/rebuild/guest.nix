@@ -1,5 +1,6 @@
 {
   config,
+  diskoSource,
   lib,
   pkgs,
   vscodeCatalog,
@@ -22,7 +23,10 @@ in
 
   _module.args.vscodeCatalog = lib.mkDefault (import ../vscode/catalog.nix);
   # Locked flake inputs can resolve from the guest store on first use.
-  system.extraDependencies = [ vscodeCatalog ];
+  system.extraDependencies = [
+    vscodeCatalog
+    diskoSource
+  ];
   nix.channel.enable = false;
   nix.settings.experimental-features = [
     "nix-command"

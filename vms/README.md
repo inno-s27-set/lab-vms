@@ -2,6 +2,8 @@
 
 - [Local QEMU/KVM](qemu/README.md) builds and provisions an x86-64 QCOW2.
 - [Local Unkernel](unkernel/README.md) runs the four-vCPU ARM64 trial.
+- [Hyper-V guest](hyperv/README.md) installs the course guest on the
+  department's Hyper-V platform with nixos-anywhere.
 - [Department-provided VM](department.md) covers the IT pilot and the shared [NixOS student profile](student.nix).
 - Every supported guest image ships the pinned VS Code Server, Remote-SSH
   bootstrap and five course extensions. Students do not install them.
@@ -107,7 +109,8 @@ git config user.email "your-course-email@example.org"
 Edit `configuration.nix`, then stage the change. Run the rebuild as
 `student` with `--elevate=sudo` so that Git and Nix read your checkout as
 its owner and activation uses sudo. Replace `qemu` with `qemu-aarch64` for
-ARM64 QEMU or `unkernel` for Unkernel.
+ARM64 QEMU, `unkernel` for Unkernel, `hyperv-pilot` for the installed
+Hyper-V pilot, or `hyperv` for a Hyper-V guest on a DHCP segment.
 
 ```sh
 git add configuration.nix
