@@ -1,9 +1,10 @@
-# Course VM maintainer handoff
+# Course VM checks
 
-Use the [plan](plan.md) for acceptance checks and [progress](progress.md)
-for current evidence. Run new tests on dedicated disks. Keep retained
-instances and GC roots in place. Use the [probe guide](handoff/README.md)
-for maintainer tooling.
+Use the [plan](plan.md) for acceptance criteria and [progress](progress.md)
+for recorded evidence. Record each run in the target validation log:
+[QEMU](vms/qemu/VALIDATION.md) or [Unkernel](vms/unkernel/VALIDATION.md).
+Maintainer tooling, including the desktop editor probe and the host memory
+sampler, is documented in [handoff/README.md](handoff/README.md).
 
 The standard image and its runtime `lab-install-extensions` path are retired.
 The current recipes ship the pinned VS Code Server, Remote-SSH bootstrap
@@ -33,8 +34,7 @@ and the `lab-crun` default runtime on Unkernel. Confirm host file sharing
 is disabled in the launch or hypervisor configuration as well.
 Guests below the four-vCPU baseline exit at that assertion before the mount,
 failed-unit and tool checks run. Record the unmet baseline and the remaining
-checks separately; do not treat the vCPU failure as a guest failure. The
-2026-12-08 department pilot had 2 vCPU and was checked directly.
+checks separately; do not treat the vCPU failure as a guest failure.
 
 To check a checkout across a restart, include `--checkout observability`
 and save the printed boot ID and checkout commit. Reboot the test guest
@@ -53,6 +53,22 @@ On Ubuntu 24.04, use `qemu-utils`, `openssh-client`, `xorriso` and `ipxe-qemu` w
 `qemu-system-x86` and `ovmf` for x86-64, or `qemu-system-arm` and
 `qemu-efi-aarch64` for ARM64. Run the same entry point as CI from the
 repository root.
+
+To rebuild the offline image on an x86-64 builder, keep its cache and output
+under `.scratch/` and check the result before booting it:
+
+```sh
+mkdir -p .scratch
+trial=$(mktemp -d .scratch/qemu-build.XXXXXXXX)
+XDG_CACHE_HOME="$PWD/$trial/cache" nix --extra-experimental-features 'nix-command flakes' \
+  build --offline -L path:./vms#packages.x86_64-linux.qemu-image-offline \
+  --out-link "$trial/qemu-image"
+qemu-img check "$trial/qemu-image/qemu-x86_64.qcow2"
+sha256sum "$trial/qemu-image/qemu-x86_64.qcow2"
+```
+
+The ARM64 variant is in
+[Build and boot the ARM64 QEMU image](#build-and-boot-the-arm64-qemu-image).
 
 ```sh
 python3 -u tests/qemu-smoke.py --arch x86_64 --accel kvm --student-shell \
@@ -76,100 +92,6 @@ completion, the four Zsh plugins and their Up/Down bindings, history across
 reconnect and reboot, and preservation of a customized `.zshrc` when
 tmpfiles runs again and after reboot. The runner saves the interactive SSH
 transcripts alongside the overlay.
-
-## Continue student shell validation
-
-The 2026-12-07 17:35 MSK handoff uses `.scratch/student-shell-resume.wLStny9L/`
-for build and guest logs. A build or probe can outlive the session. Check
-these logs, artifact paths and host processes before starting another run.
-
-| Check | Resume point |
-| --- | --- |
-| x86-64 offline QEMU | `build-x86-retry.log` reached raw disk assembly. Expected image is `qemu-image/qemu-x86_64.qcow2` in the run directory. A probe was queued on port 24223. Check `image-x86-check.log`, `image-x86-sha256.txt` and `guest-x86.log`. |
-| ARM64 QEMU and Unkernel builds | `build-arm.log` records the restarted TCG builder on port 24224. The dedicated builder directory is `.scratch/student-shell-arm-resume.o5nyt54r/`. Look for `Verified` entries for `qemu-aarch64.qcow2` and `unkernel-root.ext4` there before using the transferred files. |
-| ARM64 guest probes | Probes were queued to start once the transfers are verified. Check `image-arm-check.log`, `guest-arm.log` and `guest-unkernel.log` in the run directory. QEMU uses port 24225 and Unkernel uses 2222. |
-
-If the corrected x86-64 image is ready and the queued probe did not finish,
-set `image=.scratch/student-shell-resume.wLStny9L/qemu-image/qemu-x86_64.qcow2`
-and run the final three commands in the x86-64 block below. If the build
-ended without an output link, check the Nix daemon build filesystem
-and `/nix/store` before retrying. The earlier conversion ran out of disk
-space. The latest retry cleared stalled cache downloads and entered disk
-assembly. Allow space for the staged root, raw filesystems, partitioned disk
-and compressed output together. Preserve retained guest disks and GC roots.
-[Build evidence](vms/qemu/VALIDATION.md#student-shell-build-attempts-on-2026-12-07-moscow)
-
-For a rebuild, run from the repository root on an x86-64 builder with the
-host tools listed above.
-
-```sh
-mkdir -p .scratch
-trial=$(mktemp -d .scratch/student-shell.XXXXXXXX)
-XDG_CACHE_HOME="$PWD/$trial/cache" nix --extra-experimental-features 'nix-command flakes' \
-  build --offline -L path:./vms#packages.x86_64-linux.qemu-image-offline \
-  --out-link "$trial/qemu-image"
-image="$trial/qemu-image/qemu-x86_64.qcow2"
-qemu-img check "$image"
-sha256sum "$image"
-python3 -u tests/qemu-smoke.py --arch x86_64 --accel kvm --student-shell \
-  --port 24223 --image "$image"
-```
-
-Use `--accel tcg` if KVM is unavailable. Save the output under `.scratch/`
-and record the image checksum, accelerator, SSH timings and pass or failure
-in the QEMU validation log.
-
-For ARM64, prefer a native Linux builder with sufficient disk space. Build
-`path:./vms#packages.aarch64-linux.qemu-image-offline` and
-`path:./vms#packages.aarch64-linux.unkernel-image` separately. If the local
-TCG builder stopped before transferring the images, confirm it is stopped
-and run a read-only `qemu-img check` on its dedicated overlay. The host-local
-helper `.scratch/student-shell-resume.wLStny9L/resume-arm-after-wait.py`
-resumes that overlay. It uses a temporary DNS relay if needed, builds in
-detached guest services and verifies each transfer against the guest's
-SHA-256. Check the log for the existing build state before using the helper.
-
-If the queued ARM64 probes did not finish, run these commands from the
-repository root after verifying both transfers in `build-arm.log`.
-
-```sh
-builder=.scratch/student-shell-arm-resume.o5nyt54r
-qemu-img check "$builder/qemu-aarch64.qcow2"
-python3 -u tests/qemu-smoke.py --arch aarch64 --accel tcg --student-shell \
-  --port 24225 --boot-timeout 480 --image "$builder/qemu-aarch64.qcow2"
-PYTHONDONTWRITEBYTECODE=1 python3 -u \
-  .scratch/student-shell.9UhCC7/check-unkernel-shell.py "$builder/unkernel-root.ext4"
-```
-
-The Unkernel helper also accepts the verified artifact from run
-`47844687687` at
-`.scratch/unkernel-shell-artifact.M1DEWc/unkernel-aarch64.ext4`.
-It uses the recovered pinned launch bundle, port 2222 and a fresh data
-disk. It checks `e2fsck -fn`, shell behavior and clean shutdown across
-two launches. Record the results in the target validation files and
-`progress.md`. Both hosted QEMU jobs passed the student shell checks
-on 2026-12-07 Moscow. The department pilot's plugin startup checks passed
-on 2026-12-08; its four-vCPU and history-across-reboot gates remain open.
-[Hosted evidence](vms/qemu/VALIDATION.md#hosted-student-shell-checks-on-2026-12-07-moscow) ·
-[Unkernel setup](vms/unkernel/README.md#build-the-clone-first-unkernel-image) ·
-[Shell acceptance checks](plan.md#verify-the-student-shell)
-
-On 2026-12-08 Moscow, the department pilot passed the new plugin startup
-checks in a temporary `nixos-rebuild test` generation and then returned to
-its original generation. To repeat, copy the student-owned
-`~/nixos-config` checkout to a temporary directory, overwrite its
-`student-shell.nix` with the current module, and run:
-
-```sh
-nixos-rebuild build --flake /tmp/<copy>#hyperv-pilot
-sudo nixos-rebuild test --flake /tmp/<copy>#hyperv-pilot
-```
-
-Use an interactive `TERM=xterm-256color` login for the shell checks.
-Restore with `sudo nixos-rebuild test --flake "$HOME/nixos-config#hyperv-pilot"`
-and remove the temporary copy. The pilot has 2 vCPU, so the four-vCPU gate
-and history persistence across reboot remain separate checks.
-[Pilot evidence](vms/hyperv/VALIDATION.md#zsh-plugins-on-2026-12-08-moscow)
 
 ## Qualify the GitHub Actions runners
 
@@ -245,20 +167,6 @@ the editor run, start with `editor-report.json`, then inspect
 For Compose and rebuild failures, use the failing step's console output
 and the serial log for that boot. Keep the instance and reports private.
 
-On 2026-12-07 Moscow, the `qemu-x86_64` artifact from run `47844687687`
-passed its published `SHA256SUMS` and `qemu-img check` after a parallel
-range download. The verified base is in `.scratch/ci-current-image.ai6g3H/ranged/`.
-On this host, the default guest resolver failed for the Nix cache, PyPI,
-Docker Hub and ECR. The temporary IPv4 relay restored access for the lab
-exercise setup. The host's `code --version` matches the 1.148.0 preload.
-Xvfb and `xauth` were unpacked locally under
-`.scratch/ci-xvfb.T1yb5X/`. To use them without a system install, add that
-directory's `usr/bin` to `PATH` and its `usr/lib/x86_64-linux-gnu` to
-`LD_LIBRARY_PATH` when running `xvfb-run`.
-The local KVM integration log is in `.scratch/ci-current-image.ai6g3H/`.
-The passing desktop report is in `.scratch/qemu-editor-continuation.bqwldhi0/`.
-[Local desktop evidence](vms/qemu/VALIDATION.md#desktop-vs-code-and-compose-on-2026-12-07-moscow)
-
 ### Download and verify the QEMU images
 
 Open the [Build VM images runs](https://github.com/inno-s27-set/lab-vms/actions/workflows/build-vm-images.yml),
@@ -290,12 +198,6 @@ archive over one connection. The signed blob URL behind the artifact API
 supports byte ranges, so parallel ranged requests are a fallback.
 [Download evidence](vms/qemu/VALIDATION.md#release-artifact-download-on-2026-12-05-moscow)
 [Local QEMU boot instructions](vms/qemu/README.md#boot-a-local-qemu-clone)
-
-For the local x86-64 comparison, build `path:./vms#qemu-image-offline`,
-run `qemu-img check`, and use a fresh four-vCPU overlay and NoCloud seed.
-The current build log and TCG smoke procedure are under
-`.scratch/qemu-repart.KYXUmT/`.
-[Local evidence](vms/qemu/VALIDATION.md#offline-disk-assembly-prototype-on-2026-12-05-moscow)
 
 ## Build and boot the ARM64 QEMU image
 
@@ -329,66 +231,15 @@ The current build log and TCG smoke procedure are under
    results in [QEMU validation](vms/qemu/VALIDATION.md) and
    [progress](progress.md).
 
-## Continue student NixOS rebuild validation
-
-The local images ship the [VM flake](vms/flake.nix) and its lock file in
-`/etc/nixos`, with the pinned nixpkgs and editor catalog in the guest store.
-New builds seed a student-owned Git checkout in `~/nixos-config` on the
-persistent guest disk. On older course images, use the documented steps
-to initialize the checkout. Rebuild from the checkout with
-`nixos-rebuild --elevate=sudo` and the configuration name for the image.
-[Guest rebuild check](vms/README.md#verify-guest-rebuilds)
-Unkernel initializes its system profile on
-persistent storage and uses the selected generation when its `init` is
-available. Otherwise it starts the baked generation.
-
-The source check for the Git seeding service passed. A disposable x86-64
-offline image build was started for the guest check, which remains pending.
-See `.scratch/nixos-config-validation.blGGQa/build.log` and check for
-`image/qemu-x86_64.qcow2` in that directory. If the build needs to be
-resumed, run `nix build path:./vms#qemu-image-offline` with `--out-link`
-pointing to that directory's `image`. Run its `smoke.sh` from the repo
-root to boot a fresh four-vCPU TCG overlay with a dedicated NoCloud seed,
-then check the first-login repository, rebuild, reboot and rollback.
-
-Before the preload-only consolidation, the 2026-12-02 shared-pin standard
-image passed the packaged-flake rebuild, switch, reboot and rollback check on
-a fresh overlay, including offline input resolution and a rootless Compose
-volume across both boots. The preloaded image passed the offline flake check
-and exposed the writable five-extension profile. Both images passed
-`qemu-img check`. Evidence is in
-[QEMU validation](vms/qemu/VALIDATION.md#packaged-images-and-guest-rebuild-on-2026-12-02-moscow)
-and `.scratch/guest-flake-validation/`.
-
-The preload-only image built on 2026-12-02 as
-`.scratch/preload-only/qemu`, passed `qemu-img check`, and gave a fresh
-four-vCPU guest all five extensions in a writable student profile. The
-first-boot seed unit restored the profile after the baked copy was removed.
-Evidence is in
-[QEMU validation](vms/qemu/VALIDATION.md#preload-only-image-on-2026-12-02-moscow)
-and `.scratch/preload-only/qemu-test.Qyp0TL/`. The remaining QEMU network and
-desktop checks are in the section below.
-
-Run the rebuild check on the fresh ARM64 QEMU candidate as part of the
-shared acceptance test. When IT supplies the pilot VM, use the
-[department provisioning instructions](vms/department.md) and repeat the
-check with that platform's boot, network and recovery setup.
-
 ## Repeat the QEMU exercise checks
 
 Use a fresh [QEMU clone](vms/qemu/README.md#boot-a-local-qemu-clone) from
-the current shared-pin image and one isolated desktop window. The
-local reproduction inputs are under
-`.scratch/course-clone-first.rIyRIq/`, including both Git bundles and
-`clone-language-probe-corrected.vsix` for `/home/student/observability`.
-Install the probe after the course extensions, create `.run-python-probe`
-in the checkout, and open or reload the folder. Require a fresh
-`passed: true` report with a psycopg definition in the checkout's `.venv`
-and completion including `AsyncClient`. The
-[Python hover probe](handoff/README.md#python-hover) passed separately on
-the preload-only image.
-Check both checkouts and their data after reboot, then power off and check
-the overlay.
+the current shared-pin image and one isolated desktop window. Run the
+[Python hover probe](handoff/README.md#python-hover) or the full desktop
+check on the cloned exercise. Require a fresh `passed: true` report with a
+psycopg definition in the checkout's `.venv` and completion including
+`AsyncClient`. Check both checkouts and their data after reboot, then power
+off and check the overlay.
 [Clone-first evidence](vms/qemu/VALIDATION.md#clone-first-classroom-image-on-2026-12-01-moscow)
 
 On a fresh compressed clone, check the first `record.created` event after
@@ -402,8 +253,8 @@ save the failing check and repeat with the temporary IPv4 relay.
 
 ## Unkernel reference
 
-Keep the retained prototype and its evidence while the ARM64 QEMU pilot is
-in progress. Download the clone-first root image from a successful
+Keep the retained prototype and its evidence while the ARM64 QEMU pilot
+is in progress. Download the clone-first root image from a successful
 [Build VM images run](#qualify-the-github-actions-runners) or
 [build it locally on ARM64](vms/unkernel/README.md#build-the-clone-first-unkernel-image).
 On a dedicated instance, verify profile initialization,
@@ -441,33 +292,9 @@ before offline installation. Use `--runtime-tarball` to supply a local
 copy under the same checksum check. The disposable instance and raw logs
 stay in `.scratch/unkernel-vscode-aarch64.*`.
 
-### Continue the local Unkernel CI trial
-
-The 2026-12-07 trial in `.scratch/unkernel-vscode-aarch64.ovwr7sxd/`
-verified that PostgreSQL record 1 and its OpenObserve event survived
-relaunch. The first desktop report failed at Python hover after the
-remote extension host missed its startup deadline. The guest powered off
-cleanly and the data disk passed `e2fsck -fn`. See the
-[local validation](vms/unkernel/VALIDATION.md#ci-editor-trial-on-2026-12-07-moscow).
-
-The retry used a fresh isolated desktop profile with VS Code AI features
-disabled. Pylance started its language server late in the hover check,
-and the report still failed at hover. Shutdown and the disk check passed.
-The evidence is in `editor-retry.y48nb197/editor-report.json`,
-`launcher-editor-retry.y48nb197.log`, and
-`.scratch/unkernel-ci-inputs.GZygZU/retry-editor.log`. In CI, require
-`passed: true`, all language observations and both HTTP forwards.
-The Remote-SSH log must show that it found the existing installation.
-Confirm that the launcher flushed disk writes, `instance/last-run.json`
-reports `clean: true` for this launch, and `running.lock` was released.
-For a fresh run use the [normal entry point](#run-the-unkernel-ci-editor-check)
-with the current build's preload and a new data disk.
-
 ### Download and verify the Unkernel root image
 
-Replace `RUN_ID` with the numeric ID of the desired successful run. Set
-`artifact` to `node-unkernel-aarch64` for run `47658673553`, which used
-the previous artifact name.
+Replace `RUN_ID` with the numeric ID of the desired successful run.
 
 ```sh
 artifact=unkernel-aarch64
@@ -493,10 +320,14 @@ port forward and require fresh passing language and
 [hover reports](handoff/README.md#python-hover) with Python and Pylance
 enabled. After each trial, verify the launcher's instance path, interrupt
 it once and check for `clean: true` and release of `running.lock`.
+Compare with the recorded
+[timeout timeline](vms/unkernel/VALIDATION.md#timeout-timeline-reviewed-on-2026-12-02-moscow).
 
-The recovered prototype in `.scratch/unkernel-four-cpu-editor.X3ey19/`
-reused an installed ARM64 server with the Remote-SSH local server disabled
-and a 120 s SSH setup timeout. It passed forwarding and language checks
-despite extension-host reconnects. The first two timeouts preceded the
-Pylance client startup, and the recovered workspace had an existing lock.
-[Timeout timeline](vms/unkernel/VALIDATION.md#timeout-timeline-reviewed-on-2026-12-02-moscow)
+## Interrupted runs
+
+A build or probe can outlive the terminal that started it. Before starting
+another run, check for its processes and for the trial directory it printed
+under `.scratch/`. The directory holds that run's serial and runner logs,
+overlays, seeds and probe reports; inspect them before reusing a disk and
+keep them private. The runners create a fresh trial directory per
+invocation, so a new run never reuses an earlier guest disk.

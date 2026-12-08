@@ -8,7 +8,7 @@ exercise repository inside the guest, and run its services with Docker Compose.
 - [Observability smoke workload](exercises/observability/README.md) checks
   that a guest can build and run a representative Docker Compose stack and
   forward its service ports through VS Code.
-- [Plan](plan.md), [progress](progress.md), and [handoff](handoff.md) track
-  acceptance criteria, test evidence, and the next maintainer runs.
+- [Plan](plan.md), [progress](progress.md), and [testing](testing.md) track
+  acceptance criteria, test evidence, and how to reproduce the checks.
 
 The course distributes assigned lab exercises through separate repositories.

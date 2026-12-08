@@ -35,14 +35,14 @@ the QEMU pilot. See [current status](progress.md).
    generation, and rollback across two reboots. Investigate any DNS,
    dependency pull, startup, or editor failure. Confirm both jobs upload
    their images and checksums after all checks pass.
-   [Run and reproduce the CI checks](handoff.md#run-the-qemu-ci-checks)
+   [Run and reproduce the CI checks](testing.md#run-the-qemu-ci-checks)
 4. Run the hosted Unkernel ARM64 job from the revised branch. Require the
    five-extension preload, a passing report for Python hover, completion
    and definition, Markdown lint and both port forwards, and a clean
    shutdown before image upload. If the language checks time out,
    compare the hosted extension-host startup with the local retry.
-   [Continue the local trial](handoff.md#continue-the-local-unkernel-ci-trial) ·
-   [Run and reproduce the Unkernel editor check](handoff.md#run-the-unkernel-ci-editor-check)
+   [Local trial evidence](vms/unkernel/VALIDATION.md#ci-editor-trial-on-2026-12-07-moscow) ·
+   [Run and reproduce the Unkernel editor check](testing.md#run-the-unkernel-ci-editor-check)
 
 ## Exercise distribution
 
@@ -55,7 +55,7 @@ them from inside each VM.
 Use this checklist for fresh clone-first guests. The target sections below
 track the remaining checks. Repeat the checklist on an IT-provisioned VM
 when the pilot starts. Start with the
-[automated SSH smoke checks](handoff.md#run-the-vm-smoke-checks).
+[automated SSH smoke checks](testing.md#run-the-vm-smoke-checks).
 
 1. Confirm host file sharing is disabled in the VM launch or hypervisor
    configuration. Start a fresh VM and use `findmnt` inside the guest to
@@ -91,11 +91,11 @@ when the pilot starts. Start with the
    to verify first login, quiet remote commands, Git and `nix-shell`
    completion, history across reconnect and reboot, and preservation of a
    customized `.zshrc`. Record the guest result and base checksum.
-   [Current runs and commands](handoff.md#continue-student-shell-validation)
+   [Check procedure](testing.md#boot-a-qemu-image-and-run-the-checks-automatically)
 2. Run the shell check on the verified ARM64 Unkernel image from
    run `47844687687`. Use the pinned launcher and a fresh dedicated data
    disk, and record the result in the Unkernel validation log.
-   [Current runs and commands](handoff.md#continue-student-shell-validation)
+   [Unkernel staging](vms/unkernel/README.md#reproduce-the-four-vcpu-unkernel-trial)
 3. Repeat the login and history checks on a department pilot VM. Plugin
    startup and Up/Down bindings passed in a temporary test generation on
    2026-12-08; history across reconnect and reboot, the four-vCPU shell
@@ -106,7 +106,7 @@ when the pilot starts. Start with the
 On x86-64, repeat outbound Git, registry and Python package access on
 additional supported host networks with the shared-pin image. Include the
 Nix binary cache and check when first use needs the IPv4 DNS relay.
-[Continuation](handoff.md#repeat-the-qemu-exercise-checks)
+[Continuation](testing.md#repeat-the-qemu-exercise-checks)
 
 ### Reduce the QEMU base image
 
@@ -136,7 +136,7 @@ integrity, UEFI boot, NoCloud SSH, and an in-guest rebuild and rollback.
    verify reboot and rollback before adopting the recipe. If the offline
    image fails to qualify, use a KVM-capable self-hosted ARM64 Linux runner
    as a fallback.
-   [Implementation notes](handoff.md#build-and-boot-the-arm64-qemu-image)
+   [Implementation notes](testing.md#build-and-boot-the-arm64-qemu-image)
 2. **Verify first-connection editor setup on Apple Silicon.** Repeat the
    managed desktop's preloaded server, edit and integrated terminal checks
    with a clean desktop profile. Verify that VS Code shows all five course
@@ -158,7 +158,7 @@ integrity, UEFI boot, NoCloud SSH, and an in-guest rebuild and rollback.
    retention. Confirm that a student account can download and verify both
    artifacts and that the retention covers the planned course use. Student
    bundle acceptance requires separate authorization.
-   [Download procedure](handoff.md#download-and-verify-the-qemu-images) ·
+   [Download procedure](testing.md#download-and-verify-the-qemu-images) ·
    [Evidence](vms/qemu/VALIDATION.md#release-artifact-download-on-2026-12-05-moscow)
 5. **Retire Unkernel after validation.** Once the ARM64 replacement passes
    the Mac checklist and retirement is authorized, remove the active Unkernel

@@ -11,7 +11,7 @@ fresh four-vCPU, 4096 MiB QEMU TCG overlay with restricted guest networking.
 It verified pinned student SSH after **179.0 s**. On that boot the student
 owned the writable VS Code profile, the 1.148.0 server and bootstrap
 matched the built preload, and the server CLI registered all five pinned
-extension versions. The across-reboot result was pending at handoff. This
+extension versions. The across-reboot result was pending at that point. This
 run used the earlier offline image and the SSH preload check.
 
 A separate fresh KVM overlay completed the SSH smoke and preload checks
@@ -24,7 +24,7 @@ passed after power-off. The offline base SHA-256 was
 
 Local evidence is in `.scratch/qemu-smoke-x86_64.9preufmn/` (TCG) and
 `.scratch/qemu-smoke-x86_64.ggq8m3t_/` (KVM).
-[CI continuation](../../handoff.md#run-the-qemu-ci-checks)
+[CI checks](../../testing.md#run-the-qemu-ci-checks)
 
 ## Compose persistence and rebuild on 2026-12-07 Moscow
 
@@ -140,7 +140,7 @@ builder overlay used the stopped builder disk as its read-only backing.
 The overlay passed `qemu-img check` before restart, then reached verified
 SSH in 198.8 s with four vCPUs, 4096 MiB RAM and 28 GiB free in the guest.
 The new build and runner logs are under `.scratch/student-shell-resume.wLStny9L/`.
-[Resume the shell checks](../../handoff.md#continue-student-shell-validation)
+[Shell check procedure](../../testing.md#boot-a-qemu-image-and-run-the-checks-automatically)
 
 ## CI QEMU smoke runner on 2026-12-07 Moscow
 
@@ -171,7 +171,7 @@ SSH in 22.4 s on first boot and 23.3 s after reboot. The ARM64 guest took
 143.4 s and 108.3 s. Both runs passed, including checkout persistence,
 clean poweroff and overlay integrity. Logs are in
 `.scratch/qemu-smoke-x86_64.ppa72ejp/` and `.scratch/qemu-smoke-aarch64.m8s7km46/`.
-[Runner procedure](../../handoff.md#boot-a-qemu-image-and-run-the-checks-automatically)
+[Runner procedure](../../testing.md#boot-a-qemu-image-and-run-the-checks-automatically)
 
 ## Hosted QEMU smoke checks on 2026-12-07 Moscow
 
@@ -205,7 +205,7 @@ Docker and a working Compose CLI. It reconnected after reboot, observed
 a changed boot ID and confirmed the same Git commit on the persistent
 overlay. The guest powered off cleanly and `qemu-img check` passed. Logs
 are in `.scratch/vm-smoke-qemu.6nLUvh/`.
-[Smoke check procedure](../../handoff.md#run-the-vm-smoke-checks)
+[Smoke check procedure](../../testing.md#run-the-vm-smoke-checks)
 
 ## x86-64 Git on 2026-12-07 Moscow
 
@@ -612,7 +612,7 @@ VS Code 1.148.0 preload derivation built with all five pinned extensions.
 Both images were later realized, checked with `qemu-img check` and booted
 on fresh overlays in the section above. Their links and build logs are
 under `.scratch/shared-nixpkgs/`.
-[Continuation](../../handoff.md#continue-student-nixos-rebuild-validation)
+[Rebuild guide](../README.md#verify-guest-rebuilds)
 
 ## Student rebuild configuration on 2026-12-02 Moscow
 
@@ -681,7 +681,7 @@ and language reports,
 DNS and memory diagnostics, and final overlay check are in
 `.scratch/course-clone-first.rIyRIq/guest/`. The
 public Git smoke logs are in `.scratch/git-clone-smoke.C81CK5/qemu/`.
-[Reproduction](../../handoff.md#repeat-the-qemu-exercise-checks)
+[Reproduction](../../testing.md#repeat-the-qemu-exercise-checks)
 
 ## Build-time VS Code preload on 2026-12-01 Moscow
 

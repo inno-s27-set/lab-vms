@@ -27,7 +27,7 @@ guest and work from its persistent disk.
 | --- | --- |
 | `plan.md` | Remaining work only, with open acceptance criteria and gates |
 | `progress.md` | Current status and links to validation evidence |
-| `handoff.md` | Next maintainer runs and host-local reproduction inputs |
+| `testing.md` | How to reproduce the checks and qualify the CI runners |
 | `handoff/` | Host-specific maintainer probes, including the VS Code editor probe |
 | `vms/` | Shared SSH instructions, NixOS student profile and department provisioning |
 | `vms/qemu/` | QEMU/KVM image, provisioning, instructions and validation |
@@ -58,7 +58,7 @@ nix --extra-experimental-features 'nix-command flakes' flake check \
 ```
 
 Use the [QEMU build and boot instructions](vms/qemu/README.md) and
-[maintainer handoff](handoff.md) to build the image and boot
+[testing runbook](testing.md) to build the image and boot
 separate test clones. Each clone uses its own QCOW2 overlay and NoCloud seed.
 Forward SSH on host loopback, clone each exercise inside the VM, and open its
 checkout through desktop VS Code Remote-SSH.

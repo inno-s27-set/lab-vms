@@ -1,7 +1,7 @@
 # Unkernel validation
 
 See the [course plan](../../plan.md#apple-silicon-image-and-release) for the
-ARM64 QEMU pilot and the [maintainer handoff](../../handoff.md#unkernel-reference)
+ARM64 QEMU pilot and the [testing runbook](../../testing.md#unkernel-reference)
 for repeating the Unkernel checks.
 
 ## CI editor trial on 2026-12-07 Moscow
@@ -50,7 +50,7 @@ The first report and desktop logs are under
 `.scratch/unkernel-vscode-aarch64.ovwr7sxd/`. The persistence, shutdown
 and disk-check output is in `continue-editor.log` and `retry-editor.log`
 under `.scratch/unkernel-ci-inputs.GZygZU/`.
-[Continuation](../../handoff.md#continue-the-local-unkernel-ci-trial)
+[Run the editor check](../../testing.md#run-the-unkernel-ci-editor-check)
 
 ## Corrected student-shell image on 2026-12-07 Moscow
 
@@ -73,7 +73,7 @@ The runner confirmed four online vCPUs, zero failed system units, the
 shutdown and relaunch, it observed a changed boot ID and the same commit
 in the test checkout. The final shutdown reported clean and released the
 instance lock. Logs are in `.scratch/vm-smoke-unkernel.7yqcrO/`.
-[Smoke check procedure](../../handoff.md#run-the-vm-smoke-checks)
+[Smoke check procedure](../../testing.md#run-the-vm-smoke-checks)
 
 ## Downloaded clone-first artifact on 2026-12-06 Moscow
 
@@ -299,4 +299,4 @@ The extension-host connection recovered after each timeout. The extension
 host logged an existing workspace lock on the recovered profile. The cause
 of the stalls and their behavior on a fresh clone-first image remain open.
 The Python hover provider and visible tooltip checks are pending on ARM64.
-[Next diagnostics](../../handoff.md#repeat-the-arm64-editor-diagnostics)
+[Next diagnostics](../../testing.md#repeat-the-arm64-editor-diagnostics)

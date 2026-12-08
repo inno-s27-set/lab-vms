@@ -25,7 +25,7 @@ and Remote-SSH bootstrap archives. Both guest configurations set
 | `qemu-image-offline` | `x86_64-linux` or `aarch64-linux` | `qemu` or `qemu-aarch64` | Experimental QCOW2 assembled with `systemd-repart` |
 | `unkernel-image` | `aarch64-linux` | `unkernel` | Clone-first Unkernel ext4 root image with the preload |
 
-The [maintainer handoff](../handoff.md#qualify-the-github-actions-runners)
+The [testing runbook](../testing.md#qualify-the-github-actions-runners)
 tracks the offline build and Apple Silicon validation.
 
 Evaluate all image and system outputs and the Unkernel configuration assertions

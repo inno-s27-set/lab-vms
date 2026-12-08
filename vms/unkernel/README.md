@@ -81,7 +81,7 @@ for the separate recovered disks and restart evidence.
 
 ## Pinned launcher and assets
 
-The [CI editor check](../../handoff.md#run-the-unkernel-ci-editor-check)
+The [CI editor check](../../testing.md#run-the-unkernel-ci-editor-check)
 uses a checkout copy of the launcher and instance helpers from
 `c798aff376071de1058bce3ae2d10d153de1802b`, with the four-vCPU clone-first
 settings from the staging script. It installs the same pinned npm tarball
