@@ -130,6 +130,18 @@ the three artifacts to expire on 2027-02-05.
 [Hosted evidence](vms/qemu/VALIDATION.md#hosted-student-shell-checks-on-2026-12-07-moscow) ·
 [Test procedure](handoff.md#boot-a-qemu-image-and-run-the-checks-automatically)
 
+On 2026-12-08 Moscow, the shared shell module gained autosuggestions,
+syntax highlighting, additional completions and history substring search.
+The all-systems flake evaluation passed, and the x86-64 QEMU system closure
+built with the four plugin packages without file collisions. The same
+module was built and activated temporarily on the department pilot; an
+interactive login confirmed the four plugins, their widgets and Up/Down
+bindings, and the `_node` completion. The original generation was restored
+and the temporary checkout removed. The QEMU boot checks and the ARM64 and
+Unkernel runtime checks remain pending.
+[Pilot evidence](vms/hyperv/VALIDATION.md#zsh-plugins-on-2026-12-08-moscow) ·
+[Shell checks](tests/qemu-smoke.py)
+
 At 17:35 MSK on 2026-12-07, the x86-64 retry had installed the closure
 and assembled the partitioned raw disk. The corrected QCOW2 output link
 was still pending. The separate ARM64 TCG builder had passed the overlay

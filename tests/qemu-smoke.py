@@ -172,6 +172,11 @@ def check_interactive_shell(trial, phase, history_command, *, record_history=Fal
         '[[ "${_comps[git]}" == _git && "${_comps[nix-shell]}" == _nix-shell ]] || exit 43',
         '[[ "$HISTFILE" == "$HOME/.zsh_history" && "$HISTSIZE" == 10000 '
         '&& "$SAVEHIST" == 10000 && -o sharehistory ]] || exit 44',
+        '(( $+functions[_zsh_autosuggest_start] )) || exit 46',
+        '(( $+functions[_zsh_highlight] )) || exit 47',
+        '(( $+functions[history-substring-search-up] )) || exit 48',
+        'bindkey | grep -q "history-substring-search-up" || exit 48',
+        '[[ "${_comps[node]}" == _node ]] || exit 49',
     ]
     if record_history:
         commands.append(history_command)
@@ -191,7 +196,17 @@ def check_interactive_shell(trial, phase, history_command, *, record_history=Fal
     if "zsh-newuser-install" in transcript or "Z Shell configuration function" in transcript:
         raise RuntimeError(f"{phase}: the Zsh first-run wizard appeared. See {log}")
     if session.returncode:
-        checks = {41: "Zsh login", 42: "Starship", 43: "completion", 44: "history settings", 45: "saved history"}
+        checks = {
+            41: "Zsh login",
+            42: "Starship",
+            43: "completion",
+            44: "history settings",
+            45: "saved history",
+            46: "zsh-autosuggestions",
+            47: "zsh-syntax-highlighting",
+            48: "history-substring-search",
+            49: "zsh-completions",
+        }
         failed = checks.get(session.returncode, f"SSH exit {session.returncode}")
         raise RuntimeError(f"{phase}: {failed} check failed. See {log}")
     if completion_marker not in transcript.splitlines():
@@ -335,7 +350,7 @@ def main():
     parser.add_argument("--port", type=int, default=24220, help="unused loopback SSH port")
     parser.add_argument("--boot-timeout", type=int, default=360, metavar="SECONDS")
     parser.add_argument("--student-shell", action="store_true",
-                        help="verify Zsh, Starship, completion, and history on a fresh student home")
+                        help="verify Zsh, Starship, plugin and history settings on a fresh student home")
     parser.add_argument("--vscode-preload", type=Path,
                         help="verify the guest preload against this built Nix profile")
     suite = parser.add_mutually_exclusive_group()

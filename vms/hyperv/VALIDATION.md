@@ -55,3 +55,24 @@ Local evidence is under `.scratch/dept-pilot.2026-12-08/`. The passing
 report is `editor/editor-report.json`; the cold pull is in
 `compose-up.log` and the post-reboot state is in
 `post-reboot-state.log` and `record-verify-reboot.log`.
+
+## Zsh plugins on 2026-12-08 Moscow
+
+The shared `vms/student-shell.nix` module was built and activated as a
+temporary `nixos-rebuild test` generation on the pilot. The build took
+**31.7 s** and activation **14.3 s** on the 2-vCPU guest. The generation
+contained zsh-autosuggestions 0.7.1, zsh-syntax-highlighting 0.8.0,
+zsh-history-substring-search 1.1.0 and zsh-completions 0.36.0.
+
+An interactive login with `TERM=xterm-256color` passed the Starship prompt,
+the existing Git and `nix-shell` completion checks, 10,000-entry shared
+history, the autosuggestions and syntax-highlighting functions, both
+history-substring-search widgets and their Up/Down bindings, and the
+`_node` completion from zsh-completions.
+
+The original generation was activated again in **2.3 s**, and a fresh
+shell confirmed that the plugin sources and `zsh-completions` entry were
+gone. The temporary checkout under `/tmp` was removed, and the
+student-owned `~/nixos-config` checkout remained clean. No reboot was
+performed, so history across reboot and the four-vCPU shell gate remain
+open. Raw interaction evidence is in `.scratch/plugin-shell/vm-shell.log`.

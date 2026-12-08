@@ -77,7 +77,9 @@ step.
 
 Interactive sessions for `student` use Zsh with the Starship prompt. Zsh
 shares up to 10,000 history entries across terminals and saves them in
-`~/.zsh_history` on the guest's persistent disk.
+`~/.zsh_history` on the guest's persistent disk. It also enables syntax
+highlighting, inline history autosuggestions, the extra `zsh-completions`
+definitions and history substring search on the Up and Down arrow keys.
 
 ### Get the exercise files
 

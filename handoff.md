@@ -71,10 +71,11 @@ guest poweroff and a successful `qemu-img check` on the overlay. Use
 the SSH readiness deadline for each boot. The default accelerator is TCG.
 
 CI passes `--student-shell` for both QEMU images. This checks quiet remote
-commands, a first interactive Zsh login with Starship and Git and Nix
-completion, history across reconnect and reboot, and preservation of a
-customized `.zshrc` when tmpfiles runs again and after reboot. The runner
-saves the interactive SSH transcripts alongside the overlay.
+commands, a first interactive Zsh login with Starship, Git and Nix
+completion, the four Zsh plugins and their Up/Down bindings, history across
+reconnect and reboot, and preservation of a customized `.zshrc` when
+tmpfiles runs again and after reboot. The runner saves the interactive SSH
+transcripts alongside the overlay.
 
 ## Continue student shell validation
 
@@ -147,10 +148,28 @@ It uses the recovered pinned launch bundle, port 2222 and a fresh data
 disk. It checks `e2fsck -fn`, shell behavior and clean shutdown across
 two launches. Record the results in the target validation files and
 `progress.md`. Both hosted QEMU jobs passed the student shell checks
-on 2026-12-07 Moscow. The department pilot is pending.
+on 2026-12-07 Moscow. The department pilot's plugin startup checks passed
+on 2026-12-08; its four-vCPU and history-across-reboot gates remain open.
 [Hosted evidence](vms/qemu/VALIDATION.md#hosted-student-shell-checks-on-2026-12-07-moscow) ·
 [Unkernel setup](vms/unkernel/README.md#build-the-clone-first-unkernel-image) ·
 [Shell acceptance checks](plan.md#verify-the-student-shell)
+
+On 2026-12-08 Moscow, the department pilot passed the new plugin startup
+checks in a temporary `nixos-rebuild test` generation and then returned to
+its original generation. To repeat, copy the student-owned
+`~/nixos-config` checkout to a temporary directory, overwrite its
+`student-shell.nix` with the current module, and run:
+
+```sh
+nixos-rebuild build --flake /tmp/<copy>#hyperv-pilot
+sudo nixos-rebuild test --flake /tmp/<copy>#hyperv-pilot
+```
+
+Use an interactive `TERM=xterm-256color` login for the shell checks.
+Restore with `sudo nixos-rebuild test --flake "$HOME/nixos-config#hyperv-pilot"`
+and remove the temporary copy. The pilot has 2 vCPU, so the four-vCPU gate
+and history persistence across reboot remain separate checks.
+[Pilot evidence](vms/hyperv/VALIDATION.md#zsh-plugins-on-2026-12-08-moscow)
 
 ## Qualify the GitHub Actions runners
 

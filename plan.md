@@ -96,8 +96,10 @@ when the pilot starts. Start with the
    run `47844687687`. Use the pinned launcher and a fresh dedicated data
    disk, and record the result in the Unkernel validation log.
    [Current runs and commands](handoff.md#continue-student-shell-validation)
-3. Repeat the login and history checks on a department pilot VM once IT
-   provides access.
+3. Repeat the login and history checks on a department pilot VM. Plugin
+   startup and Up/Down bindings passed in a temporary test generation on
+   2026-12-08; history across reconnect and reboot, the four-vCPU shell
+   gate, and a persistent deployment remain open.
 
 ## Local QEMU
 
