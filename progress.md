@@ -11,7 +11,7 @@ Remote-SSH course probe, and the Compose persistence and NixOS rebuild and
 rollback checks before image upload. The x86-64 job uses KVM and the ARM64 job
 uses TCG. Each uses a pinned Linux desktop build for its architecture and
 uploads its own editor report. Pull requests run the source checks.
-[Workflow](.github/workflows/build-vm-images.yml) ·
+[Workflow](.github/workflows/ci.yml) ·
 [CI checks](testing.md#run-the-qemu-ci-checks)
 
 Local workflow lint, shell and probe syntax, Compose rendering, the Python
@@ -59,7 +59,7 @@ Pylance activation and passed the edit and terminal checks. The first
 hover still timed out after Pylance started its language server late.
 Clean shutdown and the disk check passed again. The runner now verifies
 clean shutdown even when a check fails. Hosted validation remains open.
-[Workflow](.github/workflows/build-vm-images.yml) ·
+[Workflow](.github/workflows/ci.yml) ·
 [Local evidence](vms/unkernel/VALIDATION.md#ci-editor-trial-on-2026-12-07-moscow) ·
 [Editor check procedure](testing.md#run-the-unkernel-ci-editor-check)
 

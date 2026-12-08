@@ -21,7 +21,7 @@ the QEMU pilot. See [current status](progress.md).
 
 ## Validate the new CI checks
 
-1. Run **Build VM images** from the revised branch. Confirm that x86-64 KVM
+1. Run **Test VM images** from the revised branch. Confirm that x86-64 KVM
    and ARM64 TCG each verify the writable VS Code preload and all five pinned
    extension versions across reboot and pass the student-shell checks.
 2. Require a passing VS Code report from each QEMU job

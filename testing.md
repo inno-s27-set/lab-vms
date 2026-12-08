@@ -104,7 +104,7 @@ transcripts alongside the overlay.
 
 ## Qualify the GitHub Actions runners
 
-The [Build VM images](.github/workflows/build-vm-images.yml) workflow runs
+The [Test VM images](.github/workflows/ci.yml) workflow runs
 from the tagged source when a GitHub release is published. Use **Run workflow**
 to build downloadable candidates from a branch or tag before release. The
 workflow selects a native package on each runner.
@@ -134,7 +134,7 @@ workflow selects a native package on each runner.
 
 ### Run the QEMU CI checks
 
-Use **Build VM images → Run workflow** to run the full suite on x86-64 KVM
+Use **Test VM images → Run workflow** to run the full suite on x86-64 KVM
 and ARM64 TCG. The desktop Remote-SSH and Compose persistence, student
 rebuild, and rollback checks run before image upload on every manual or
 release build. Each suite uses a fresh overlay with four vCPUs and
@@ -179,7 +179,7 @@ and the serial log for that boot. Keep the instance and reports private.
 
 ### Download and verify the QEMU images
 
-Open the [Build VM images runs](https://github.com/inno-s27-set/lab-vms/actions/workflows/build-vm-images.yml),
+Open the [Test VM images runs](https://github.com/inno-s27-set/lab-vms/actions/workflows/ci.yml),
 select the successful run for the desired tag or branch, and choose
 `qemu-x86_64` or `qemu-aarch64` under **Artifacts**. Sign in with an account
 that has read access to the repository. The upload requests 90 days, the
@@ -265,7 +265,7 @@ save the failing check and repeat with the temporary IPv4 relay.
 
 Keep the retained prototype and its evidence while the ARM64 QEMU pilot
 is in progress. Download the clone-first root image from a successful
-[Build VM images run](#qualify-the-github-actions-runners) or
+[Test VM images run](#qualify-the-github-actions-runners) or
 [build it locally on ARM64](vms/unkernel/README.md#build-the-clone-first-unkernel-image).
 On a dedicated instance, verify profile initialization,
 switch, reboot and rollback, pinned SSH, persistent data and Compose with

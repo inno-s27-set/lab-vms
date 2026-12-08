@@ -1,4 +1,4 @@
-name: Build VM images
+name: Test VM images
 
 on:
   pull_request:
