@@ -207,7 +207,7 @@ On a throttled link, `gh run download` can be slow because it fetches the
 archive over one connection. The signed blob URL behind the artifact API
 supports byte ranges, so parallel ranged requests are a fallback.
 [Download evidence](vms/qemu/VALIDATION.md#release-artifact-download-on-2026-12-05-moscow)
-[Local QEMU boot instructions](vms/qemu/README.md#boot-a-local-qemu-clone)
+[Local QEMU boot instructions](vms/qemu/README.md#verify-seed-and-boot)
 
 ## Build and boot the ARM64 QEMU image
 
@@ -243,7 +243,7 @@ supports byte ranges, so parallel ranged requests are a fallback.
 
 ## Repeat the QEMU exercise checks
 
-Use a fresh [QEMU clone](vms/qemu/README.md#boot-a-local-qemu-clone) from
+Use a fresh [QEMU clone](vms/qemu/README.md#verify-seed-and-boot) from
 the current shared-pin image and one isolated desktop window. Run the
 [Python hover probe](#python-hover) or the full desktop
 check on the cloned exercise. Require a fresh `passed: true` report with a

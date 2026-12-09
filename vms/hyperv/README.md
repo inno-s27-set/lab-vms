@@ -5,6 +5,12 @@ Install the course guest on the department's Hyper-V platform with
 replaces the target disk with a GPT containing a 512 MiB EFI system partition
 and an ext4 root, then installs the Hyper-V configuration.
 
+This is a maintainer procedure: the maintainers prepare the pilot guest
+on the department platform and hand the finished VM over (see the
+[department handover](../department.md)). Students then connect to it
+with the [shared SSH instructions](../README.md#connect-from-vs-code);
+the steps below are not IT tasks.
+
 The configuration imports the QEMU guest: the same student profile, pinned
 VS Code preload and student-owned rebuild checkout. It adds the Hyper-V
 synthetic SCSI and network modules to the initrd and enables

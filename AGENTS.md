@@ -14,7 +14,8 @@ behavior.
 Use the [QEMU/KVM instructions](vms/qemu/README.md) for the QEMU image.
 It imports `vms/student.nix` and shares the VM flake's nixpkgs input with
 Unkernel.
-Use dedicated test disks for the [four-vCPU Unkernel trial](vms/unkernel/README.md).
+Use dedicated test disks for the [four-vCPU Unkernel instructions](vms/unkernel/README.md),
+an official ARM64 path equal to QEMU ARM64.
 Preserve retained runtime pins, disks and GC roots. Keep host file sharing
 disabled on course VMs. Students clone the course repositories inside the
 guest and work from its persistent disk.
@@ -110,6 +111,13 @@ checkout through desktop VS Code Remote-SSH.
   readiness.
 - Keep student instructions limited to validated steps. Record pending editor,
   8 GB, and Windows/macOS work in target validation and `progress.md`.
+- Separate documents by preparer and handover stage: maintainer docs
+  describe preparing, provisioning per-instance access, validating and
+  handing images over to students and IT; student docs cover validated
+  use, in-guest rebuild, and fork-and-Actions image customization; IT
+  receives a handover/reference, not task instructions. A student's
+  fork-built image is booted locally; a department VM's template stays
+  maintainer/IT-controlled.
 - `testing.md` documents the maintainer tools. Keep the installed VS Code
   probe extension copy in sync after editing `tests/editor-probe/`.
 

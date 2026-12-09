@@ -142,7 +142,7 @@ integrity, UEFI boot, NoCloud SSH, and an in-guest rebuild and rollback.
    with a clean desktop profile. Verify that VS Code shows all five course
    extensions and that their course features work. Verify that a different
    desktop version can install its matching server with downloads enabled.
-   [Preload validation procedure](vms/qemu/README.md#vs-code-server-preload)
+   [Preload validation procedure](vms/qemu/MAINTAINER.md#vs-code-server-preload)
 3. **Test the packaged student experience.** Provide a short launch procedure
    with host QEMU, firmware and seed tools. Keep Nix and Docker inside the
    guest. Verify each CI-built candidate's SHA-256 and boot it with a fresh

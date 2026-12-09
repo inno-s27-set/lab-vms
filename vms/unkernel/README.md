@@ -1,6 +1,17 @@
 # Local Unkernel VM
 
-The ARM64 trial uses the pinned Unkernel runtime with four vCPUs and 3072 MiB
+> **Official ARM64 path.** Unkernel is one of the official local ARM64
+> options, equal to QEMU ARM64 (see [Local QEMU/KVM](../qemu/README.md));
+> students choose by host and platform. One part of this file is
+> machine-private: the pinned-bundle notes in
+> [Pinned launcher and assets](#pinned-launcher-and-assets) refer to
+> `.scratch/gcroots/` and `/nix/store/...` paths that exist only on the
+> maintainer's machine. Those paths are provenance for the retained
+> bundle the maintainers hand over, not steps that work from a fresh
+> clone. Students can also download the CI-built artifact described in
+> [testing.md](../../testing.md#download-and-verify-the-unkernel-root-image).
+
+The ARM64 image uses the pinned Unkernel runtime with four vCPUs and 3072 MiB
 of guest memory. Use a host with at least four available CPU threads,
 Node.js 24 or newer and an unused loopback SSH port 2222. Run from the
 repository root and use a dedicated test disk. See [validation](VALIDATION.md)
@@ -80,6 +91,9 @@ lock. See [validation](VALIDATION.md#clean-restart-on-the-recovered-maintainer-c
 for the separate recovered disks and restart evidence.
 
 ## Pinned launcher and assets
+
+Private maintainer notes. Nothing in this section is reproducible from a
+fresh clone without the retained bundle described below.
 
 The [CI editor check](../../testing.md#run-the-unkernel-ci-editor-check)
 uses a checkout copy of the launcher and instance helpers from

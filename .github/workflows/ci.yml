@@ -48,6 +48,9 @@ jobs:
             node --check "$source"
           done
 
+      - name: Check markdown links and anchors
+        run: python3 tests/check_docs.py .
+
   build:
     name: ${{ matrix.artifact }} on ${{ matrix.runner }}
     if: github.event_name != 'pull_request'

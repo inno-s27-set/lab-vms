@@ -1,18 +1,23 @@
-# Provision a department-provided VM
+# Department-provided VMs: handover and reference
 
-Allocate four vCPUs and 4 GiB RAM per guest for the pilot and measure host
-capacity with concurrent first-use workloads.
+Maintainers prepare the guest and hand it over: a dedicated NixOS VM per
+student for the system configuration exercises, assumed to have four
+vCPUs and 4 GiB RAM per guest for the pilot. Host capacity for
+concurrent first-use workloads is measured with the maintainers during
+the pilot.
 
-Use a dedicated NixOS VM per student for the system configuration exercises.
-If IT supplies an existing VM, confirm the student account has a
-persistent home, key-based SSH with local forwarding, rootless Docker with
-Compose, Git, Python 3.13 and uv. Import the student module to preinstall the
-pinned VS Code Server, Remote-SSH bootstrap and five course extensions.
-Use the department's supported packages and account provisioning.
+This page is that handover summary plus reference material, not a task
+list for IT. It records what the handed-over guest provides, and — if IT
+inspects the guest or provisions one itself — how the student account is
+put together. The student account has a persistent home, key-based SSH
+with local forwarding, rootless Docker with Compose, Git, Python 3.13 and
+uv, with the pinned VS Code Server, Remote-SSH bootstrap and five course
+extensions preinstalled by the student module.
 
 ### Platform
 
-Observed on 2026-12-08 Moscow from the pilot guest, which runs Ubuntu:
+Observed pilot evidence on 2026-12-08 Moscow (the pilot guest runs
+Ubuntu; this records what was measured, not a requirement):
 
 | Property | Value | Consequence |
 | --- | --- | --- |
@@ -43,7 +48,9 @@ which replaces the target disk with the GPT/ESP layout.
 
 ### NixOS
 
-Import [student.nix](student.nix) into the course VM. It creates a `student`
+Reference for a guest provisioned from the department's own
+configuration: importing [student.nix](student.nix) into the course VM
+creates a `student`
 account with a locked password and enables SSH with local forwarding, rootless
 Docker with a lingering user service, Compose, Git, Python 3.13, uv and the
 runtime libraries used by VS Code Remote-SSH. It also imports the pinned
@@ -104,7 +111,8 @@ run `nixos-rebuild switch --elevate=sudo --flake "$HOME/nixos-config#NAME"`.
 Provide console or snapshot recovery through IT for changes that disrupt
 SSH or boot.
 
-Verify student SSH access, then run these checks as the student.
+Before a student receives the VM, the maintainer verifies student SSH
+access, then runs these checks as the student (IT can repeat them):
 
 ```sh
 getconf _NPROCESSORS_ONLN

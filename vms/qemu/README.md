@@ -1,7 +1,14 @@
 # Local QEMU/KVM VM
 
+**For students:** boot the image, connect and clone your exercise. You do
+not need anything else on this page.
+
+**For builders:** see [build and provision](#build-and-provision) and
+[maintainer notes](MAINTAINER.md).
+
 The x86-64 QEMU/KVM guest uses UEFI, a 20 GiB virtual disk, **4 vCPUs and
-4 GiB RAM**. Use a host with at least four CPU threads available. The image
+4 GiB RAM**. Use a host with at least four CPU threads available and about
+10 GiB of free disk for the image, its clone and the build cache. The image
 uses the shared [NixOS 26.11 pin](../flake.lock) and sets
 `system.stateVersion = "26.11"` for new guests. It includes rootless Docker,
 Compose and a [NixOS configuration repository](../README.md#change-the-nixos-configuration)
@@ -9,7 +16,131 @@ in the persistent student home. The `student` account has guest sudo. Each
 student gets a dedicated VM and clones their exercises into that home.
 [Validation status](VALIDATION.md)
 
+## For students
+
+### What you need
+
+- The course image or a link to it, with its `SHA256SUMS`.
+- A desktop computer on Linux, macOS or Windows with:
+  - `qemu-img` and `qemu-system-x86_64`;
+  - UEFI firmware: the `ovmf` package on Debian/Ubuntu, `qemu` on
+    Homebrew, and the QEMU bundle on Windows;
+  - `xorriso` to build the NoCloud seed (`brew install xorriso` on macOS,
+    `winget install xorriso` or WSL on Windows);
+  - desktop VS Code with the Microsoft Remote-SSH extension;
+  - about 10 GiB of free disk.
+- Your SSH key pair, if the course did not provide one.
+
+### Verify, seed and boot
+
+Run these steps once per VM. Keep every file for this VM in its own
+directory; a second student needs a second directory and a second seed.
+
+1. Verify the download. Put the image and `SHA256SUMS` in one directory.
+
+   ```sh
+   mkdir -p ~/course-vm
+   cd ~/course-vm
+   shasum -a 256 -c SHA256SUMS        # macOS; use sha256sum -c on Linux
+   qemu-img check -f qcow2 qemu-x86_64.qcow2
+   ```
+
+2. Create your SSH key and your first-boot seed. Send only the `.pub` file
+   to course staff; they confirm it and give you the trusted host
+   fingerprint. On Windows PowerShell, use
+   `"$env:USERPROFILE\.ssh\qemu_ed25519"` as the path.
+
+   ```sh
+   ssh-keygen -t ed25519 -f ~/.ssh/qemu_ed25519
+   python3 vms/qemu/make-seed.py \
+     --hostname qemu-001 --instance-id qemu-001 \
+     --student-key ~/.ssh/qemu_ed25519.pub \
+     --output ~/course-vm/seed.iso
+   ```
+
+   `make-seed.py` needs Python 3 and `xorriso`. If the course gave you a
+   seed file or a preconfigured department VM, skip this step.
+
+3. Create your writable clone of the template disk and a copy of the UEFI
+   variables.
+
+   ```sh
+   cd ~/course-vm
+   qemu-img create -f qcow2 -F qcow2 -b "$(realpath qemu-x86_64.qcow2)" disk.qcow2
+   cp /usr/share/OVMF/OVMF_VARS_4M.fd ovmf-vars.fd
+   ```
+
+   Use the OVMF paths of your distribution. On macOS with Homebrew this is
+   `$(brew --prefix)/share/qemu/edk2-x86_64-code.fd` for the firmware and
+   `edk2-i386-vars.fd` for the variables. On Windows, both files are in the
+   QEMU installation directory.
+
+4. Start the VM from the same directory. The console shows the boot log.
+
+   ```sh
+   qemu-system-x86_64 -machine q35,accel=kvm -cpu host -smp 4 -m 4096 -nographic \
+     -drive if=pflash,unit=0,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
+     -drive if=pflash,unit=1,format=raw,file=ovmf-vars.fd \
+     -drive if=virtio,format=qcow2,file=disk.qcow2 \
+     -drive media=cdrom,readonly=on,format=raw,file=seed.iso \
+     -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:2422-:22
+   ```
+
+   Replace `accel=kvm` with `accel=whpx` on Windows. On Apple Silicon, do
+   not use this x86-64 command: use the ARM64 image and the
+   [ARM64 build and boot instructions](../../testing.md#build-and-boot-the-arm64-qemu-image).
+   If the host has no hardware acceleration, use `accel=tcg`: the guest
+   still boots, but much slower.
+
+5. Connect from VS Code. Wait for `sshd` on the console, then follow the
+   shared [connect instructions](../README.md#connect-from-vs-code)
+   and its SSH config example. Check that the fingerprint matches the
+   trusted value before accepting it.
+
+On later boots, keep the same `disk.qcow2`, `ovmf-vars.fd` and directory.
+The seed applies once per instance, so you do not need it again, but you may
+leave it attached.
+
+Shut down from the guest with `sudo systemctl poweroff`. Closing the QEMU
+window without a guest shutdown can lose the last seconds of writes, which
+includes your Git commits and Docker volumes.
+
+### Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| VS Code stays on "Setting up SSH host" | Open the **Output** panel and select **Remote-SSH**; the log names the failing step. Recheck `ssh qemu-local` in a terminal. |
+| `Permission denied (publickey)` | The seed must carry the public half of the key named in your SSH config. Create a fresh seed only for a **fresh** clone. |
+| The host key changed | The VM was rebuilt or is a different VM. Confirm the new fingerprint with course staff or IT before accepting it. |
+| Extensions do not appear | Run **Developer: Reload Window**. The preloaded profile is reused after the first connection. |
+| QEMU exits with `Could not access KVM kernel module` | KVM is unavailable. Use `accel=tcg`, or enable virtualization in the host firmware and add your user to the `kvm` group. |
+| `OVMF_CODE_4M.fd: No such file or directory` | Install your distribution's OVMF package and adjust both firmware paths. |
+| The guest boots but SSH times out | Wait for the console to show `sshd`; the first boot seeds the student profile. Check that the seed was attached and that host port 2422 is free. |
+| The first boot repeats the initial setup after a reboot | The disk was replaced or the seed was attached to a new instance ID. Keep `disk.qcow2` and do not recreate it. |
+
+### After connecting
+
+Check Docker and Compose from the student SSH session.
+
+```sh
+docker info --format '{{json .SecurityOptions}}'
+docker compose version
+```
+
+Docker must report `name=rootless`. Then clone your exercise from the remote
+terminal, as described in [get the exercise files](../README.md#get-the-exercise-files),
+open the checkout and follow its README.
+
 ## Build and provision
+
+This section is for the people preparing VMs: course maintainers, and —
+where a guest is provisioned outside the maintainers — IT staff acting
+as preparer. It covers both provisioning models, which converge on the
+same guest: a *student-prepared local clone* (the student sections
+above) and a *maintainer-prepared clone* handed to the student ready to
+connect. To change existing images, see
+[customize and rebuild your own image](../README.md#customize-and-rebuild-your-own-image);
+the pinning procedure lives in [maintainer notes](MAINTAINER.md).
 
 1. Build on an x86-64 Nix builder with KVM. Run from the repository root.
    Retain the source revision, pinned input and SHA-256 with the artifact.
@@ -27,58 +158,24 @@ student gets a dedicated VM and clones their exercises into that home.
    Forward exercise ports through VS Code. For IT-managed guests, follow the
    [department provisioning guide](../department.md).
 
-### VS Code Server preload
-
-The QEMU image installs the server, Remote-SSH bootstrap and five course
-extensions in the QCOW2 template. The local pin is VS Code 1.148.0 Stable,
-commit `661626d0e72f97806550790a98fb87116c9db825`, tested with Remote-SSH
-0.128.0. [Preload pin](../vscode/preload.nix)
-
-```sh
-mkdir -p .scratch/shared-nixpkgs
-nix --extra-experimental-features 'nix-command flakes' build path:./vms#qemu-image \
-  --out-link .scratch/shared-nixpkgs/qemu-image
-```
-
-Nix checks both archive hashes, extracts the binaries and installs the five
-extensions during the image build. A fresh clone starts with a writable,
-student-owned `/home/student/.vscode-server` directory. SSH can start as soon
-as guest SSH provisioning is ready.
-
-To refresh the preload for a new managed Stable desktop, take the version
-and full commit from that client's `code --version` and confirm the channel
-in its About dialog. Download both Linux archives for each supported
-architecture using that commit.
-
-```sh
-commit=FULL_DESKTOP_COMMIT
-channel=stable
-for arch in x64 arm64; do
-  for artifact in server cli; do
-    curl --fail --location --output "$artifact-linux-$arch.tar.gz" \
-      "https://update.code.visualstudio.com/commit:$commit/$artifact-linux-$arch/$channel"
-  done
-done
-sha256sum server-linux-x64.tar.gz cli-linux-x64.tar.gz \
-  server-linux-arm64.tar.gz cli-linux-arm64.tar.gz
-```
-
-Update `version`, `commit`, `channel` and the two SHA-256 values per supported
-architecture together in the preload module. Rebuild the image, then use fresh
-clones to check that the managed desktop reuses both binaries with downloads
-disabled and that a different desktop can transfer its matching server with
-local downloads enabled. Check the five installed versions and verify Python
-completion and Markdown lint with both desktops. Record the desktop and
-Remote-SSH versions, the image hash, and the first-connection results. Existing
-student profiles stay in place when the image configuration changes.
-[Validation procedure and results](VALIDATION.md)
-
 ### Per-VM access
 
-Each student generates a passphrase-protected Ed25519 key locally. They upload
-only the `.pub` file via an authenticated course or IT portal and keep the
-private key on their own device. IT maps the public key to the VM roster and
-generates the config drive itself.
+Two models share this section:
+
+- **Student-prepared local clone:** the student generates their own key
+  and seed and boots their own clone, as in
+  [Verify, seed and boot](#verify-seed-and-boot). There is no roster and
+  no upload; the seed carries only the public half.
+- **Maintainer-prepared clone** (the rest of this section): the student
+  still generates the key locally, but the preparer — a maintainer, or
+  IT where IT provisions the guest — maps the public key to the VM
+  roster and generates the seed and host identity.
+
+For a maintainer-prepared clone, each student generates a
+passphrase-protected Ed25519 key locally. They upload only the `.pub`
+file via an authenticated course or IT portal and keep the private key
+on their own device. The preparer maps the public key to the VM roster
+and generates the config drive itself.
 
 ```sh
 ssh-keygen -t ed25519 -f ~/.ssh/qemu_ed25519
@@ -86,10 +183,12 @@ ssh-keygen -t ed25519 -f ~/.ssh/qemu_ed25519
 
 In Windows PowerShell, use `"$env:USERPROFILE\.ssh\qemu_ed25519"` as the path.
 
-For NoCloud, the seed generator uses Python 3 and `xorriso` on the IT host.
+For NoCloud, the seed generator uses Python 3 and `xorriso` on the
+preparer's host.
 Give each clone a unique instance ID, stable across its reboots. Repeat
-`--student-key` or `--admin-key` to authorize multiple keys. IT can omit the
-admin key if it has an out-of-band recovery route, such as hypervisor rescue
+`--student-key` or `--admin-key` to authorize multiple keys. The preparer
+can omit the admin key if it has an out-of-band recovery route, such as
+hypervisor rescue
 media. The normal console login uses locked passwords.
 
 ```sh
@@ -100,25 +199,27 @@ python3 vms/qemu/make-seed.py \
 ```
 
 OpenSSH reads root-owned per-account files under
-`/etc/classroom/authorized_keys/`. For an existing VM, IT rotates or revokes
-access by replacing the appropriate file through the administrative path.
+`/etc/classroom/authorized_keys/`. For an existing VM, the preparer
+rotates or revokes access by replacing the appropriate file through the
+administrative path.
 Cloud-init applies the seed once per instance. Remove lost keys promptly and
 update the provisioning roster for future rebuilds.
 
-Each clone generates its own SSH **host** key. IT gets the public fingerprint
-from a trusted management path, such as the hypervisor console's first-boot
-key-generation log, or exports a trusted `known_hosts` file. Students verify the
-fingerprint on first connection and check with IT if it changes. Keep each VM's
+Each clone generates its own SSH **host** key. The preparer gets the
+public fingerprint from a trusted management path, such as the
+hypervisor console's first-boot key-generation log, or exports a trusted
+`known_hosts` file. Students verify the fingerprint on first connection
+and check with the preparer if it changes. Keep each VM's
 host private key on its own disk and retain it through normal reboots. At fleet
 scale, an existing SSH CA can sign host keys so clients can trust one host CA.
 
 The template contains no student private keys, shared passwords, or app
-credentials. The optional `lab-admin` account has sudo via an IT-managed key.
+credentials. The optional `lab-admin` account has sudo via a preparer-managed key.
 Restrict and audit that key separately from student access. Each exercise
 manages its own application credentials. Provision IT service credentials at
 runtime through its secrets manager.
 
-### Boot a local QEMU clone
+### Build a local test clone
 
 Use `qemu-img`, `qemu-system-x86_64`, KVM, and UEFI firmware. The example
 uses the Debian and Ubuntu OVMF paths and the seed created above. Generate a
@@ -143,55 +244,19 @@ writable firmware variables file and seed. Shut down with
 `sudo systemctl poweroff` or send an ACPI shutdown from the hypervisor.
 Run `qemu-img check` on the overlay after the guest stops.
 
-## Connect and do the exercise
+## Verify a clone before handing it over
 
-For a local clone, use the `qemu-local` SSH alias. For a department-provided
-VM, use the SSH destination supplied by IT. Check the Docker daemon and
-Compose from the student SSH session. IT runs this check on each QEMU clone
-before handing it over. [VM access](../README.md#connect-from-vs-code)
+IT and course staff run this on each clone before a student receives it. The
+[VM access](../README.md#connect-from-vs-code) instructions give the SSH
+alias.
 
 ```sh
 ssh qemu-local 'docker info --format "{{json .SecurityOptions}}" && docker compose version'
 ```
 
-Check that Docker reports `name=rootless`. Connect to the same SSH destination
-from VS Code with the Microsoft Remote-SSH extension. Open the remote terminal
-and clone the exercise Git URL supplied by the course. The image provides
-nix-ld and libraries for the VS Code server that matches the desktop client.
-[VS Code Remote-SSH documentation](https://code.visualstudio.com/docs/remote/ssh)
-
-The image already contains Python, Pylance, markdownlint, Debugpy, and Python
-Environments in the student profile. There is no extension-install step:
-connect with Remote-SSH, use **Developer: Reload Window** if the desktop has
-cached an older profile, and subsequent connections reuse the guest profile.
-
-For the first exercise, set `EXERCISE_URL` to its Git URL and run these
-commands in the remote terminal. Then use **File: Open Folder** to open
-`/home/student/observability` and follow the exercise README.
-
-```sh
-git clone "$EXERCISE_URL" ~/observability
-```
-
-Each exercise lists its ports with `docker compose ps`. Use the VS Code
-**Ports** panel to forward them to the laptop. Keep checkouts and Docker
-data on the VM's persistent Linux disk.
-To check the VM with a representative Compose stack, follow the
-[observability example lab](../../fixtures/lab-observability/README.md).
-
-Rootless Docker runs under the student UID, and the user service persists
-across logout. The student uses sudo for NixOS configuration and runs
-Compose in the student session. Rootless Compose supports the sample's high
-ports and named volumes. Allow SSH local forwards for VS Code and use Fail2ban on the SSH
-journal. Decide how to handle shared NAT or bastion addresses during the pilot
-so a ban does not disrupt an entire class.
-[Docker rootless documentation](https://docs.docker.com/engine/security/rootless/)
-
-The VM flake pins the Marketplace catalog. The shared extension module
-hash-checks the Linux x86-64, ARM64 or universal VSIX files during the image
-build and installs them without Marketplace access. Retest the set against the
-managed desktop and matching server when updating either pin.
-[Extension module](../vscode/extensions.nix) · [Catalog pin](../flake.lock)
+Check that Docker reports `name=rootless`. Then complete
+[the shared acceptance test](../../plan.md#shared-acceptance-test). Keep the
+image hash and the run log with the result.
 
 ## Pilot before rolling out 200 VMs
 

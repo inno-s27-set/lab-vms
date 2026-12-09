@@ -199,7 +199,7 @@ runtime installer were retired. The hosted ARM64 image includes the preload.
 The remote server CLI listed all five course extensions before and after the
 first desktop connection to the ARM64 guest in QEMU TCG. The course editor
 features still need validation on ARM64.
-[VM build flake](vms/README.md#vm-build-flake)
+[VM build flake](vms/README.md#build-an-image)
 
 The `qemu-image` package is available for x86-64 with guest configuration
 `qemu`, and for ARM64 with `qemu-aarch64`. The disks are named
@@ -270,7 +270,7 @@ on the host reused the uv and dependency layers. The hosted ARM64
 Unkernel image passed the locked setup, lock check and four app tests
 with shell uv 0.13.10, and built the app image with uv 0.13.13. The course
 Git URL and student-account access are pending.
-[Exercise source](exercises/observability/README.md) ·
+[Fixture source](fixtures/lab-observability/README.md) ·
 [QEMU validation](vms/qemu/VALIDATION.md#observability-toolchain-on-2026-12-03-moscow) ·
 [Unkernel validation](vms/unkernel/VALIDATION.md#observability-compose-check-on-2026-12-06-moscow)
 
@@ -285,7 +285,7 @@ to `main.py`, and saved and read a PostgreSQL record through Caddy.
 OpenObserve accepted the app's event. The app log is in
 `.scratch/observability-multistage.agmPYi/app.log`. The new image still needs
 a guest run on the course targets.
-[App Dockerfile](exercises/observability/app/Dockerfile)
+[App Dockerfile](fixtures/lab-observability/app/Dockerfile)
 
 On 2026-12-08 Moscow, the fixture pinned `required-version` to `==0.13.10`,
 the locked nixpkgs uv. The shell assertion evaluated, shell uv 0.13.10 passed

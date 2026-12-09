@@ -696,7 +696,7 @@ matched the build output, a canary survived reboot, and both overlays passed
 **3.79 GiB** on the host. Evidence is in
 `.scratch/classroom-baked-benchmark.6FsZx1/`. Retest the current
 four-vCPU build and the managed desktop version with fresh overlays.
-[Preload checks](README.md#vs-code-server-preload)
+[Preload checks](MAINTAINER.md#vs-code-server-preload)
 
 ## Per-VM provisioning baseline on 2026-11-30
 

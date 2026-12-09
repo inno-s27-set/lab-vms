@@ -1,2 +1,8 @@
 {
+  "files.exclude": {
+    "**/.scratch": true,
+    "**/__pycache__": true
+  },
+  "markdown.validate.enabled": true,
+  "nix.enableLanguageServer": true
 }
