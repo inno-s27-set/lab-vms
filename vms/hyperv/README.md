@@ -1,50 +1,39 @@
 # Hyper-V guest
 
-Install the course guest on the department's Hyper-V platform with
-[nixos-anywhere](https://github.com/nix-community/nixos-anywhere). The run
-replaces the target disk with a GPT containing a 512 MiB EFI system partition
-and an ext4 root, then installs the Hyper-V configuration.
+Install the course guest on the department's Hyper-V platform with [nixos-anywhere](https://github.com/nix-community/nixos-anywhere).
+The run replaces the target disk with a GPT containing a 512 MiB EFI system partition and an ext4 root, then installs the Hyper-V configuration.
 
-This is a maintainer procedure: the maintainers prepare the pilot guest
-on the department platform and hand the finished VM over (see the
-[department handover](../department.md)). Students then connect to it
-with the [shared SSH instructions](../README.md#connect-from-vs-code);
-the steps below are not IT tasks.
+This is a maintainer procedure: the maintainers prepare the pilot guest on the department platform and hand the finished VM over (see the [department handover](../department.md)).
+Students then connect to it with the [shared SSH instructions](../README.md#connect-from-vs-code); the steps below are not IT tasks.
 
-The configuration imports the QEMU guest: the same student profile, pinned
-VS Code preload and student-owned rebuild checkout. It adds the Hyper-V
-synthetic SCSI and network modules to the initrd and enables
-`virtualisation.hypervGuest` for KVP, heartbeat and clean shutdown.
+The configuration imports the QEMU guest: the same student profile, pinned VS Code preload and student-owned rebuild checkout.
+It adds the Hyper-V synthetic SCSI and network modules to the initrd and enables `virtualisation.hypervGuest` for KVP, heartbeat and clean shutdown.
 
 ## Prerequisites
 
 - A Gen2 (UEFI) VM with Secure Boot disabled and 4 vCPUs, 4 GiB RAM.
-- Root SSH key access. Ubuntu images allow `root` with `prohibit-password`;
-  confirm with `ssh -o PreferredAuthentications=publickey root@HOST true`.
-- `cat /sys/kernel/security/lockdown` reports `none`. A lockdown level blocks
-  the kexec that nixos-anywhere needs.
-- A hypervisor snapshot and the console open. The run destroys `/dev/sda`, and
-  the rollback is the snapshot.
-- The installed system has no console password: root login is disabled and the
-  student and lab-admin passwords are locked. The console only reaches a
-  locked login prompt, so keep an out-of-band recovery path until SSH works.
+- Root SSH key access.
+  Ubuntu images allow `root` with `prohibit-password`; confirm with `ssh -o PreferredAuthentications=publickey root@HOST true`.
+- `cat /sys/kernel/security/lockdown` reports `none`.
+  A lockdown level blocks the kexec that nixos-anywhere needs.
+- A hypervisor snapshot and the console open.
+  The run destroys `/dev/sda`, and the rollback is the snapshot.
+- The installed system has no console password: root login is disabled and the student and lab-admin passwords are locked.
+  The console only reaches a locked login prompt, so keep an out-of-band recovery path until SSH works.
 
 ## Run
 
-The installed guest reads SSH keys from `/etc/classroom/authorized_keys/`, so
-the key must be copied into the new root during installation. Run from the
-repository root.
+The installed guest reads SSH keys from `/etc/classroom/authorized_keys/`, so the key must be copied into the new root during installation.
+Run from the repository root.
 
-The pilot segment has no DHCP server, so use `#hyperv-pilot`. Use `#hyperv`
-only when the segment supplies DHCP; it enables DHCP on all interfaces.
+The pilot segment has no DHCP server, so use `#hyperv-pilot`.
+Use `#hyperv` only when the segment supplies DHCP; it enables DHCP on all interfaces.
 
-`nixos-anywhere` extracts `--extra-files` with the source modes, and `sshd`
-ignores the key when any parent directory is group- or world-writable
-(`StrictModes`). A `umask 002` shell creates the tree as `0775`, which locks
-the guest out of SSH on first boot. Create the tree with explicit modes.
-Replace `KEY.pub` with the public key for the account you will use; the
-current pilot uses `~/.ssh/set-uni.pub`. Do not assume
-`~/.ssh/id_ed25519.pub` exists.
+`nixos-anywhere` extracts `--extra-files` with the source modes, and `sshd` ignores the key when any parent directory is group- or world-writable (`StrictModes`).
+A `umask 002` shell creates the tree as `0775`, which locks the guest out of SSH on first boot.
+Create the tree with explicit modes.
+Replace `KEY.pub` with the public key for the account you will use; the current pilot uses `~/.ssh/set-uni.pub`.
+Do not assume `~/.ssh/id_ed25519.pub` exists.
 
 ```sh
 install -d -m 0755 .scratch/hyperv-extra/etc/classroom/authorized_keys
@@ -61,23 +50,17 @@ nix run github:nix-community/nixos-anywhere -- \
   root@HOST
 ```
 
-The upstream default kexec image omits `hv_netvsc` from its initrd, so the
-installer cannot be reached after the kexec handover. Build a tarball from the
-[nixos-images](https://github.com/nix-community/nixos-images) kexec installer
-module with `hv_vmbus`, `hv_storvsc`, `hv_netvsc`, `hv_utils` and `hv_balloon`
-in `boot.initrd.availableKernelModules`, and pass it as `--kexec`.
+The upstream default kexec image omits `hv_netvsc` from its initrd, so the installer cannot be reached after the kexec handover.
+Build a tarball from the [nixos-images](https://github.com/nix-community/nixos-images) kexec installer module with `hv_vmbus`, `hv_storvsc`, `hv_netvsc`, `hv_utils` and `hv_balloon` in `boot.initrd.availableKernelModules`, and pass it as `--kexec`.
 
-The default phases end with a reboot. If the run stops at `### Done! ###`
-without `### Rebooting ###`, the target is still running the installer; reboot
-the VM from the Hyper-V console before continuing. The installed system does
-not boot until the host reboots it. To check the new root first, pass
-`--phases kexec,disko,install` and inspect `/mnt/etc/fstab` and the
-`/etc/classroom` modes before rebooting.
+The default phases end with a reboot.
+If the run stops at `### Done! ###` without `### Rebooting ###`, the target is still running the installer; reboot the VM from the Hyper-V console before continuing.
+The installed system does not boot until the host reboots it.
+To check the new root first, pass `--phases kexec,disko,install` and inspect `/mnt/etc/fstab` and the `/etc/classroom` modes before rebooting.
 
 Keep `.scratch/` out of Git; it holds the key material for this run.
-The installation regenerates the guest's SSH host keys. Remove the old
-entries with `ssh-keygen -R HOST` and verify the new fingerprint from the
-Hyper-V console or IT before accepting it.
+The installation regenerates the guest's SSH host keys.
+Remove the old entries with `ssh-keygen -R HOST` and verify the new fingerprint from the Hyper-V console or IT before accepting it.
 
 After the reboot, verify the guest as the student account.
 
@@ -95,21 +78,15 @@ docker info --format '{{json .SecurityOptions}}'
 docker compose version
 ```
 
-The installed flake is seeded at `~/nixos-config`. Rebuild the pilot with
-`nixos-rebuild test --elevate=sudo --flake .#hyperv-pilot`; use `#hyperv` only
-on the DHCP variant. A switch back to the QEMU name would install a different
-root filesystem and initrd and would not boot this disk.
+The installed flake is seeded at `~/nixos-config`.
+Rebuild the pilot with `nixos-rebuild test --elevate=sudo --flake .#hyperv-pilot`; use `#hyperv` only on the DHCP variant.
+A switch back to the QEMU name would install a different root filesystem and initrd and would not boot this disk.
 
-Then run the [VM smoke checks](../../testing.md#run-the-vm-smoke-checks) and
-the shared Compose and editor checks from
-[the acceptance plan](../../plan.md#shared-acceptance-test). The
-2026-12-08 pilot results and the outstanding 4-vCPU baseline are recorded in
-[VALIDATION.md](VALIDATION.md).
+Then run the [VM smoke checks](../../testing.md#run-the-vm-smoke-checks) and the shared Compose and editor checks from [the acceptance plan](../../plan.md#shared-acceptance-test).
+The 2026-12-08 pilot results and the outstanding 4-vCPU baseline are recorded in [VALIDATION.md](VALIDATION.md).
 
 ## If kexec cannot find the disk
 
-The installer image is generic, but a failure at this point leaves the target
-untouched. Restore the snapshot and retry the install, or provide a kexec image
-that includes `hv_vmbus`, `hv_storvsc` and `hv_netvsc`. There is no Hyper-V
-disk-image output yet, and the QEMU image's initrd contains virtio and SATA
-storage only, so converting its QCOW2 to VHDX does not boot on Hyper-V.
+The installer image is generic, but a failure at this point leaves the target untouched.
+Restore the snapshot and retry the install, or provide a kexec image that includes `hv_vmbus`, `hv_storvsc` and `hv_netvsc`.
+There is no Hyper-V disk-image output yet, and the QEMU image's initrd contains virtio and SATA storage only, so converting its QCOW2 to VHDX does not boot on Hyper-V.

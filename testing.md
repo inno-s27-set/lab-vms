@@ -1,26 +1,19 @@
 # Course VM checks
 
-Use the [plan](plan.md) for acceptance criteria and [progress](progress.md)
-for recorded evidence. Record each run in the target validation log:
-[QEMU](vms/qemu/VALIDATION.md) or [Unkernel](vms/unkernel/VALIDATION.md).
-Maintainer tooling lives in `tests/` and `tools/`; see
-[maintainer tools](#maintainer-tools) for the by-hand editor probe and the
-host memory sampler.
+Use the [plan](plan.md) for acceptance criteria and [progress](progress.md) for recorded evidence.
+Record each run in the target validation log: [QEMU](vms/qemu/VALIDATION.md) or [Unkernel](vms/unkernel/VALIDATION.md).
+Maintainer tooling lives in `tests/` and `tools/`; see [maintainer tools](#maintainer-tools) for the by-hand editor probe and the host memory sampler.
 
 The standard image and its runtime `lab-install-extensions` path are retired.
-The current recipes ship the pinned VS Code Server, Remote-SSH bootstrap
-and four course extensions. `vms/vscode/preload.nix` defines the shared pin
-and seed service.
+The current recipes ship the pinned VS Code Server, Remote-SSH bootstrap and four course extensions. `vms/vscode/preload.nix` defines the shared pin and seed service.
 
 ## Run the VM smoke checks
 
-Boot a dedicated test guest and verify its SSH host fingerprint using the
-[VM access instructions](vms/README.md#connect-from-vs-code). From the
-repository root, run the smoke check against the student SSH destination
-with a key that can authenticate without prompting. Set `--arch aarch64`
-for ARM64 QEMU. For a department guest, use `--target department` and its
-expected architecture. The Unkernel example uses the `suite` directory
-from the [Unkernel launch instructions](vms/unkernel/README.md#build-the-clone-first-unkernel-image).
+Boot a dedicated test guest and verify its SSH host fingerprint using the [VM access instructions](vms/README.md#connect-from-vs-code).
+From the repository root, run the smoke check against the student SSH destination with a key that can authenticate without prompting.
+Set `--arch aarch64` for ARM64 QEMU.
+For a department guest, use `--target department` and its expected architecture.
+The Unkernel example uses the `suite` directory from the [Unkernel launch instructions](vms/unkernel/README.md#build-the-clone-first-unkernel-image).
 
 ```sh
 python3 tests/smoke.py --target qemu --arch x86_64 --wait 90 qemu-local
@@ -28,43 +21,26 @@ python3 tests/smoke.py --target unkernel --wait 120 \
   -F "$suite/instance/ssh_config" unkernel-lab
 ```
 
-The runner checks student SSH access, architecture, four online vCPUs,
-common VM shared-folder filesystems, failed system units, Git, Python, uv,
-Docker and Compose. It expects rootless Docker on QEMU and department VMs,
-and the `lab-crun` default runtime on Unkernel. Confirm host file sharing
-is disabled in the launch or hypervisor configuration as well.
-Guests below the four-vCPU baseline exit at that assertion before the mount,
-failed-unit and tool checks run. Record the unmet baseline and the remaining
-checks separately; do not treat the vCPU failure as a guest failure.
+The runner checks student SSH access, architecture, four online vCPUs, common VM shared-folder filesystems, failed system units, Git, Python, uv, Docker and Compose.
+It expects rootless Docker on QEMU and department VMs, and the `lab-crun` default runtime on Unkernel.
+Confirm host file sharing is disabled in the launch or hypervisor configuration as well.
+Guests below the four-vCPU baseline exit at that assertion before the mount, failed-unit and tool checks run.
+Record the unmet baseline and the remaining checks separately; do not treat the vCPU failure as a guest failure.
 
-To check a checkout across a restart, include `--checkout observability`
-and save the printed boot ID and checkout commit. Reboot the test guest
-using its target instructions, then run the check again with the same
-`--checkout`, `--after-boot-id` set to the earlier boot ID,
-and `--expect-commit` set to the earlier commit. `--wait` retries transient
-SSH failures, including stalled attempts, and waits for a changed boot ID
-when requested. Keep any saved output under `.scratch/` and require
-`PASS: VM smoke checks` and a zero exit status. Continue with the full
-[shared acceptance test](plan.md#shared-acceptance-test) for the desktop
-editor, workload services and volumes.
+To check a checkout across a restart, include `--checkout observability` and save the printed boot ID and checkout commit.
+Reboot the test guest using its target instructions, then run the check again with the same `--checkout`, `--after-boot-id` set to the earlier boot ID, and `--expect-commit` set to the earlier commit. `--wait` retries transient SSH failures, including stalled attempts, and waits for a changed boot ID when requested.
+Keep any saved output under `.scratch/` and require `PASS: VM smoke checks` and a zero exit status.
+Continue with the full [shared acceptance test](plan.md#shared-acceptance-test) for the desktop editor, workload services and volumes.
 
-Add `--containers` on a dedicated guest to check Docker itself: it pulls the
-pinned image, requires the guest's native architecture, checks default-bridge
-DNS and HTTP, checks user-bridge service DNS and a published guest port, and
-builds an image with `RUN` and `COPY`. CI does not run this check because the
-Compose integration already builds and pulls images; the script exits at its
-first failed assertion and prints `PASS: guest container checks` only at the
-end.
+Add `--containers` on a dedicated guest to check Docker itself: it pulls the pinned image, requires the guest's native architecture, checks default-bridge DNS and HTTP, checks user-bridge service DNS and a published guest port, and builds an image with `RUN` and `COPY`.
+CI does not run this check because the Compose integration already builds and pulls images; the script exits at its first failed assertion and prints `PASS: guest container checks` only at the end.
 
 ### Boot a QEMU image and run the checks automatically
 
-On Ubuntu 24.04, use `qemu-utils`, `openssh-client`, `xorriso` and `ipxe-qemu` with
-`qemu-system-x86` and `ovmf` for x86-64, or `qemu-system-arm` and
-`qemu-efi-aarch64` for ARM64. Run the same entry point as CI from the
-repository root.
+On Ubuntu 24.04, use `qemu-utils`, `openssh-client`, `xorriso` and `ipxe-qemu` with `qemu-system-x86` and `ovmf` for x86-64, or `qemu-system-arm` and `qemu-efi-aarch64` for ARM64.
+Run the same entry point as CI from the repository root.
 
-To rebuild the offline image on an x86-64 builder, keep its cache and output
-under `.scratch/` and check the result before booting it:
+To rebuild the offline image on an x86-64 builder, keep its cache and output under `.scratch/` and check the result before booting it:
 
 ```sh
 mkdir -p .scratch
@@ -76,8 +52,7 @@ qemu-img check "$trial/qemu-image/qemu-x86_64.qcow2"
 sha256sum "$trial/qemu-image/qemu-x86_64.qcow2"
 ```
 
-The ARM64 variant is in
-[Build and boot the ARM64 QEMU image](#build-and-boot-the-arm64-qemu-image).
+The ARM64 variant is in [Build and boot the ARM64 QEMU image](#build-and-boot-the-arm64-qemu-image).
 
 ```sh
 python3 -u tests/qemu-smoke.py --arch x86_64 --accel kvm --student-shell \
@@ -86,78 +61,56 @@ python3 -u tests/qemu-smoke.py --arch aarch64 --student-shell \
   --image /path/to/qemu-aarch64.qcow2
 ```
 
-The runner creates a fresh overlay, writable UEFI variables and a NoCloud
-seed under `.scratch/`. It starts a four-vCPU, 4096 MiB guest with loopback
-SSH and guest outbound access disabled. It pins the guest SSH key using
-the serial console, creates a Git checkout on the guest disk and runs the
-shared smoke checks before and after reboot. A pass also requires a clean
-guest poweroff and a successful `qemu-img check` on the overlay. Use
-`--port` if loopback port 24220 is occupied and `--boot-timeout` to change
-the SSH readiness deadline for each boot. The default accelerator is TCG.
+The runner creates a fresh overlay, writable UEFI variables and a NoCloud seed under `.scratch/`.
+It starts a four-vCPU, 4096 MiB guest with loopback SSH and guest outbound access disabled.
+It pins the guest SSH key using the serial console, creates a Git checkout on the guest disk and runs the shared smoke checks before and after reboot.
+A pass also requires a clean guest poweroff and a successful `qemu-img check` on the overlay.
+Use `--port` if loopback port 24220 is occupied and `--boot-timeout` to change the SSH readiness deadline for each boot.
+The default accelerator is TCG.
 
-CI passes `--student-shell` for both QEMU images. This checks quiet remote
-commands, a first interactive Zsh login with Starship, Git and Nix
-completion, the four Zsh plugins and their Up/Down bindings, history across
-reconnect and reboot, and preservation of a customized `.zshrc` when
-tmpfiles runs again and after reboot. The runner saves the interactive SSH
-transcripts alongside the overlay.
+CI passes `--student-shell` for both QEMU images.
+This checks quiet remote commands, a first interactive Zsh login with Starship, Git and Nix completion, the four Zsh plugins and their Up/Down bindings, history across reconnect and reboot, and preservation of a customized `.zshrc` when tmpfiles runs again and after reboot.
+The runner saves the interactive SSH transcripts alongside the overlay.
 
 ## Qualify the GitHub Actions runners
 
-The [Test VM images](.github/workflows/ci.yml) workflow runs
-from the tagged source when a GitHub release is published. Use **Run workflow**
-to build downloadable candidates from a branch or tag before release. The
-workflow selects a native package on each runner.
+The [Test VM images](.github/workflows/ci.yml) workflow runs from the tagged source when a GitHub release is published.
+Use **Run workflow** to build downloadable candidates from a branch or tag before release.
+The workflow selects a native package on each runner.
 [Runner evidence](vms/qemu/VALIDATION.md#github-actions-build-on-2026-12-05-moscow)
 
-- On `ubuntu-24.04`, the [KVM runner check](tests/runner-kvm.sh) checks the
-  device, logs the Nix version and runs a fresh KVM derivation. The job
-  then builds `qemu-image` using the pinned Nixpkgs `make-disk-image.nix`.
-  If the probe fails, check the Nix daemon's `kvm` feature, device
-  permissions and QEMU logs.
-- On `ubuntu-24.04-arm`, the job builds the experimental
-  [`qemu-image-offline`](vms/qemu/offline-image.nix) package. It installs the
-  native NixOS closure and system profile in a staging tree, then uses
-  `systemd-repart` and `qemu-img` to assemble the disk. The first-boot
-  service initializes the writable VS Code profile from the bundled copy.
+- On `ubuntu-24.04`, the [KVM runner check](tests/runner-kvm.sh) checks the device, logs the Nix version and runs a fresh KVM derivation.
+  The job then builds `qemu-image` using the pinned Nixpkgs `make-disk-image.nix`.
+  If the probe fails, check the Nix daemon's `kvm` feature, device permissions and QEMU logs.
+- On `ubuntu-24.04-arm`, the job builds the experimental [`qemu-image-offline`](vms/qemu/offline-image.nix) package.
+  It installs the native NixOS closure and system profile in a staging tree, then uses `systemd-repart` and `qemu-img` to assemble the disk.
+  The first-boot service initializes the writable VS Code profile from the bundled copy.
   A KVM-capable ARM64 Linux builder can still build `qemu-image`.
-- A separate `ubuntu-24.04-arm` job builds `unkernel-image`, checks the
-  raw ext4 root image with read-only `e2fsck`, and runs the
-  [Unkernel desktop check](#run-the-unkernel-ci-editor-check).
-- Both QEMU jobs run `qemu-img check` and the automated boot and SSH smoke
-  test on the candidate before upload. The x86-64 job uses KVM and the
-  ARM64 job uses TCG.
-- All three jobs record build time, image size, SHA-256 and remaining disk
-  space. Keep the runner label and image version, Nix version and build log
-  for each result. Each successful job uploads its unbooted image and
-  `SHA256SUMS`.
+- A separate `ubuntu-24.04-arm` job builds `unkernel-image`, checks the raw ext4 root image with read-only `e2fsck`, and runs the [Unkernel desktop check](#run-the-unkernel-ci-editor-check).
+- Both QEMU jobs run `qemu-img check` and the automated boot and SSH smoke test on the candidate before upload.
+  The x86-64 job uses KVM and the ARM64 job uses TCG.
+- All three jobs record build time, image size, SHA-256 and remaining disk space.
+  Keep the runner label and image version, Nix version and build log for each result.
+  Each successful job uploads its unbooted image and `SHA256SUMS`.
 
 ### Run the QEMU CI checks
 
-Use **Test VM images → Run workflow** to run the full suite on x86-64 KVM
-and ARM64 TCG. The desktop Remote-SSH and Compose persistence, student
-rebuild, and rollback checks run before image upload on every manual or
-release build. Each suite uses a fresh overlay with four vCPUs and
-loopback-only SSH. The checked-in example lab under
-`fixtures/lab-observability` is the reference stack.
+Use **Test VM images → Run workflow** to run the full suite on x86-64 KVM and ARM64 TCG.
+The desktop Remote-SSH and Compose persistence, student rebuild, and rollback checks run before image upload on every manual or release build.
+Each suite uses a fresh overlay with four vCPUs and loopback-only SSH.
+The checked-in example lab under `fixtures/lab-observability` is the reference stack.
 
-The desktop test starts the workload with `docker compose up --build`
-inside the VM. It creates a record and searches for its matching
-OpenObserve event. After a reboot it checks that both persisted, then
-starts the pinned VS Code desktop under Xvfb. The probe verifies the
-existing server installation, a remote edit, the four running services in
-the integrated terminal, and the course language checks. It requests
-`/health` from the app and `/healthz` from OpenObserve through VS Code's
-forwarded ports 8080 and 5080. On GitHub, inspect the
-`qemu-x86_64-vscode-report` and `qemu-aarch64-vscode-report` artifacts for
-`passed: true` and both successful forwards. The runner keeps the SSH keys
-and raw logs in its disposable trial directory.
+The desktop test starts the workload with `docker compose up --build` inside the VM.
+It creates a record and searches for its matching OpenObserve event.
+After a reboot it checks that both persisted, then starts the pinned VS Code desktop under Xvfb.
+The probe verifies the existing server installation, a remote edit, the four running services in the integrated terminal, and the course language checks.
+It requests `/health` from the app and `/healthz` from OpenObserve through VS Code's forwarded ports 8080 and 5080.
+On GitHub, inspect the `qemu-x86_64-vscode-report` and `qemu-aarch64-vscode-report` artifacts for `passed: true` and both successful forwards.
+The runner keeps the SSH keys and raw logs in its disposable trial directory.
 
-To reproduce from the repository root, set `image` to a current,
-checksum-verified image and `code` to the pinned desktop's `bin/code` for
-the Linux host. Use `arch=aarch64 config=qemu-aarch64 accel=tcg` for the
-ARM64 image and `accel=tcg` for x86-64 without KVM. The guest needs network
-access during lab setup and the separate rebuild test.
+To reproduce from the repository root, set `image` to a current, checksum-verified image and `code` to the pinned desktop's `bin/code` for the Linux host.
+Use `arch=aarch64 config=qemu-aarch64 accel=tcg` for the ARM64 image and `accel=tcg` for x86-64 without KVM.
+The guest needs network access during lab setup and the separate rebuild test.
 
 ```sh
 arch=x86_64 config=qemu accel=kvm
@@ -171,24 +124,21 @@ python3 -Bu tests/qemu-smoke.py --arch "$arch" --accel "$accel" \
   --image "$image" --integration
 ```
 
-The runner prints the path to each `.scratch/qemu-*` trial directory. For
-the editor run, start with `editor-report.json`, then inspect
-`editor-launch.log` and the Remote-SSH output under `editor-data/logs`.
-For Compose and rebuild failures, use the failing step's console output
-and the serial log for that boot. Keep the instance and reports private.
+The runner prints the path to each `.scratch/qemu-*` trial directory.
+For the editor run, start with `editor-report.json`, then inspect `editor-launch.log` and the Remote-SSH output under `editor-data/logs`.
+For Compose and rebuild failures, use the failing step's console output and the serial log for that boot.
+Keep the instance and reports private.
 
 ### Download and verify the QEMU images
 
-Open the [Test VM images runs](https://github.com/inno-s27-set/lab-vms/actions/workflows/ci.yml),
-select the successful run for the desired tag or branch, and choose
-`qemu-x86_64` or `qemu-aarch64` under **Artifacts**. Sign in with an account
-that has read access to the repository. The upload requests 90 days, the
-maximum retention for public repositories. A maintainer with write access can
-delete an artifact from the run page before it expires.
+Open the [Test VM images runs](https://github.com/inno-s27-set/lab-vms/actions/workflows/ci.yml), select the successful run for the desired tag or branch, and choose `qemu-x86_64` or `qemu-aarch64` under **Artifacts**.
+Sign in with an account that has read access to the repository.
+The upload requests 90 days, the maximum retention for public repositories.
+A maintainer with write access can delete an artifact from the run page before it expires.
 [GitHub artifact downloads](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)
 
-To download and verify the ARM64 disk on Linux, replace `RUN_ID` with the
-numeric ID from the run URL. For x86-64, set `arch=x86_64`.
+To download and verify the ARM64 disk on Linux, replace `RUN_ID` with the numeric ID from the run URL.
+For x86-64, set `arch=x86_64`.
 
 ```sh
 arch=aarch64
@@ -199,94 +149,65 @@ gh run download RUN_ID --repo inno-s27-set/lab-vms \
   (cd "$image_dir" && sha256sum -c SHA256SUMS && qemu-img check -f qcow2 "qemu-$arch.qcow2")
 ```
 
-On macOS, use `shasum -a 256 -c SHA256SUMS` for the checksum check. Use the
-downloaded disk as the read-only base for a fresh overlay and NoCloud seed.
-On x86-64, use `"$(realpath "$image_dir/qemu-x86_64.qcow2")"` as the backing
-file in the boot instructions.
-On a throttled link, `gh run download` can be slow because it fetches the
-archive over one connection. The signed blob URL behind the artifact API
-supports byte ranges, so parallel ranged requests are a fallback.
-[Download evidence](vms/qemu/VALIDATION.md#release-artifact-download-on-2026-12-05-moscow)
-[Local QEMU boot instructions](vms/qemu/README.md#verify-seed-and-boot)
+On macOS, use `shasum -a 256 -c SHA256SUMS` for the checksum check.
+Use the downloaded disk as the read-only base for a fresh overlay and NoCloud seed.
+On x86-64, use `"$(realpath "$image_dir/qemu-x86_64.qcow2")"` as the backing file in the boot instructions.
+On a throttled link, `gh run download` can be slow because it fetches the archive over one connection.
+The signed blob URL behind the artifact API supports byte ranges, so parallel ranged requests are a fallback.
+[Download evidence](vms/qemu/VALIDATION.md#release-artifact-download-on-2026-12-05-moscow) [Local QEMU boot instructions](vms/qemu/README.md#verify-seed-and-boot)
 
 ## Build and boot the ARM64 QEMU image
 
-1. Build `path:./vms#qemu-image-offline` on a native ARM64 Linux builder
-   or run the hosted workflow on an authorized revision. Use
-   `packages.aarch64-linux.qemu-image` on a qualified KVM builder if needed.
+1. Build `path:./vms#qemu-image-offline` on a native ARM64 Linux builder or run the hosted workflow on an authorized revision.
+   Use `packages.aarch64-linux.qemu-image` on a qualified KVM builder if needed.
    Run `qemu-img check` on `qemu-aarch64.qcow2` and record its SHA-256.
-   The automated TCG smoke test covers UEFI boot, VirtIO storage and
-   NoCloud SSH. Use `.#qemu-aarch64` from the
-   [student checkout](vms/README.md#change-the-nixos-configuration) for
-   rebuilds on the test guest.
-2. On a physical Apple Silicon Mac, verify the candidate's SHA-256 and use
-   `qemu-system-aarch64`, the `virt` machine, HVF, and ARM64 UEFI firmware.
-   Confirm that the disk boots with fresh firmware variables
-   through its `EFI/BOOT/BOOTAA64.EFI` fallback and that `ttyAMA0` shows the
-   console. Attach the [NoCloud seed](vms/qemu/README.md#per-vm-access) on a
-   read-only device supported by the ARM64 machine. Keep the base QCOW2 read
-   only and give each test instance its own writable overlay, firmware
-   state, seed, and loopback SSH port. Start at four vCPUs and 4 GiB RAM.
-   Confirm SSH uses the student key from the seed and verify the host
-   fingerprint from the console. Reboot the same instance and verify the
-   fingerprint and guest data persist.
-3. Use a clean desktop profile to verify that the managed desktop reuses the
-   preloaded server and sees all four extensions on first connection.
-   Run the [shared acceptance test](plan.md#shared-acceptance-test) on the
-   physical Mac and x86-64 Linux, keeping the candidate hashes with the
-   results. The observability workload in this checkout can exercise
-   Docker, native Python and OpenObserve before course Git URLs are ready.
-   Record student-account cloning of the assigned repos as pending until
-   those URLs are available. Save test logs under `.scratch/` and summarize
-   results in [QEMU validation](vms/qemu/VALIDATION.md) and
-   [progress](progress.md).
+   The automated TCG smoke test covers UEFI boot, VirtIO storage and NoCloud SSH.
+   Use `.#qemu-aarch64` from the [student checkout](vms/README.md#change-the-nixos-configuration) for rebuilds on the test guest.
+2. On a physical Apple Silicon Mac, verify the candidate's SHA-256 and use `qemu-system-aarch64`, the `virt` machine, HVF, and ARM64 UEFI firmware.
+   Confirm that the disk boots with fresh firmware variables through its `EFI/BOOT/BOOTAA64.EFI` fallback and that `ttyAMA0` shows the console.
+   Attach the [NoCloud seed](vms/qemu/README.md#per-vm-access) on a read-only device supported by the ARM64 machine.
+   Keep the base QCOW2 read only and give each test instance its own writable overlay, firmware state, seed, and loopback SSH port.
+   Start at four vCPUs and 4 GiB RAM.
+   Confirm SSH uses the student key from the seed and verify the host fingerprint from the console.
+   Reboot the same instance and verify the fingerprint and guest data persist.
+3. Use a clean desktop profile to verify that the managed desktop reuses the preloaded server and sees all four extensions on first connection.
+   Run the [shared acceptance test](plan.md#shared-acceptance-test) on the physical Mac and x86-64 Linux, keeping the candidate hashes with the results.
+   The observability workload in this checkout can exercise Docker, native Python and OpenObserve before course Git URLs are ready.
+   Record student-account cloning of the assigned repos as pending until those URLs are available.
+   Save test logs under `.scratch/` and summarize results in [QEMU validation](vms/qemu/VALIDATION.md) and [progress](progress.md).
 
 ## Repeat the QEMU exercise checks
 
-Use a fresh [QEMU clone](vms/qemu/README.md#verify-seed-and-boot) from
-the current shared-pin image and one isolated desktop window. Run the
-[Python hover probe](#python-hover) or the full desktop
-check on the cloned exercise. Require a fresh `passed: true` report with a
-psycopg definition in the checkout's `.venv` and completion including
-`AsyncClient`. Check both checkouts and their data after reboot, then power
-off and check the overlay.
+Use a fresh [QEMU clone](vms/qemu/README.md#verify-seed-and-boot) from the current shared-pin image and one isolated desktop window.
+Run the [Python hover probe](#python-hover) or the full desktop check on the cloned exercise.
+Require a fresh `passed: true` report with a psycopg definition in the checkout's `.venv` and completion including `AsyncClient`.
+Check both checkouts and their data after reboot, then power off and check the overlay.
 [Clone-first evidence](vms/qemu/VALIDATION.md#clone-first-classroom-image-on-2026-12-01-moscow)
 
-On a fresh compressed clone, check the first `record.created` event after
-cold Compose startup. Time guest shutdown with the stack still running
-and keep the serial log through the student user manager's stop deadline.
+On a fresh compressed clone, check the first `record.created` event after cold Compose startup.
+Time guest shutdown with the stack still running and keep the serial log through the student user manager's stop deadline.
 [Compressed image evidence](vms/qemu/VALIDATION.md#compressed-flake-image)
 
-On another supported host network, record default resolver access to Git,
-the registries, the Python package index and the Nix cache. If DNS fails,
-save the failing check and repeat with the temporary IPv4 relay.
+On another supported host network, record default resolver access to Git, the registries, the Python package index and the Nix cache.
+If DNS fails, save the failing check and repeat with the temporary IPv4 relay.
 
 ## Unkernel reference
 
-Keep the retained prototype and its evidence while the ARM64 QEMU pilot
-is in progress. Download the clone-first root image from a successful
-[Test VM images run](#qualify-the-github-actions-runners) or
-[build it locally on ARM64](vms/unkernel/README.md#build-the-clone-first-unkernel-image).
-On a dedicated instance, verify profile initialization,
-switch, reboot and rollback, pinned SSH, persistent data and Compose with
-the crun adapter. Use a separate disposable instance to check fallback when
-the system profile is missing.
+Keep the retained prototype and its evidence while the ARM64 QEMU pilot is in progress.
+Download the clone-first root image from a successful [Test VM images run](#qualify-the-github-actions-runners) or [build it locally on ARM64](vms/unkernel/README.md#build-the-clone-first-unkernel-image).
+On a dedicated instance, verify profile initialization, switch, reboot and rollback, pinned SSH, persistent data and Compose with the crun adapter.
+Use a separate disposable instance to check fallback when the system profile is missing.
 
 ### Run the Unkernel CI editor check
 
-The Unkernel job uses the pinned Unkernel npm package on Node.js 24, four
-guest vCPUs, 3072 MiB of guest RAM and a dedicated 16 GiB sparse data disk.
-It reaches the guest through pinned loopback SSH on port 2222, starts the checked-in
-observability workload, and checks that its PostgreSQL record and
-OpenObserve event survive a clean relaunch. The same desktop probe as QEMU
-then checks server preload reuse, editing, the integrated terminal, Python
-language features and both VS Code port forwards. Inspect
-the `unkernel-aarch64-vscode-report` artifact for `passed: true` and both
-forwards. Image upload requires the probe and a clean shutdown.
+The Unkernel job uses the pinned Unkernel npm package on Node.js 24, four guest vCPUs, 3072 MiB of guest RAM and a dedicated 16 GiB sparse data disk.
+It reaches the guest through pinned loopback SSH on port 2222, starts the checked-in observability workload, and checks that its PostgreSQL record and OpenObserve event survive a clean relaunch.
+The same desktop probe as QEMU then checks server preload reuse, editing, the integrated terminal, Python language features and both VS Code port forwards.
+Inspect the `unkernel-aarch64-vscode-report` artifact for `passed: true` and both forwards.
+Image upload requires the probe and a clean shutdown.
 
-From the repository root, set `image` to the checksum-verified root image
-and `code` to the matching Linux desktop's `bin/code`. Use Node.js 24 or
-newer, `e2fsprogs`, OpenSSH, curl, Xvfb and an unused port 2222.
+From the repository root, set `image` to the checksum-verified root image and `code` to the matching Linux desktop's `bin/code`.
+Use Node.js 24 or newer, `e2fsprogs`, OpenSSH, curl, Xvfb and an unused port 2222.
 
 ```sh
 preload=$(nix build --no-write-lock-file --no-link --print-out-paths \
@@ -295,12 +216,10 @@ xvfb-run -a python3 -Bu tests/unkernel-vscode.py \
   --image "$image" --code "$code" --vscode-preload "$preload"
 ```
 
-The runner stages the launcher from the checkout and generates a blank
-data seed using the archived ext4 recipe. It downloads the existing
-`unkernel@0.2.0-261128-df6d726` tarball from npm and verifies its SHA-256
-before offline installation. Use `--runtime-tarball` to supply a local
-copy under the same checksum check. The disposable instance and raw logs
-stay in `.scratch/unkernel-vscode-aarch64.*`.
+The runner stages the launcher from the checkout and generates a blank data seed using the archived ext4 recipe.
+It downloads the existing `unkernel@0.2.0-261128-df6d726` tarball from npm and verifies its SHA-256 before offline installation.
+Use `--runtime-tarball` to supply a local copy under the same checksum check.
+The disposable instance and raw logs stay in `.scratch/unkernel-vscode-aarch64.*`.
 
 ### Download and verify the Unkernel root image
 
@@ -315,63 +234,44 @@ gh run download RUN_ID --repo inno-s27-set/lab-vms \
   (cd "$image_dir" && sha256sum -c SHA256SUMS && e2fsck -fn "$artifact.ext4")
 ```
 
-After verification, pass `"$image_dir/$artifact.ext4"` as
-`--root-image` in the [four-vCPU staging procedure](vms/unkernel/README.md#build-the-clone-first-unkernel-image).
-The staging script still uses the retained bundle for the launcher, kernel,
-base initramfs and data seed.
+After verification, pass `"$image_dir/$artifact.ext4"` as `--root-image` in the [four-vCPU staging procedure](vms/unkernel/README.md#build-the-clone-first-unkernel-image).
+The staging script still uses the retained bundle for the launcher, kernel, base initramfs and data seed.
 
 ### Repeat the ARM64 editor diagnostics
 
-Use the clone-first image on dedicated test disks and compare fresh VS Code
-profiles with Python and Pylance disabled and enabled. Run one isolated
-window at a time. Collect timestamped renderer, extension-host and Pylance
-logs alongside a pinned SSH heartbeat. Check HTTP through each reported
-port forward and require fresh passing language and
-[hover reports](#python-hover) with Python and Pylance
-enabled. After each trial, verify the launcher's instance path, interrupt
-it once and check for `clean: true` and release of `running.lock`.
-Compare with the recorded
-[timeout timeline](vms/unkernel/VALIDATION.md#timeout-timeline-reviewed-on-2026-12-02-moscow).
+Use the clone-first image on dedicated test disks and compare fresh VS Code profiles with Python and Pylance disabled and enabled.
+Run one isolated window at a time.
+Collect timestamped renderer, extension-host and Pylance logs alongside a pinned SSH heartbeat.
+Check HTTP through each reported port forward and require fresh passing language and [hover reports](#python-hover) with Python and Pylance enabled.
+After each trial, verify the launcher's instance path, interrupt it once and check for `clean: true` and release of `running.lock`.
+Compare with the recorded [timeout timeline](vms/unkernel/VALIDATION.md#timeout-timeline-reviewed-on-2026-12-02-moscow).
 
 ## Maintainer tools
 
-These helpers are not CI gates. They run against a live guest or host session
-and produce a report or a measurement, so record the date, conditions and
-units with each result.
+These helpers are not CI gates.
+They run against a live guest or host session and produce a report or a measurement, so record the date, conditions and units with each result.
 
 ### Run the desktop editor probe by hand
 
-The probe edits the project and writes a terminal marker. For an isolated
-normal window, set `UNKERNEL_LAB_VSCODE_AUTORUN=1` and a unique
-`UNKERNEL_LAB_VSCODE_REPORT` path. Load the probe with
-`--extensionDevelopmentPath` or install it in the isolated profile's
-extensions directory. Set `UNKERNEL_LAB_VSCODE_COMPOSE=1` to assert all four
-services in the integrated terminal, `UNKERNEL_LAB_VSCODE_RECONNECT=1` for the
-reconnect check, or `UNKERNEL_LAB_VSCODE_CLOSE=1` to close the window after
-the report. `UNKERNEL_LAB_VSCODE_FILESYSTEM_TIMEOUT_MS` sets the probe's
-filesystem deadline, which defaults to 180000 ms.
+The probe edits the project and writes a terminal marker.
+For an isolated normal window, set `UNKERNEL_LAB_VSCODE_AUTORUN=1` and a unique `UNKERNEL_LAB_VSCODE_REPORT` path.
+Load the probe with `--extensionDevelopmentPath` or install it in the isolated profile's extensions directory.
+Set `UNKERNEL_LAB_VSCODE_COMPOSE=1` to assert all four services in the integrated terminal, `UNKERNEL_LAB_VSCODE_RECONNECT=1` for the reconnect check, or `UNKERNEL_LAB_VSCODE_CLOSE=1` to close the window after the report. `UNKERNEL_LAB_VSCODE_FILESYSTEM_TIMEOUT_MS` sets the probe's filesystem deadline, which defaults to 180000 ms.
 
-`UNKERNEL_LAB_VSCODE_WORKSPACE` and `UNKERNEL_LAB_VSCODE_ARCH` select the
-expected workspace and guest architecture. The defaults are
-`/home/student/lab` and `aarch64`. `UNKERNEL_LAB_VSCODE_COURSE=1` checks the
-running observability stack, Python hover/completion/definition, Markdown
-diagnostics, and HTTP responses through the app and OpenObserve port forwards.
-The QEMU CI runner loads this probe from the checkout with
-`--extensionDevelopmentPath` in an isolated desktop profile.
+`UNKERNEL_LAB_VSCODE_WORKSPACE` and `UNKERNEL_LAB_VSCODE_ARCH` select the expected workspace and guest architecture.
+The defaults are `/home/student/lab` and `aarch64`. `UNKERNEL_LAB_VSCODE_COURSE=1` checks the running observability stack, Python hover/completion/definition, Markdown diagnostics, and HTTP responses through the app and OpenObserve port forwards.
+The QEMU CI runner loads this probe from the checkout with `--extensionDevelopmentPath` in an isolated desktop profile.
 [QEMU CI procedure](#run-the-qemu-ci-checks)
 
 Require a fresh report with `passed: true` and each asserted observation.
-For the clone-first checkout, use the workspace-specific language probe
-described in [repeat the QEMU exercise checks](#repeat-the-qemu-exercise-checks).
+For the clone-first checkout, use the workspace-specific language probe described in [repeat the QEMU exercise checks](#repeat-the-qemu-exercise-checks).
 
 #### Python hover
 
-Clone the observability workload on the test guest and run its setup to
-prepare the locked `.venv`. Use the preloaded Python and Pylance extensions.
+Clone the observability workload on the test guest and run its setup to prepare the locked `.venv`.
+Use the preloaded Python and Pylance extensions.
 Open the checkout as the workspace root in the isolated desktop profile.
-For example, with `test_dir` set to the absolute path of the configured
-profile's test directory and `ssh_alias` set to its Remote-SSH destination,
-run this from the repository root.
+For example, with `test_dir` set to the absolute path of the configured profile's test directory and `ssh_alias` set to its Remote-SSH destination, run this from the repository root.
 
 ```sh
 UNKERNEL_LAB_VSCODE_AUTORUN=1 \
@@ -383,30 +283,23 @@ UNKERNEL_LAB_VSCODE_REPORT="$test_dir/hover-01.json" \
     --folder-uri "vscode-remote://ssh-remote+${ssh_alias}/home/student/observability"
 ```
 
-Hover mode opens `app/main.py` and checks the effective hover setting and
-provider output for `database`, `httpx.AsyncClient`, and
-`psycopg.AsyncConnection`. Each symbol has up to 120 s to return matching
-content. The host-side report records elapsed seconds and returned content
-for each symbol. Require a fresh `startedAt`, `passed: true`, and three
-passing entries in `hover.results`. Use a new report path for each run.
-To check the visible tooltip, also hover over each symbol in the editor
-and confirm that the tooltip replaces “Loading…” with the Python signature.
-Hold the configured modifier if `editor.hover.enabled` is
-`onKeyboardModifier`.
+Hover mode opens `app/main.py` and checks the effective hover setting and provider output for `database`, `httpx.AsyncClient`, and `psycopg.AsyncConnection`.
+Each symbol has up to 120 s to return matching content.
+The host-side report records elapsed seconds and returned content for each symbol.
+Require a fresh `startedAt`, `passed: true`, and three passing entries in `hover.results`.
+Use a new report path for each run.
+To check the visible tooltip, also hover over each symbol in the editor and confirm that the tooltip replaces “Loading…” with the Python signature.
+Hold the configured modifier if `editor.hover.enabled` is `onKeyboardModifier`.
 
-On a sandboxed host or a two-vCPU guest, the isolated profile may need
-`"chat.disableAIFeatures": true` and a longer `remote.SSH.connectTimeout` to
-keep Copilot startup from competing with Pylance. If the default runtime
-directory is read-only, or the scratch path is too long for a Unix socket,
-set `XDG_RUNTIME_DIR` to a short writable directory. These are host-only
-settings: record them with the report. `tests/vscode_smoke.prepare_desktop`
-accepts them in `desktop_settings`. The 2026-12-08 department pilot passed
-with AI features disabled in **15.5 s**.
+On a sandboxed host or a two-vCPU guest, the isolated profile may need `"chat.disableAIFeatures": true` and a longer `remote.SSH.connectTimeout` to keep Copilot startup from competing with Pylance.
+If the default runtime directory is read-only, or the scratch path is too long for a Unix socket, set `XDG_RUNTIME_DIR` to a short writable directory.
+These are host-only settings: record them with the report. `tests/vscode_smoke.prepare_desktop` accepts them in `desktop_settings`.
+The 2026-12-08 department pilot passed with AI features disabled in **15.5 s**.
 
 ### Sample host memory
 
-In the host process namespace, identify the launcher, isolated editor and
-browser PIDs. Replace the example PIDs below.
+In the host process namespace, identify the launcher, isolated editor and browser PIDs.
+Replace the example PIDs below.
 
 ```sh
 mkdir -p .scratch/logs
@@ -415,16 +308,15 @@ python3 tools/memory_sample.py .scratch/logs/desktop-memory.csv 120 \
 ```
 
 The sampler includes descendants and deduplicates overlapping process trees.
-RSS counts shared pages in each process, and PSS apportions them. PSS is
-empty when a selected process cannot be read. Check that all three process
-groups stayed present over the reported interval. Host available memory also
-includes unrelated workloads. SIGINT and SIGTERM write the final summary.
+RSS counts shared pages in each process, and PSS apportions them.
+PSS is empty when a selected process cannot be read.
+Check that all three process groups stayed present over the reported interval.
+Host available memory also includes unrelated workloads.
+SIGINT and SIGTERM write the final summary.
 
 ## Interrupted runs
 
-A build or probe can outlive the terminal that started it. Before starting
-another run, check for its processes and for the trial directory it printed
-under `.scratch/`. The directory holds that run's serial and runner logs,
-overlays, seeds and probe reports; inspect them before reusing a disk and
-keep them private. The runners create a fresh trial directory per
-invocation, so a new run never reuses an earlier guest disk.
+A build or probe can outlive the terminal that started it.
+Before starting another run, check for its processes and for the trial directory it printed under `.scratch/`.
+The directory holds that run's serial and runner logs, overlays, seeds and probe reports; inspect them before reusing a disk and keep them private.
+The runners create a fresh trial directory per invocation, so a new run never reuses an earlier guest disk.
