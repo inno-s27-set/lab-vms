@@ -4,7 +4,7 @@ title: Retire Unkernel after ARM64 replacement validates
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:03'
+updated_date: '2026-12-09 23:10'
 labels:
   - unkernel
   - apple-silicon
@@ -30,3 +30,9 @@ Gated twice: the ARM64 replacement must pass the Mac checklist and retirement mu
 - [ ] #3 Packaged rebuild source and maintainer instructions are checked for dependencies on the removed paths
 - [ ] #4 Historical validation, retained runtime pins, instances, disks and GC roots are preserved
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Migrated-evidence pointer (2026-12-10): Unkernel validation history is preserved in TASK-11's orphan-history notes and in TASK-3.2/TASK-5.3/TASK-5.6 implementation notes. That preservation is the intent of AC #4; it is not checked here until the retirement decision is taken.
+<!-- SECTION:NOTES:END -->

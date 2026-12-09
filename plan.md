@@ -4,8 +4,8 @@ Remaining work is tracked in Backlog under the milestone Student-ready lab VMs o
 List open work with `backlog task list --status "To Do" --plain` from the repository root.
 This file keeps the objective, the reusable shared acceptance checklist, and an index from each section to its tasks.
 Section headings stay stable because other documents link to them.
-When a task lands, check its acceptance criteria in Backlog and record the outcome in [progress](progress.md) and, when it is acceptance evidence, in the target validation log.
-Dated entries in `progress.md` and the validation logs are historical evidence, so add a new dated entry instead of rewriting an old one.
+When a task lands, check its acceptance criteria in Backlog and record the outcome in the task's implementation notes.
+Dated Backlog notes are historical evidence, so add a new dated note instead of rewriting an old one.
 
 ## Objective
 
@@ -22,7 +22,7 @@ Use four vCPUs per guest and keep host file sharing disabled.
 
 Use the same exercise checkout, Compose commands and editor checks on all three targets.
 Keep Unkernel available as the ARM64 reference during the QEMU pilot.
-See the [current status](progress.md) for recorded evidence.
+See the Backlog tasks' implementation notes for recorded evidence.
 
 ## Validate the new CI checks
 
@@ -95,7 +95,7 @@ Outbound access has only been proven on this host, with the temporary IPv4 DNS r
 
 Further shrinking is conditional on a task spike showing a measured saving.
 Both the locked nixpkgs source and the VS Code extension catalog stay bundled until then.
-[Compression measurements](vms/qemu/VALIDATION.md#qcow2-compression-trial-on-2026-12-03-moscow) are the baseline.
+Compression measurements (TASK-7 implementation notes) are the baseline.
 
 - TASK-7 — Reduce the QEMU base image if needed.
 - TASK-7.1 — Spike seeding the writable VS Code profile from the store copy and test documentation pruning.
@@ -105,9 +105,9 @@ Both the locked nixpkgs source and the VS Code extension catalog stay bundled un
 
 ARM64 evidence so far comes from QEMU TCG on x86-64 Linux.
 Physical Mac HVF, offline rebuild qualification and the packaged student experience remain open.
-[Offline assembly evidence](vms/qemu/VALIDATION.md#offline-disk-assembly-prototype-on-2026-12-05-moscow) covers the prototype disk.
-[Download procedure](testing.md#download-and-verify-the-qemu-images) and its [evidence](vms/qemu/VALIDATION.md#release-artifact-download-on-2026-12-05-moscow) cover the maintainer download checks.
-[Unkernel validation](vms/unkernel/VALIDATION.md) is the history the retirement task must preserve.
+[Offline assembly evidence](testing.md#build-and-boot-the-arm64-qemu-image) (TASK-8.1 implementation notes) covers the prototype disk.
+[Download procedure](testing.md#download-and-verify-the-qemu-images) and its evidence (TASK-8.4 implementation notes) cover the maintainer download checks.
+Unkernel validation history (TASK-11 implementation notes) is the history the retirement task must preserve.
 
 - TASK-8 — Finish the Apple Silicon image and release.
 - TASK-8.1 — Qualify rebuilds on the ARM64 offline image.

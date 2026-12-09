@@ -55,7 +55,7 @@ Optional lab readings: [observability example lab](fixtures/lab-observability/RE
 | [Course VMs](vms/README.md) | Guest images, SSH access, configuration and rebuild               |
 | [Checks](testing.md)        | How to reproduce every automated and by-hand check                |
 | [Plan](plan.md)             | Objective, shared acceptance checklist and index to Backlog tasks |
-| [Status](progress.md)       | Current status and links to validation evidence                   |
+| Backlog board               | Remaining work in milestone m-1; evidence in task notes           |
 
 - The examples under [fixtures/](fixtures/) are maintainer copies.
   Students clone the published exercise repositories instead.

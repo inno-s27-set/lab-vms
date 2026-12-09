@@ -11,7 +11,7 @@ The image uses the shared [NixOS 26.11 pin](../flake.lock) and sets `system.stat
 It includes rootless Docker, Compose and a [NixOS configuration repository](../README.md#change-the-nixos-configuration) in the persistent student home.
 The `student` account has guest sudo.
 Each student gets a dedicated VM and clones their exercises into that home.
-[Validation status](VALIDATION.md)
+Validation evidence is recorded in the implementation notes of TASK-3.1, TASK-5.5, TASK-7 and TASK-8.1 in Backlog.
 
 ## For students
 

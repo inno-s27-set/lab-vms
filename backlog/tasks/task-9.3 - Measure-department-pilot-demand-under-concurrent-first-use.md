@@ -4,7 +4,7 @@ title: Measure department pilot demand under concurrent first use
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:03'
+updated_date: '2026-12-09 23:10'
 labels:
   - department
 milestone: m-1
@@ -29,3 +29,9 @@ A single-student pilot run took 110 s cold and the editor probe 15.5 s at below-
 - [ ] #3 If IT uses course images, the approved image is verified serving the pilot
 - [ ] #4 An upgrade of the managed desktop, its server and the course extensions is checked
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Migrated-evidence pointer (2026-12-10): the single-student 110 s cold Compose and 15.5 s editor-probe timings at the below-baseline spec are recorded canonically in TASK-9.2's implementation notes; AC #1/#2 concurrent and at-baseline measurements remain open.
+<!-- SECTION:NOTES:END -->

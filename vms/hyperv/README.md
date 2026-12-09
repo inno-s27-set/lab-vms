@@ -83,7 +83,7 @@ Rebuild the pilot with `nixos-rebuild test --elevate=sudo --flake .#hyperv-pilot
 A switch back to the QEMU name would install a different root filesystem and initrd and would not boot this disk.
 
 Then run the [VM smoke checks](../../testing.md#run-the-vm-smoke-checks) and the shared Compose and editor checks from [the acceptance plan](../../plan.md#shared-acceptance-test).
-The 2026-12-08 pilot results and the outstanding 4-vCPU baseline are recorded in [VALIDATION.md](VALIDATION.md).
+The 2026-12-08 pilot results and the outstanding 4-vCPU baseline are recorded in TASK-9.2 implementation notes in Backlog.
 
 ## If kexec cannot find the disk
 

@@ -4,7 +4,7 @@ title: Verify student shell on Unkernel ARM64 image
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:03'
+updated_date: '2026-12-09 23:10'
 labels:
   - shell
   - unkernel
@@ -29,3 +29,19 @@ Shell runtime checks on Unkernel remain open while source/architecture checks pa
 - [ ] #2 Student-shell check passes: first login, quiet remote commands, Git and nix-shell completion, history across reconnect and reboot, customized .zshrc preserved
 - [ ] #3 Result recorded in vms/unkernel/VALIDATION.md
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Migrated evidence (added 2026-12-10 by TASK-11): dated entries moved from the retired VALIDATION.md/progress.md logs. Wording is preserved verbatim apart from link targets (surviving files relinked; links to retired files reduced to plain text or a TASK reference). Each heading names the acceptance criteria the entry supports; 'partial' entries do not by themselves satisfy a criterion.
+
+### Migrated evidence: Corrected student-shell image on 2026-12-07 Moscow — supports AC #1; partial — image checksums verified; runtime shell check AC #2 open
+
+Source: `vms/unkernel/VALIDATION.md` (retired 2026-12-10 by TASK-11). Wording preserved; link targets retargeted only.
+
+The ARM64 artifact built from commit `227c1d9` passed the GitHub archive SHA-256, the image manifest and `e2fsck -fn`.
+The root image is 3,599,122,432 bytes with SHA-256 `549c12966c1664bf0874a15aaa0b7bd858c717c3af9ff91288d72eab6acf8582`.
+The image and verification log are in `.scratch/unkernel-shell-artifact.M1DEWc/`.
+The interactive shell checks on a fresh Unkernel data disk are pending.
+[GitHub Actions artifact](https://github.com/inno-s27-set/lab-vms/actions/runs/47844687687/artifacts/16069847952)
+<!-- SECTION:NOTES:END -->

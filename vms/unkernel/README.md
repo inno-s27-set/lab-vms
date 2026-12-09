@@ -9,7 +9,7 @@
 The ARM64 image uses the pinned Unkernel runtime with four vCPUs and 3072 MiB of guest memory.
 Use a host with at least four available CPU threads, Node.js 24 or newer and an unused loopback SSH port 2222.
 Run from the repository root and use a dedicated test disk.
-See [validation](VALIDATION.md) and the [shared Remote-SSH instructions](../README.md#connect-from-vs-code).
+See the [shared Remote-SSH instructions](../README.md#connect-from-vs-code) and the validation evidence in TASK-3.2, TASK-5.3 and TASK-5.6 implementation notes in Backlog.
 
 ## Build the clone-first Unkernel image
 
@@ -36,8 +36,7 @@ Connect with `ssh -F "$suite/instance/ssh_config" unkernel-lab`.
 In desktop VS Code set `remote.SSH.configFile` to the absolute path of the generated SSH config and connect to `unkernel-lab`.
 Before cloning, check ARM64, CPUs `0-3`, the empty student workspace, healthy system services, and the Docker/BuildKit crun path.
 Then run the [shared acceptance test](../../plan.md#shared-acceptance-test).
-The hosted clone-first image booted on x86-64 Linux and passed the desktop Remote-SSH edit and terminal probe.
-[Validation](VALIDATION.md#downloaded-clone-first-artifact-on-2026-12-06-moscow)
+The hosted clone-first image booted on x86-64 Linux and passed the desktop Remote-SSH edit and terminal probe (evidence in TASK-5.3 implementation notes).
 
 The clone-first image enables flakes, seeds a [NixOS configuration repository](../README.md#change-the-nixos-configuration) in the persistent student home, and grants the `student` account sudo inside its dedicated VM.
 At launch the image init reads the generation selected in the persistent system profile.
@@ -68,11 +67,11 @@ Use the local ports shown by VS Code.
 
 Press Ctrl+C once to shut down.
 Check the clean exit and disk flush before running the same instance again.
-[Trial results](VALIDATION.md)
+Trial evidence is recorded in TASK-5.3 and TASK-11 implementation notes in Backlog.
 
 The completed cold trial and its logs are under `.scratch/unkernel-four-cpu.yfa44lrd/`.
 The launcher exited with a stale lock.
-See [validation](VALIDATION.md#clean-restart-on-the-recovered-maintainer-copy) for the separate recovered disks and restart evidence.
+See the TASK-5.3 implementation notes for the separate recovered disks and restart evidence.
 
 ## Pinned launcher and assets
 

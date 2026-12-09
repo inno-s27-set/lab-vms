@@ -4,7 +4,7 @@ title: 'Shared acceptance: QEMU ARM64 on Apple Silicon (HVF)'
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:03'
+updated_date: '2026-12-09 23:10'
 labels:
   - acceptance
   - apple-silicon
@@ -36,3 +36,9 @@ Fresh clone-first instance of the shared checklist on a physical Mac. The packag
 - [ ] #7 A second exercise with a different published port is cloned, run and reached from the same connection, image and firewall settings
 - [ ] #8 ~/nixos-config rebuild, switch, reboot and rollback verified as in the checklist, with SSH, Git commit and exercise data intact after each step
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Migrated-evidence pointer (2026-12-10): ARM64 boot and desktop Remote-SSH entries (2026-12-06, QEMU TCG on x86-64 Linux) are recorded canonically in TASK-8.3's and TASK-8.2's implementation notes. No HVF run on physical Apple Silicon exists yet; all criteria here remain open.
+<!-- SECTION:NOTES:END -->

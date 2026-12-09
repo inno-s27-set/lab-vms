@@ -40,7 +40,7 @@ Rebuild the image, then use fresh clones to check that the managed desktop reuse
 Check the four installed versions and verify Python completion with both desktops.
 Record the desktop and Remote-SSH versions, the image hash, and the first-connection results.
 Existing student profiles stay in place when the image configuration changes.
-[Validation procedure and results](VALIDATION.md)
+Results are recorded in the performing task's implementation notes in Backlog.
 
 The VM flake pins the Marketplace catalog.
 The shared extension module hash-checks the Linux x86-64, ARM64 or universal VSIX files during the image build and installs them without Marketplace access.

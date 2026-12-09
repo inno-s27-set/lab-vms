@@ -6,7 +6,7 @@ Guidance for AI coding agents in this checkout.
 
 The course targets local x86-64 QEMU/KVM, local ARM64 Unkernel, and department-provided VMs.
 Assume at least four host CPU threads and configure four vCPUs per guest.
-Read [plan.md](plan.md) for the objective and shared checklist, the current status in [progress.md](progress.md), the tracked tasks in Backlog (`backlog task list`), and the relevant maintainer instructions before working on a target.
+Read [plan.md](plan.md) for the objective and shared checklist, the tracked tasks and recorded evidence in Backlog (`backlog task list`), and the relevant maintainer instructions before working on a target.
 Inspect the source before claiming behavior.
 
 Use the [QEMU/KVM instructions](vms/qemu/README.md) for the QEMU image.
@@ -24,14 +24,13 @@ It has no remote.
 | Path            | Role                                                                                                                                                |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `plan.md`       | Objective, shared acceptance checklist and index to remaining-work tasks tracked in Backlog                                                         |
-| `progress.md`   | Current status and links to validation evidence                                                                                                     |
-| `backlog/`      | Remaining-work tasks and milestone m-0, managed only through the `backlog` CLI                                                                      |
+| `backlog/`      | Remaining-work tasks in milestone m-1 and historical tasks in m-0, managed only through the `backlog` CLI                                           |
 | `testing.md`    | How to reproduce the checks and qualify the CI runners                                                                                              |
 | `tests/`        | Reproducible VM, CI, workload and editor checks, including the `editor-probe/` extension                                                            |
 | `tools/`        | Maintainer measurements that are not pass/fail checks                                                                                               |
 | `vms/`          | Shared SSH instructions, NixOS student profile and department provisioning                                                                          |
-| `vms/qemu/`     | QEMU/KVM image, provisioning, instructions and validation                                                                                           |
-| `vms/unkernel/` | ARM64 image, four-vCPU Node launcher staging and validation                                                                                         |
+| `vms/qemu/`     | QEMU/KVM image, provisioning and instructions                                                                                                       |
+| `vms/unkernel/` | ARM64 image and four-vCPU Node launcher staging                                                                                                     |
 | `fixtures/`     | Checked-in copy of the example observability lab repository used by the VM and editor checks; students clone the matching lab repository separately |
 
 ## Commands
@@ -97,12 +96,12 @@ Forward SSH on host loopback, clone each exercise inside the VM, and open its ch
 
 ## Evidence and documentation
 
-- Keep remaining work in Backlog: when work lands, check the task's acceptance criteria, write its final summary linking the evidence, and record the outcome in `progress.md` and, when it is acceptance evidence, in the target's `VALIDATION.md`.
+- Keep remaining work in Backlog: when work lands, check the task's acceptance criteria, record dated evidence in the task's implementation notes, and write its final summary linking that evidence.
   Keep `plan.md` to the objective, shared checklist and task index, and preserve its section headings for existing links.
 - Record measurements with date, conditions, and units.
   Distinguish launcher Node RSS from total host memory, and launcher readiness from editor/service readiness.
 - Keep student instructions limited to validated steps.
-  Record pending editor, 8 GB, and Windows/macOS work in target validation, `progress.md` and an open Backlog task.
+  Record pending editor, 8 GB, and Windows/macOS work in an open Backlog task's notes.
 - Separate documents by preparer and handover stage: maintainer docs describe preparing, provisioning per-instance access, validating and handing images over to students and IT; student docs cover validated use, in-guest rebuild, and fork-and-Actions image customization; IT receives a handover/reference, not task instructions.
   A student's fork-built image is booted locally; a department VM's template stays maintainer/IT-controlled.
 - `testing.md` documents the maintainer tools.
@@ -110,7 +109,7 @@ Forward SSH on host loopback, clone each exercise inside the VM, and open its ch
 - **Living docs mirror the config; dated docs do not.**
   When a change alters packages, extensions, pins or versions, ports, shell settings, `stateVersion`, or guest counts, search the living docs (`README.md`, `vms/README.md`, `vms/department.md`, `vms/qemu/README.md`, `vms/qemu/MAINTAINER.md`, `vms/unkernel/README.md`, `testing.md`, `plan.md`) for the old name or value and update or link it in the same change.
   Verify values against the source module (for example `vms/student.nix`, `vms/student-shell.nix`, `vms/vscode/extensions.nix`, `vms/vscode/preload.nix`), not against another document.
-  Dated `VALIDATION.md` and `progress.md` entries are historical evidence: do not rewrite them to match a newer config; add a new dated entry instead.
+  Dated Backlog implementation notes and final summaries are historical evidence: do not rewrite them to match a newer config; append a new dated note instead.
 - **Inventories are lists, not prose enumerations.**
   At a document's entry point, present three or more shipped tools, extensions or settings as a bulleted list, or as a table when comparing guests or images, rather than as a comma-separated list inside a sentence.
   Write "includes" for a curated selection, and list every item only when the list is meant to be exhaustive.

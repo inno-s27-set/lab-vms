@@ -1,7 +1,7 @@
 # Course VM checks
 
-Use Backlog tasks (`backlog task list`) for acceptance criteria and status, the [plan](plan.md) for the objective and shared checklist, and [progress](progress.md) for recorded evidence.
-Record each run in the target validation log: [QEMU](vms/qemu/VALIDATION.md) or [Unkernel](vms/unkernel/VALIDATION.md).
+Use Backlog tasks (`backlog task list`) for acceptance criteria and status, the [plan](plan.md) for the objective and shared checklist, and the performing task's implementation notes for recorded evidence.
+Record each run as dated implementation notes on the task that performed it.
 Maintainer tooling lives in `tests/` and `tools/`; see [maintainer tools](#maintainer-tools) for the by-hand editor probe and the host memory sampler.
 
 The standard image and its runtime `lab-install-extensions` path are retired.
@@ -77,7 +77,7 @@ The runner saves the interactive SSH transcripts alongside the overlay.
 The [Test VM images](.github/workflows/ci.yml) workflow runs from the tagged source when a GitHub release is published.
 Use **Run workflow** to build downloadable candidates from a branch or tag before release.
 The workflow selects a native package on each runner.
-[Runner evidence](vms/qemu/VALIDATION.md#github-actions-build-on-2026-12-05-moscow)
+Runner evidence is recorded in TASK-8.4 implementation notes in Backlog.
 
 - On `ubuntu-24.04`, the [KVM runner check](tests/runner-kvm.sh) checks the device, logs the Nix version and runs a fresh KVM derivation.
   The job then builds `qemu-image` using the pinned Nixpkgs `make-disk-image.nix`.
@@ -154,7 +154,8 @@ Use the downloaded disk as the read-only base for a fresh overlay and NoCloud se
 On x86-64, use `"$(realpath "$image_dir/qemu-x86_64.qcow2")"` as the backing file in the boot instructions.
 On a throttled link, `gh run download` can be slow because it fetches the archive over one connection.
 The signed blob URL behind the artifact API supports byte ranges, so parallel ranged requests are a fallback.
-[Download evidence](vms/qemu/VALIDATION.md#release-artifact-download-on-2026-12-05-moscow) [Local QEMU boot instructions](vms/qemu/README.md#verify-seed-and-boot)
+Download evidence is recorded in TASK-8.4 implementation notes in Backlog.
+[Local QEMU boot instructions](vms/qemu/README.md#verify-seed-and-boot)
 
 ## Build and boot the ARM64 QEMU image
 
@@ -174,7 +175,7 @@ The signed blob URL behind the artifact API supports byte ranges, so parallel ra
    Run the [shared acceptance test](plan.md#shared-acceptance-test) on the physical Mac and x86-64 Linux, keeping the candidate hashes with the results.
    The observability workload in this checkout can exercise Docker, native Python and OpenObserve before course Git URLs are ready.
    Record student-account cloning of the assigned repos as pending until those URLs are available.
-   Save test logs under `.scratch/` and summarize results in [QEMU validation](vms/qemu/VALIDATION.md) and [progress](progress.md).
+   Save test logs under `.scratch/` and summarize results in the performing Backlog task's implementation notes.
 
 ## Repeat the QEMU exercise checks
 
@@ -182,11 +183,11 @@ Use a fresh [QEMU clone](vms/qemu/README.md#verify-seed-and-boot) from the curre
 Run the [Python hover probe](#python-hover) or the full desktop check on the cloned exercise.
 Require a fresh `passed: true` report with a psycopg definition in the checkout's `.venv` and completion including `AsyncClient`.
 Check both checkouts and their data after reboot, then power off and check the overlay.
-[Clone-first evidence](vms/qemu/VALIDATION.md#clone-first-classroom-image-on-2026-12-01-moscow)
+Clone-first evidence is recorded in TASK-11 implementation notes in Backlog.
 
 On a fresh compressed clone, check the first `record.created` event after cold Compose startup.
 Time guest shutdown with the stack still running and keep the serial log through the student user manager's stop deadline.
-[Compressed image evidence](vms/qemu/VALIDATION.md#compressed-flake-image)
+Compressed-image evidence is recorded in TASK-7 implementation notes in Backlog.
 
 On another supported host network, record default resolver access to Git, the registries, the Python package index and the Nix cache.
 If DNS fails, save the failing check and repeat with the temporary IPv4 relay.
@@ -244,7 +245,7 @@ Run one isolated window at a time.
 Collect timestamped renderer, extension-host and Pylance logs alongside a pinned SSH heartbeat.
 Check HTTP through each reported port forward and require fresh passing language and [hover reports](#python-hover) with Python and Pylance enabled.
 After each trial, verify the launcher's instance path, interrupt it once and check for `clean: true` and release of `running.lock`.
-Compare with the recorded [timeout timeline](vms/unkernel/VALIDATION.md#timeout-timeline-reviewed-on-2026-12-02-moscow).
+Compare with the timeout timeline recorded in TASK-11 implementation notes in Backlog.
 
 ## Maintainer tools
 
