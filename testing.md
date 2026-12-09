@@ -1,6 +1,6 @@
 # Course VM checks
 
-Use the [plan](plan.md) for acceptance criteria and [progress](progress.md) for recorded evidence.
+Use Backlog tasks (`backlog task list`) for acceptance criteria and status, the [plan](plan.md) for the objective and shared checklist, and [progress](progress.md) for recorded evidence.
 Record each run in the target validation log: [QEMU](vms/qemu/VALIDATION.md) or [Unkernel](vms/unkernel/VALIDATION.md).
 Maintainer tooling lives in `tests/` and `tools/`; see [maintainer tools](#maintainer-tools) for the by-hand editor probe and the host memory sampler.
 

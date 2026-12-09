@@ -50,12 +50,12 @@ Optional lab readings: [observability example lab](fixtures/lab-observability/RE
 
 ## I'm course staff: maintain this repository
 
-| Document                    | Purpose                                             |
-| --------------------------- | --------------------------------------------------- |
-| [Course VMs](vms/README.md) | Guest images, SSH access, configuration and rebuild |
-| [Checks](testing.md)        | How to reproduce every automated and by-hand check  |
-| [Plan](plan.md)             | Remaining work with acceptance criteria             |
-| [Status](progress.md)       | Current status and links to validation evidence     |
+| Document                    | Purpose                                                           |
+| --------------------------- | ----------------------------------------------------------------- |
+| [Course VMs](vms/README.md) | Guest images, SSH access, configuration and rebuild               |
+| [Checks](testing.md)        | How to reproduce every automated and by-hand check                |
+| [Plan](plan.md)             | Objective, shared acceptance checklist and index to Backlog tasks |
+| [Status](progress.md)       | Current status and links to validation evidence                   |
 
 - The examples under [fixtures/](fixtures/) are maintainer copies.
   Students clone the published exercise repositories instead.
@@ -70,4 +70,4 @@ If you need to inspect what you received, or to provision a guest yourself:
 
 - [Department handover and reference](vms/department.md) summarizes what is handed over, the assumed platform, and the shared NixOS student profile as reference.
 - [Hyper-V guest](vms/hyperv/README.md) is the maintainer procedure that installs the course guest on department Hyper-V with nixos-anywhere, before handover.
-- [Department pilot](plan.md#department-pilot) lists the checks that maintainers and IT agree on before rollout.
+- [Department pilot](plan.md#department-pilot) indexes the pilot tasks that maintainers and IT agree on before rollout.

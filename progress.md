@@ -1,7 +1,7 @@
 # Course lab status
 
 Updated 2026-12-09 Moscow.
-See the [remaining work](plan.md) and [testing runbook](testing.md).
+See the [remaining work](plan.md), its tracked tasks in Backlog (`backlog task list --status "To Do" --plain`), and the [testing runbook](testing.md).
 
 On 2026-12-09 Moscow, markdownlint was removed from the guest preload (four Python extensions remain) and from maintainer linting, which is ESLint-only on the host.
 The desktop probe no longer checks Markdown lint.

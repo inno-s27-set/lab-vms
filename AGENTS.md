@@ -6,7 +6,7 @@ Guidance for AI coding agents in this checkout.
 
 The course targets local x86-64 QEMU/KVM, local ARM64 Unkernel, and department-provided VMs.
 Assume at least four host CPU threads and configure four vCPUs per guest.
-Read [plan.md](plan.md), the current status in [progress.md](progress.md), and the relevant maintainer instructions before working on a target.
+Read [plan.md](plan.md) for the objective and shared checklist, the current status in [progress.md](progress.md), the tracked tasks in Backlog (`backlog task list`), and the relevant maintainer instructions before working on a target.
 Inspect the source before claiming behavior.
 
 Use the [QEMU/KVM instructions](vms/qemu/README.md) for the QEMU image.
@@ -23,8 +23,9 @@ It has no remote.
 
 | Path            | Role                                                                                                                                                |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `plan.md`       | Remaining work only, with open acceptance criteria and gates                                                                                        |
+| `plan.md`       | Objective, shared acceptance checklist and index to remaining-work tasks tracked in Backlog                                                         |
 | `progress.md`   | Current status and links to validation evidence                                                                                                     |
+| `backlog/`      | Remaining-work tasks and milestone m-0, managed only through the `backlog` CLI                                                                      |
 | `testing.md`    | How to reproduce the checks and qualify the CI runners                                                                                              |
 | `tests/`        | Reproducible VM, CI, workload and editor checks, including the `editor-probe/` extension                                                            |
 | `tools/`        | Maintainer measurements that are not pass/fail checks                                                                                               |
@@ -96,11 +97,12 @@ Forward SSH on host loopback, clone each exercise inside the VM, and open its ch
 
 ## Evidence and documentation
 
-- Keep `plan.md` forward-looking: when work lands, remove it from the remaining list and record the outcome in `progress.md` and, when it is acceptance evidence, in the target's `VALIDATION.md`.
+- Keep remaining work in Backlog: when work lands, check the task's acceptance criteria, write its final summary linking the evidence, and record the outcome in `progress.md` and, when it is acceptance evidence, in the target's `VALIDATION.md`.
+  Keep `plan.md` to the objective, shared checklist and task index, and preserve its section headings for existing links.
 - Record measurements with date, conditions, and units.
   Distinguish launcher Node RSS from total host memory, and launcher readiness from editor/service readiness.
 - Keep student instructions limited to validated steps.
-  Record pending editor, 8 GB, and Windows/macOS work in target validation and `progress.md`.
+  Record pending editor, 8 GB, and Windows/macOS work in target validation, `progress.md` and an open Backlog task.
 - Separate documents by preparer and handover stage: maintainer docs describe preparing, provisioning per-instance access, validating and handing images over to students and IT; student docs cover validated use, in-guest rebuild, and fork-and-Actions image customization; IT receives a handover/reference, not task instructions.
   A student's fork-built image is booted locally; a department VM's template stays maintainer/IT-controlled.
 - `testing.md` documents the maintainer tools.
