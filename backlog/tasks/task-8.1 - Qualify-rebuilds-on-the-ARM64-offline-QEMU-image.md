@@ -4,7 +4,7 @@ title: Qualify rebuilds on the ARM64 offline QEMU image
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:09'
+updated_date: '2026-12-09 23:14'
 labels:
   - apple-silicon
   - qemu
@@ -20,7 +20,7 @@ ordinal: 15000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Rebuild checks on the offline recipe remain pending (progress.md). If the offline image cannot qualify, the plan fallback is a KVM-capable self-hosted ARM64 Linux runner.
+Rebuild checks on the offline recipe remain pending (see implementation notes). If the offline image cannot qualify, the plan fallback is a KVM-capable self-hosted ARM64 Linux runner.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

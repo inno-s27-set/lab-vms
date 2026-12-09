@@ -35,7 +35,7 @@ node "$suite/launch/launcher.mjs" --instance "$suite/instance"
 Connect with `ssh -F "$suite/instance/ssh_config" unkernel-lab`.
 In desktop VS Code set `remote.SSH.configFile` to the absolute path of the generated SSH config and connect to `unkernel-lab`.
 Before cloning, check ARM64, CPUs `0-3`, the empty student workspace, healthy system services, and the Docker/BuildKit crun path.
-Then run the [shared acceptance test](../../plan.md#shared-acceptance-test).
+Then run the [shared acceptance test](../../testing.md#shared-acceptance-test).
 The hosted clone-first image booted on x86-64 Linux and passed the desktop Remote-SSH edit and terminal probe (evidence in TASK-5.3 implementation notes).
 
 The clone-first image enables flakes, seeds a [NixOS configuration repository](../README.md#change-the-nixos-configuration) in the persistent student home, and grants the `student` account sudo inside its dedicated VM.

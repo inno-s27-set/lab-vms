@@ -4,7 +4,7 @@ title: Run hosted Unkernel ARM64 CI editor job
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:10'
+updated_date: '2026-12-09 23:14'
 labels:
   - ci
   - unkernel
@@ -12,7 +12,7 @@ milestone: m-1
 dependencies: []
 references:
   - testing.md#run-the-unkernel-ci-editor-check
-  - vms/unkernel/VALIDATION.md
+  - testing.md#repeat-the-arm64-editor-diagnostics
 parent_task_id: TASK-3
 ordinal: 5000
 ---
@@ -20,7 +20,7 @@ ordinal: 5000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Local Unkernel trials reached Python/Pylance late and the first hover timed out (progress.md, 2026-12-07); the hosted job is the open gate. The runner now verifies clean shutdown even when a check fails.
+Local Unkernel trials reached Python/Pylance late and the first hover timed out (see implementation notes, 2026-12-07); the hosted job is the open gate. The runner now verifies clean shutdown even when a check fails.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

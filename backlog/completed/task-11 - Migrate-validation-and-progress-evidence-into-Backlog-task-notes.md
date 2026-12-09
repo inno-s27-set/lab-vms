@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@lead'
 created_date: '2026-12-09 22:56'
-updated_date: '2026-12-09 23:12'
+updated_date: '2026-12-09 23:15'
 labels:
   - docs
 milestone: m-0
@@ -82,7 +82,7 @@ The mouse tooltip displayed all three signatures.
 A second isolated profile with a Python-specific `editor.hover.enabled` value of `off` produced `passed: false` and reported the disabled setting.
 The exercise source remained clean, both systemd managers had zero failed units, and the overlay passed `qemu-img check` after poweroff.
 Reports and screenshots are in `.scratch/qemu-hover.7mDqy5/`.
-[Hover check](../../testing.md#python-hover)
+Hover check
 
 ### Migrated evidence: Guest flake on 2026-12-02 Moscow — supports orphan history; source-reproduction baseline
 
@@ -126,7 +126,7 @@ The VS Code 1.148.0 preload derivation built with all five pinned extensions.
 
 Both images were later realized, checked with `qemu-img check` and booted on fresh overlays in the section above.
 Their links and build logs are under `.scratch/shared-nixpkgs/`.
-[Rebuild guide](../../vms/README.md#verify-guest-rebuilds)
+Rebuild guide
 
 ### Migrated evidence: Student rebuild configuration on 2026-12-02 Moscow — supports orphan history; predecessor seeding evidence; current evidence is in TASK-5.1 notes
 
@@ -177,7 +177,7 @@ The GC root was `.scratch/classroom-image-clone-first`; it was retired on 2026-1
 The current preload-only image is under `.scratch/preload-only/`; the older standard and preloaded templates remain under `.scratch/shared-nixpkgs/` for historical evidence.
 The passing forwarding and language reports, DNS and memory diagnostics, and final overlay check are in `.scratch/course-clone-first.rIyRIq/guest/`.
 The public Git smoke logs are in `.scratch/git-clone-smoke.C81CK5/qemu/`.
-[Reproduction](../../testing.md#repeat-the-qemu-exercise-checks)
+Reproduction
 
 ### Migrated evidence: Build-time VS Code preload on 2026-12-01 Moscow — supports orphan history; superseded preload approach
 
@@ -190,7 +190,7 @@ Profile contents matched the build output, a canary survived reboot, and both ov
 The preload template used **3.79 GiB** on the host.
 Evidence is in `.scratch/classroom-baked-benchmark.6FsZx1/`.
 Retest the current four-vCPU build and the managed desktop version with fresh overlays.
-[Preload checks](../../vms/qemu/MAINTAINER.md#vs-code-server-preload)
+Preload checks
 
 ### Migrated evidence: Per-VM provisioning baseline on 2026-11-30 — supports orphan history; provisioning baseline
 
@@ -209,7 +209,7 @@ Department pilot (TASK-9)
 Source: `vms/qemu/VALIDATION.md` (retired 2026-12-10 by TASK-11). Wording preserved; link targets retargeted only.
 
 The supported workflow uses Git clones inside the guest.
-[Student file workflow](../../vms/README.md#get-the-exercise-files)
+Student file workflow
 
 On a fresh four-vCPU, 4096 MiB KVM overlay, QEMU 8.2.2 used shared memfd guest memory and a `vhost-user-fs-pci` device.
 Virtiofsd 1.14.0 served a fixture through a private Unix socket with `--readonly`.
@@ -224,7 +224,7 @@ Source: `vms/unkernel/VALIDATION.md` (retired 2026-12-10 by TASK-11). Wording pr
 
 ## Unkernel validation
 
-See the course plan (TASK-8) for the ARM64 QEMU pilot and the [testing runbook](../../testing.md#unkernel-reference) for repeating the Unkernel checks.
+See the course plan (TASK-8) for the ARM64 QEMU pilot and the testing runbook for repeating the Unkernel checks.
 
 ### Migrated evidence: Preload integration on 2026-12-02 Moscow — supports orphan history; superseded five-extension era
 
@@ -265,7 +265,7 @@ Earlier staging checks used the retained root image as a fixture and passed chec
 An earlier build attempt reached the ARM64 `check-sshd-config` derivation, which the x86-64 daemon rejected with a platform mismatch.
 Image realization, a fresh boot, rebuild and rollback, and Compose with the current image are pending.
 Verify Docker resource limit enforcement before treating the Compose budgets as enforced limits.
-[Build and staging](../../vms/unkernel/README.md#build-the-clone-first-unkernel-image)
+Build and staging
 
 ### Migrated evidence: Timeout timeline reviewed on 2026-12-02 Moscow — supports orphan history; context for TASK-3.2 AC #6; diagnostic timeline
 
@@ -285,7 +285,7 @@ The extension-host connection recovered after each timeout.
 The extension host logged an existing workspace lock on the recovered profile.
 The cause of the stalls and their behavior on a fresh clone-first image remain open.
 The Python hover provider and visible tooltip checks are pending on ARM64.
-[Next diagnostics](../../testing.md#repeat-the-arm64-editor-diagnostics)
+Next diagnostics
 
 ### Migrated evidence: Per-target status snapshot 2026-12-06 to 2026-12-08 (progress.md table) — supports orphan history; snapshot superseded by the open m-1 tasks; open-checks column duplicates them
 
@@ -295,14 +295,14 @@ Source: `progress.md` (retired 2026-12-10 by TASK-11). Wording preserved; link t
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | QEMU/KVM                  | On 2026-12-07 Moscow, the downloaded x86-64 image passed cold Compose, rebuild and rollback, and desktop Remote-SSH course checks. Public GitHub clone and fetch passed on a separate clone with a temporary Git address override after the default resolver failed. Git evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Repeat outbound Git, registry, PyPI and Nix cache access on other host networks and run the revised hosted workflow.                                                                                                                                                                                 |
 | QEMU/HVF on Apple Silicon | On 2026-12-06 Moscow, the downloaded ARM64 candidate booted in QEMU TCG on x86-64 Linux with four guest vCPUs. NoCloud student SSH, rootless Docker, and a student-home test file survived reboot. A fresh VS Code 1.148.0 desktop profile reused the preloaded server and passed the remote edit and integrated terminal probe. Boot evidence · Editor evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Verify rebuild and rollback, test a different desktop version, and run the course checks with HVF on physical Apple Silicon. Plan (TASK-8)                                                                                                                         |
-| Unkernel                  | On 2026-12-06 Moscow, the hosted clone-first ARM64 image booted with four vCPUs on x86-64 Linux and passed the desktop VS Code 1.148.0 Remote-SSH edit and terminal probe. The observability Compose retry started with zero cached images and reached both guest HTTP health endpoints in **7 min 21.103 s** with four native ARM64 images. The first PostgreSQL record and its OpenObserve event survived a clean guest restart. Editor validation · Compose timings                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Keep Unkernel as a reference during the QEMU pilot. Rebuild and rollback, Compose down/up persistence, Docker limit enforcement, editor language and forwarding checks, and laptop memory and platform checks remain open for the clone-first image. [Unkernel notes](../../testing.md#unkernel-reference) |
-| Department VMs            | On 2026-12-08 Moscow, the Hyper-V pilot guest was reinstalled at 10.93.26.233: Gen2 UEFI with Secure Boot disabled, 2 vCPU, 3.7 GiB RAM and a 60 GiB GPT disk. nixos-anywhere installed the disko GPT/ESP layout, the Hyper-V initrd modules, KVP/heartbeat and the pilot's static networking. The installed NixOS 26.11 booted twice with `eth0` at 10.93.26.233, zero failed units, student and lab-admin key access, passwordless sudo, refused root login, rootless Docker and Compose 5.7.1, and accepted a `nixos-rebuild test --flake .#hyperv-pilot`. On the same guest, the checked-in observability exercise pulled and built four images and reached healthy in **110 s**; record 1 and its OpenObserve event survived Compose down/up and a reboot. The isolated VS Code 1.148.0 Remote-SSH course probe passed in **15.5 s** with preload reuse, the remote edit, all four terminal services, Python hover/completion/definition, Markdown lint and both forwards. The smoke runner still stops at the 2-vCPU count. [Platform and provisioning](../../vms/department.md#platform) · [Hyper-V instructions](../../vms/hyperv/README.md) · Pilot checks | Raise the pilot to 4 vCPU and 4 GiB, repeat the timings, and measure concurrent first-use load. Per-VM key rotation, desktop/server/extension upgrades, the guest mount check and the student-shell check remain open.                                                                               |
+| Unkernel                  | On 2026-12-06 Moscow, the hosted clone-first ARM64 image booted with four vCPUs on x86-64 Linux and passed the desktop VS Code 1.148.0 Remote-SSH edit and terminal probe. The observability Compose retry started with zero cached images and reached both guest HTTP health endpoints in **7 min 21.103 s** with four native ARM64 images. The first PostgreSQL record and its OpenObserve event survived a clean guest restart. Editor validation · Compose timings                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Keep Unkernel as a reference during the QEMU pilot. Rebuild and rollback, Compose down/up persistence, Docker limit enforcement, editor language and forwarding checks, and laptop memory and platform checks remain open for the clone-first image. Unkernel notes |
+| Department VMs            | On 2026-12-08 Moscow, the Hyper-V pilot guest was reinstalled at 10.93.26.233: Gen2 UEFI with Secure Boot disabled, 2 vCPU, 3.7 GiB RAM and a 60 GiB GPT disk. nixos-anywhere installed the disko GPT/ESP layout, the Hyper-V initrd modules, KVP/heartbeat and the pilot's static networking. The installed NixOS 26.11 booted twice with `eth0` at 10.93.26.233, zero failed units, student and lab-admin key access, passwordless sudo, refused root login, rootless Docker and Compose 5.7.1, and accepted a `nixos-rebuild test --flake .#hyperv-pilot`. On the same guest, the checked-in observability exercise pulled and built four images and reached healthy in **110 s**; record 1 and its OpenObserve event survived Compose down/up and a reboot. The isolated VS Code 1.148.0 Remote-SSH course probe passed in **15.5 s** with preload reuse, the remote edit, all four terminal services, Python hover/completion/definition, Markdown lint and both forwards. The smoke runner still stops at the 2-vCPU count. Platform and provisioning · Hyper-V instructions · Pilot checks | Raise the pilot to 4 vCPU and 4 GiB, repeat the timings, and measure concurrent first-use load. Per-VM key rotation, desktop/server/extension upgrades, the guest mount check and the student-shell check remain open.                                                                               |
 
 ### Migrated evidence: Shared pin, packaged source, preload pins (progress.md synthesis) — supports orphan history; source-check synthesis, 2026-12-05
 
 Source: `progress.md` (retired 2026-12-10 by TASK-11). Wording preserved; link targets retargeted only.
 
-Both local image recipes share the [nixpkgs lock](../../vms/flake.lock) at `3fa8acbc070d` and set `system.stateVersion = "26.11"`.
+Both local image recipes share the nixpkgs lock at `3fa8acbc070d` and set `system.stateVersion = "26.11"`.
 The all-systems flake check passed without building the images.
 The local image recipes enable flakes and package the shared VM flake in `/etc/nixos`.
 The extension catalog is locked at `8689236c7e2d`, and the shared preload pins VS Code 1.148.0 for x86-64 and ARM64.
@@ -311,7 +311,7 @@ The preload-only QEMU image built and passed `qemu-img check` and a fresh-clone 
 The hosted ARM64 image includes the preload.
 The remote server CLI listed all five course extensions before and after the first desktop connection to the ARM64 guest in QEMU TCG.
 The course editor features still need validation on ARM64.
-[VM build flake](../../vms/README.md#build-an-image)
+VM build flake
 
 ### Migrated evidence: Image package and artifact naming (progress.md) — supports orphan history; naming as of 2026-12-05
 
@@ -331,7 +331,7 @@ The offline all-systems check also passed after moving the shared helpers into `
 Both image derivations reference the packaged source, which reproduces both checkout system derivations and picks up an edit to `configuration.nix`.
 The department's direct module imports evaluated with the locked VS Code preload.
 These were source checks with image builds disabled.
-[Rebuild source list](../../vms/rebuild/source.nix)
+Rebuild source list
 
 ### Migrated evidence: Seeded student configuration repository, source checks (progress.md) — supports orphan history; current guest evidence in TASK-5.1 notes; 2026-12-06 source checks
 
@@ -345,7 +345,7 @@ Source-check evidence is in `.scratch/nixos-config-validation.blGGQa/check.log`.
 On 2026-12-07 Moscow, the first boot of the current configuration on an x86-64 KVM clone seeded a clean, student-owned repository and recognized a newly staged NixOS module in offline flake evaluation.
 The student's commit and the observability checkout survived reboot.
 Activation from the checkout, rollback and first boot from a newly assembled image remain open.
-x86-64 guest evidence [Student workflow](../../vms/README.md#change-the-nixos-configuration) · [Rebuild check](../../vms/README.md#verify-guest-rebuilds)
+x86-64 guest evidence Student workflow · Rebuild check
 
 ### Migrated evidence: Retired Go prototype (progress.md) — supports orphan history; prototype removed; artifacts retained under .scratch/
 

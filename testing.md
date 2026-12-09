@@ -1,6 +1,6 @@
 # Course VM checks
 
-Use Backlog tasks (`backlog task list`) for acceptance criteria and status, the [plan](plan.md) for the objective and shared checklist, and the performing task's implementation notes for recorded evidence.
+Use Backlog tasks (`backlog task list`) for acceptance criteria and status, milestone m-1 for the objective, the shared checklist below for the acceptance procedure, and the performing task's implementation notes for recorded evidence.
 Record each run as dated implementation notes on the task that performed it.
 Maintainer tooling lives in `tests/` and `tools/`; see [maintainer tools](#maintainer-tools) for the by-hand editor probe and the host memory sampler.
 
@@ -30,7 +30,7 @@ Record the unmet baseline and the remaining checks separately; do not treat the 
 To check a checkout across a restart, include `--checkout observability` and save the printed boot ID and checkout commit.
 Reboot the test guest using its target instructions, then run the check again with the same `--checkout`, `--after-boot-id` set to the earlier boot ID, and `--expect-commit` set to the earlier commit. `--wait` retries transient SSH failures, including stalled attempts, and waits for a changed boot ID when requested.
 Keep any saved output under `.scratch/` and require `PASS: VM smoke checks` and a zero exit status.
-Continue with the full [shared acceptance test](plan.md#shared-acceptance-test) for the desktop editor, workload services and volumes.
+Continue with the full [shared acceptance test](#shared-acceptance-test) for the desktop editor, workload services and volumes.
 
 Add `--containers` on a dedicated guest to check Docker itself: it pulls the pinned image, requires the guest's native architecture, checks default-bridge DNS and HTTP, checks user-bridge service DNS and a published guest port, and builds an image with `RUN` and `COPY`.
 CI does not run this check because the Compose integration already builds and pulls images; the script exits at its first failed assertion and prints `PASS: guest container checks` only at the end.
@@ -71,6 +71,38 @@ The default accelerator is TCG.
 CI passes `--student-shell` for both QEMU images.
 This checks quiet remote commands, a first interactive Zsh login with Starship, Git and Nix completion, the four Zsh plugins and their Up/Down bindings, history across reconnect and reboot, and preservation of a customized `.zshrc` when tmpfiles runs again and after reboot.
 The runner saves the interactive SSH transcripts alongside the overlay.
+
+## Shared acceptance test
+
+Use this checklist for fresh clone-first guests.
+Instances of this checklist are tracked per target in Backlog (TASK-5.1 to TASK-5.4).
+Repeat the checklist on an IT-provisioned VM when the pilot starts.
+Start with the [automated SSH smoke checks](#run-the-vm-smoke-checks).
+
+1. Confirm host file sharing is disabled in the VM launch or hypervisor configuration.
+   Start a fresh VM and use `findmnt` inside the guest to verify that no host directories are mounted.
+   Verify four online vCPUs and connect through a fresh desktop VS Code Remote-SSH profile.
+   Verify an empty exercise workspace before cloning and confirm that the documented editor setup provides all four course extensions in the remote profile.
+   From the remote terminal, clone the first exercise from its course Git URL into the guest's persistent home, run its setup, and start it with `docker compose up --build -d`.
+   Verify Python completion, definition lookup and [hover](#python-hover).
+2. Forward ports 8080 and 5080 for this exercise.
+   Create a record through the app and find the matching `record.created` event in OpenObserve.
+   Run `docker compose down`, start the stack again, and verify that the record and event persist.
+   Reboot and verify SSH, the checkout, and both volumes.
+3. Clone and run a second exercise with a different published port.
+   Reach it from the same VS Code connection using the same VM image and firewall settings.
+4. Boot fresh QEMU x86-64, QEMU ARM64 and Unkernel guests on dedicated test disks.
+   At first SSH login, check that `~/nixos-config` is student-owned and has a clean baseline commit containing the packaged flake and lock.
+   As `student`, edit and stage a change, activate it with `nixos-rebuild test --elevate=sudo`, commit it and switch.
+   Reboot into the selected generation, roll back and reboot again.
+   Verify that SSH, the Git commit and exercise data remain available.
+   Repeat in the department pilot with the checkout provided by IT.
+   [Rebuild check](vms/README.md#verify-guest-rebuilds)
+
+### Verify the student shell
+
+Shell instances are tracked separately in Backlog (TASK-5.5 to TASK-5.7).
+Use the [check procedure](#boot-a-qemu-image-and-run-the-checks-automatically) for the QEMU run.
 
 ## Qualify the GitHub Actions runners
 
@@ -172,7 +204,7 @@ Download evidence is recorded in TASK-8.4 implementation notes in Backlog.
    Confirm SSH uses the student key from the seed and verify the host fingerprint from the console.
    Reboot the same instance and verify the fingerprint and guest data persist.
 3. Use a clean desktop profile to verify that the managed desktop reuses the preloaded server and sees all four extensions on first connection.
-   Run the [shared acceptance test](plan.md#shared-acceptance-test) on the physical Mac and x86-64 Linux, keeping the candidate hashes with the results.
+   Run the [shared acceptance test](#shared-acceptance-test) on the physical Mac and x86-64 Linux, keeping the candidate hashes with the results.
    The observability workload in this checkout can exercise Docker, native Python and OpenObserve before course Git URLs are ready.
    Record student-account cloning of the assigned repos as pending until those URLs are available.
    Save test logs under `.scratch/` and summarize results in the performing Backlog task's implementation notes.

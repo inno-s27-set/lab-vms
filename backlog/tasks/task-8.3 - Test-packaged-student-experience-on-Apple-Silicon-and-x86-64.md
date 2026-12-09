@@ -4,7 +4,7 @@ title: Test packaged student experience on Apple Silicon and x86-64
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:09'
+updated_date: '2026-12-09 23:13'
 labels:
   - apple-silicon
   - qemu
@@ -12,7 +12,6 @@ milestone: m-1
 dependencies: []
 references:
   - testing.md#download-and-verify-the-qemu-images
-  - vms/qemu/VALIDATION.md
 parent_task_id: TASK-8
 ordinal: 17000
 ---

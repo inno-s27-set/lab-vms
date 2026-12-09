@@ -226,10 +226,10 @@ ssh qemu-local 'docker info --format "{{json .SecurityOptions}}" && docker compo
 ```
 
 Check that Docker reports `name=rootless`.
-Then complete [the shared acceptance test](../../plan.md#shared-acceptance-test).
+Then complete [the shared acceptance test](../../testing.md#shared-acceptance-test).
 Keep the image hash and the run log with the result.
 
 ## Pilot before rolling out 200 VMs
 
 At 200 VMs, the assignments total 800 vCPUs, 800 GiB of configured guest RAM and about 4 TiB of logical disk capacity before snapshots and backups.
-Measure physical usage and concurrent first-use traffic in the [department pilot](../../plan.md#department-pilot).
+Measure physical usage and concurrent first-use traffic in the [department pilot](../../vms/department.md#platform) (TASK-9 in Backlog).

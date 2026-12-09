@@ -4,7 +4,7 @@ title: 'Shared acceptance: QEMU ARM64 on Apple Silicon (HVF)'
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:10'
+updated_date: '2026-12-09 23:13'
 labels:
   - acceptance
   - apple-silicon
@@ -13,8 +13,8 @@ milestone: m-1
 dependencies:
   - TASK-8.3
 references:
-  - plan.md#shared-acceptance-test
-  - plan.md#apple-silicon-image-and-release
+  - testing.md#shared-acceptance-test
+  - testing.md#build-and-boot-the-arm64-qemu-image
 parent_task_id: TASK-5
 ordinal: 7000
 ---

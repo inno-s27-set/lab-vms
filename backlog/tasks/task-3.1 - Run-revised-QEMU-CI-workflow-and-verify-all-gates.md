@@ -4,7 +4,7 @@ title: Run revised QEMU CI workflow and verify all gates
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:10'
+updated_date: '2026-12-09 23:13'
 labels:
   - ci
   - qemu
@@ -12,8 +12,7 @@ milestone: m-1
 dependencies: []
 references:
   - testing.md#run-the-qemu-ci-checks
-  - vms/qemu/VALIDATION.md
-  - progress.md
+  - testing.md#boot-a-qemu-image-and-run-the-checks-automatically
 parent_task_id: TASK-3
 ordinal: 4000
 ---
@@ -21,7 +20,7 @@ ordinal: 4000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Plan steps 1-3 are one workflow run, not three separate runs: both QEMU jobs must pass the preload, shell, editor, persistence and rebuild checks before either uploads its image. Local x86-64 evidence passes the preload, Compose persistence/rebuild and desktop probe pieces (progress.md, 2026-12-07); hosted results for the revised workflow are pending.
+Plan steps 1-3 are one workflow run, not three separate runs: both QEMU jobs must pass the preload, shell, editor, persistence and rebuild checks before either uploads its image. Local x86-64 evidence passes the preload, Compose persistence/rebuild and desktop probe pieces (see implementation notes, 2026-12-07); hosted results for the revised workflow are pending.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

@@ -99,5 +99,5 @@ Give the student the SSH address, port, username, trusted host fingerprint and a
 Verify that the guest can reach the course Git repositories, container registries and Python package index.
 Keep hypervisor host directory sharing disabled and verify that students can clone the course repositories inside their VMs.
 Check that `~/.vscode-server/extensions/extensions.json` lists the four course extensions and that desktop VS Code reuses the preinstalled server.
-Run the [department pilot](../plan.md#department-pilot) and the [rebuild check](README.md#verify-guest-rebuilds) on the actual platform.
+Run the [department pilot](#platform) (TASK-9 in Backlog) and the [rebuild check](README.md#verify-guest-rebuilds) on the actual platform.
 The 2026-12-08 pilot results are recorded in TASK-9.2 implementation notes in Backlog.

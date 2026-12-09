@@ -6,7 +6,7 @@ Guidance for AI coding agents in this checkout.
 
 The course targets local x86-64 QEMU/KVM, local ARM64 Unkernel, and department-provided VMs.
 Assume at least four host CPU threads and configure four vCPUs per guest.
-Read [plan.md](plan.md) for the objective and shared checklist, the tracked tasks and recorded evidence in Backlog (`backlog task list`), and the relevant maintainer instructions before working on a target.
+Read the objective in Backlog milestone m-1, the [shared acceptance checklist](testing.md#shared-acceptance-test), the tracked tasks and recorded evidence in Backlog (`backlog task list`), and the relevant maintainer instructions before working on a target.
 Inspect the source before claiming behavior.
 
 Use the [QEMU/KVM instructions](vms/qemu/README.md) for the QEMU image.
@@ -23,8 +23,7 @@ It has no remote.
 
 | Path            | Role                                                                                                                                                |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `plan.md`       | Objective, shared acceptance checklist and index to remaining-work tasks tracked in Backlog                                                         |
-| `backlog/`      | Remaining-work tasks in milestone m-1 and historical tasks in m-0, managed only through the `backlog` CLI                                           |
+| `backlog/`      | Tasks in milestone m-1, completed historical tasks in m-0, and evidence in task notes, managed only through the `backlog` CLI                       |
 | `testing.md`    | How to reproduce the checks and qualify the CI runners                                                                                              |
 | `tests/`        | Reproducible VM, CI, workload and editor checks, including the `editor-probe/` extension                                                            |
 | `tools/`        | Maintainer measurements that are not pass/fail checks                                                                                               |
@@ -97,7 +96,6 @@ Forward SSH on host loopback, clone each exercise inside the VM, and open its ch
 ## Evidence and documentation
 
 - Keep remaining work in Backlog: when work lands, check the task's acceptance criteria, record dated evidence in the task's implementation notes, and write its final summary linking that evidence.
-  Keep `plan.md` to the objective, shared checklist and task index, and preserve its section headings for existing links.
 - Record measurements with date, conditions, and units.
   Distinguish launcher Node RSS from total host memory, and launcher readiness from editor/service readiness.
 - Keep student instructions limited to validated steps.
@@ -107,7 +105,7 @@ Forward SSH on host loopback, clone each exercise inside the VM, and open its ch
 - `testing.md` documents the maintainer tools.
   Keep the installed VS Code probe extension copy in sync after editing `tests/editor-probe/`.
 - **Living docs mirror the config; dated docs do not.**
-  When a change alters packages, extensions, pins or versions, ports, shell settings, `stateVersion`, or guest counts, search the living docs (`README.md`, `vms/README.md`, `vms/department.md`, `vms/qemu/README.md`, `vms/qemu/MAINTAINER.md`, `vms/unkernel/README.md`, `testing.md`, `plan.md`) for the old name or value and update or link it in the same change.
+  When a change alters packages, extensions, pins or versions, ports, shell settings, `stateVersion`, or guest counts, search the living docs (`README.md`, `vms/README.md`, `vms/department.md`, `vms/qemu/README.md`, `vms/qemu/MAINTAINER.md`, `vms/unkernel/README.md`, `testing.md`) for the old name or value and update or link it in the same change.
   Verify values against the source module (for example `vms/student.nix`, `vms/student-shell.nix`, `vms/vscode/extensions.nix`, `vms/vscode/preload.nix`), not against another document.
   Dated Backlog implementation notes and final summaries are historical evidence: do not rewrite them to match a newer config; append a new dated note instead.
 - **Inventories are lists, not prose enumerations.**

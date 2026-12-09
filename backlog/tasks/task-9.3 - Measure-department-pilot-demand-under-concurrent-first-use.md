@@ -4,14 +4,14 @@ title: Measure department pilot demand under concurrent first use
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:10'
+updated_date: '2026-12-09 23:14'
 labels:
   - department
 milestone: m-1
 dependencies:
   - TASK-9.2
 references:
-  - vms/hyperv/VALIDATION.md#compose-and-remote-ssh-on-2026-12-08-moscow
+  - vms/hyperv/README.md
 parent_task_id: TASK-9
 ordinal: 22000
 ---
@@ -19,7 +19,7 @@ ordinal: 22000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-A single-student pilot run took 110 s cold and the editor probe 15.5 s at below-baseline spec (progress.md, 2026-12-08). Concurrent first-use demand at the raised baseline and managed-desktop upgrades are unmeasured.
+A single-student pilot run took 110 s cold and the editor probe 15.5 s at below-baseline spec (see TASK-9.2 implementation notes, 2026-12-08). Concurrent first-use demand at the raised baseline and managed-desktop upgrades are unmeasured.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

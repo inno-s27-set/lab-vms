@@ -4,7 +4,7 @@ title: Verify student shell on department pilot VM
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:10'
+updated_date: '2026-12-09 23:13'
 labels:
   - shell
   - department
@@ -12,8 +12,8 @@ milestone: m-1
 dependencies:
   - TASK-9.2
 references:
-  - plan.md#verify-the-student-shell
-  - vms/hyperv/VALIDATION.md
+  - testing.md#verify-the-student-shell
+  - vms/department.md#platform
 parent_task_id: TASK-5
 ordinal: 12000
 ---

@@ -4,7 +4,7 @@ title: 'Verify department pilot baseline, SSH identity and outbound access'
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:10'
+updated_date: '2026-12-09 23:14'
 labels:
   - department
 milestone: m-1
@@ -18,7 +18,7 @@ ordinal: 21000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-The pilot guest reports 2 vCPU and 3.7 GiB, so the baseline must be raised before timing any workload. Per-VM key rotation, peer/password rejection, the guest mount check and outbound access on the department platform remain open (progress.md).
+The pilot guest reports 2 vCPU and 3.7 GiB, so the baseline must be raised before timing any workload. Per-VM key rotation, peer/password rejection, the guest mount check and outbound access on the department platform remain open (see implementation notes).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
