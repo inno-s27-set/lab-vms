@@ -4,9 +4,10 @@ title: Apple Silicon image and release
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
+updated_date: '2026-12-09 23:03'
 labels:
   - apple-silicon
-milestone: m-0
+milestone: m-1
 dependencies: []
 references:
   - plan.md#apple-silicon-image-and-release

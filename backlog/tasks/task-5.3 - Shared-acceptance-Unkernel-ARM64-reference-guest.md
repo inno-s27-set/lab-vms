@@ -4,10 +4,11 @@ title: 'Shared acceptance: Unkernel ARM64 reference guest'
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
+updated_date: '2026-12-09 23:03'
 labels:
   - acceptance
   - unkernel
-milestone: m-0
+milestone: m-1
 dependencies: []
 references:
   - plan.md#shared-acceptance-test

@@ -1,6 +1,6 @@
 ---
 id: m-0
-title: "Student-ready lab VMs on three targets"
+title: "Course lab plan, progress and validation history"
 ---
 
 ## Description

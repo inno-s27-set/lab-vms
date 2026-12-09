@@ -4,10 +4,11 @@ title: Retire Unkernel after ARM64 replacement validates
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
+updated_date: '2026-12-09 23:03'
 labels:
   - unkernel
   - apple-silicon
-milestone: m-0
+milestone: m-1
 dependencies:
   - TASK-8.3
 references:

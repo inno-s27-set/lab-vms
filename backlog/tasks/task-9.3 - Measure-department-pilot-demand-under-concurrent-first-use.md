@@ -4,9 +4,10 @@ title: Measure department pilot demand under concurrent first use
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
+updated_date: '2026-12-09 23:03'
 labels:
   - department
-milestone: m-0
+milestone: m-1
 dependencies:
   - TASK-9.2
 references:

@@ -4,9 +4,10 @@ title: 'Spike: seed VS Code profile from store copy and test doc pruning'
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
+updated_date: '2026-12-09 23:03'
 labels:
   - qemu
-milestone: m-0
+milestone: m-1
 dependencies: []
 references:
   - vms/qemu/VALIDATION.md#qcow2-compression-trial-on-2026-12-03-moscow

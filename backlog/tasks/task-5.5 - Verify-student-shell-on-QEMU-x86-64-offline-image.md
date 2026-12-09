@@ -4,10 +4,11 @@ title: Verify student shell on QEMU x86-64 offline image
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
+updated_date: '2026-12-09 23:03'
 labels:
   - shell
   - qemu
-milestone: m-0
+milestone: m-1
 dependencies: []
 references:
   - plan.md#verify-the-student-shell

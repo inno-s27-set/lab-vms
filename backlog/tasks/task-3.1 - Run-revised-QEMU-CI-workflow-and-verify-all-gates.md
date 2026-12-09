@@ -4,10 +4,11 @@ title: Run revised QEMU CI workflow and verify all gates
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
+updated_date: '2026-12-09 23:03'
 labels:
   - ci
   - qemu
-milestone: m-0
+milestone: m-1
 dependencies: []
 references:
   - testing.md#run-the-qemu-ci-checks

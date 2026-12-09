@@ -4,10 +4,11 @@ title: Verify first-connection editor setup on Apple Silicon
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
+updated_date: '2026-12-09 23:03'
 labels:
   - apple-silicon
   - vscode
-milestone: m-0
+milestone: m-1
 dependencies: []
 references:
   - vms/qemu/MAINTAINER.md#vs-code-server-preload
