@@ -8,14 +8,14 @@ checkout=$4
 expected_commit=$5
 
 fail() {
-    printf 'FAIL: %s\n' "$*" >&2
-    exit 1
+  printf 'FAIL: %s\n' "$*" >&2
+  exit 1
 }
 
 boot_id=$(cat /proc/sys/kernel/random/boot_id) || fail 'could not read the boot ID'
 if [ "$boot_id" = "$previous_boot_id" ]; then
-    printf 'FAIL: guest is still on boot %s\n' "$boot_id" >&2
-    exit 75 # Let the host runner wait for the new boot.
+  printf 'FAIL: guest is still on boot %s\n' "$boot_id" >&2
+  exit 75 # Let the host runner wait for the new boot.
 fi
 printf 'Boot ID: %s\n' "$boot_id"
 
@@ -47,28 +47,28 @@ git --version || fail 'Git is unavailable'
 python3 --version || fail 'Python is unavailable'
 uv --version || fail 'uv is unavailable'
 docker_info=$(docker info --format '{{println .DefaultRuntime}}{{range .SecurityOptions}}{{println .}}{{end}}') ||
-    fail 'the student account could not query Docker'
+  fail 'the student account could not query Docker'
 if [ "$target" = unkernel ]; then
-    runtime=$(printf '%s\n' "$docker_info" | head -n 1)
-    [ "$runtime" = lab-crun ] || fail "expected Docker default runtime lab-crun, got $runtime"
-    printf '%s\n' 'Docker: lab-crun default runtime'
+  runtime=$(printf '%s\n' "$docker_info" | head -n 1)
+  [ "$runtime" = lab-crun ] || fail "expected Docker default runtime lab-crun, got $runtime"
+  printf '%s\n' 'Docker: lab-crun default runtime'
 else
-    printf '%s\n' "$docker_info" | grep -qx 'name=rootless' || fail 'Docker did not report rootless mode'
-    printf '%s\n' 'Docker: rootless'
+  printf '%s\n' "$docker_info" | grep -qx 'name=rootless' || fail 'Docker did not report rootless mode'
+  printf '%s\n' 'Docker: rootless'
 fi
 docker compose version || fail 'Docker Compose is unavailable'
 
 if [ -n "$checkout" ]; then
-    cd "$HOME" || fail 'could not enter the student home'
-    # The path prefix is empty at the root of a worktree.
-    worktree=$(git -C "$checkout" rev-parse --is-inside-work-tree --show-prefix) ||
-        fail "could not inspect checkout $checkout"
-    [ "$worktree" = true ] || fail "expected the root of a Git checkout at $checkout"
-    commit=$(git -C "$checkout" rev-parse --verify 'HEAD^{commit}') || fail "could not read HEAD in $checkout"
-    printf 'Checkout commit: %s\n' "$commit"
-    if [ -n "$expected_commit" ] && [ "$expected_commit" != "$commit" ]; then
-        fail "expected checkout commit $expected_commit, got $commit"
-    fi
+  cd "$HOME" || fail 'could not enter the student home'
+  # The path prefix is empty at the root of a worktree.
+  worktree=$(git -C "$checkout" rev-parse --is-inside-work-tree --show-prefix) ||
+    fail "could not inspect checkout $checkout"
+  [ "$worktree" = true ] || fail "expected the root of a Git checkout at $checkout"
+  commit=$(git -C "$checkout" rev-parse --verify 'HEAD^{commit}') || fail "could not read HEAD in $checkout"
+  printf 'Checkout commit: %s\n' "$commit"
+  if [ -n "$expected_commit" ] && [ "$expected_commit" != "$commit" ]; then
+    fail "expected checkout commit $expected_commit, got $commit"
+  fi
 fi
 
 printf '%s\n' 'PASS: VM smoke checks'

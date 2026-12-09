@@ -8,7 +8,7 @@ if [ ! -d /home/student ]; then
   install -d -o student -g students -m 0750 /home/student
 fi
 umask 077
-printf '%s\n' "$key" > /data/lab/authorized_keys/student.tmp
+printf '%s\n' "$key" >/data/lab/authorized_keys/student.tmp
 chmod 0644 /data/lab/authorized_keys/student.tmp
 mv /data/lab/authorized_keys/student.tmp /data/lab/authorized_keys/student
 cat /data/lab/ssh/ssh_host_ed25519_key.pub

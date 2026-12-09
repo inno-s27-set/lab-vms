@@ -27,15 +27,33 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", help="SSH alias or user@host")
     parser.add_argument("-F", "--ssh-config", type=Path, help="OpenSSH config file")
-    parser.add_argument("--target", choices=("qemu", "unkernel", "department"), required=True)
-    parser.add_argument("--arch", choices=("x86_64", "aarch64"), help="expected guest architecture")
-    parser.add_argument("--wait", type=int, default=0, metavar="SECONDS",
-                        help="retry a boot in progress for up to this many seconds")
-    parser.add_argument("--after-boot-id", help="require a boot ID different from this one")
-    parser.add_argument("--checkout", help="guest Git checkout, absolute or relative to its home")
-    parser.add_argument("--expect-commit", help="require this full Git commit ID in --checkout")
-    parser.add_argument("--containers", action="store_true",
-                        help="also check Docker pulls, bridges, published ports and builds")
+    parser.add_argument(
+        "--target", choices=("qemu", "unkernel", "department"), required=True
+    )
+    parser.add_argument(
+        "--arch", choices=("x86_64", "aarch64"), help="expected guest architecture"
+    )
+    parser.add_argument(
+        "--wait",
+        type=int,
+        default=0,
+        metavar="SECONDS",
+        help="retry a boot in progress for up to this many seconds",
+    )
+    parser.add_argument(
+        "--after-boot-id", help="require a boot ID different from this one"
+    )
+    parser.add_argument(
+        "--checkout", help="guest Git checkout, absolute or relative to its home"
+    )
+    parser.add_argument(
+        "--expect-commit", help="require this full Git commit ID in --checkout"
+    )
+    parser.add_argument(
+        "--containers",
+        action="store_true",
+        help="also check Docker pulls, bridges, published ports and builds",
+    )
     args = parser.parse_args()
 
     if args.target == "unkernel":
@@ -59,23 +77,37 @@ def main():
             parser.error("--expect-commit must be a full lowercase Git commit ID")
 
     ssh = [
-        "ssh", "-T", "-S", "none",
-        "-o", "BatchMode=yes",
-        "-o", "StrictHostKeyChecking=yes",
-        "-o", "ClearAllForwardings=yes",
-        "-o", "ConnectTimeout=5",
+        "ssh",
+        "-T",
+        "-S",
+        "none",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "StrictHostKeyChecking=yes",
+        "-o",
+        "ClearAllForwardings=yes",
+        "-o",
+        "ConnectTimeout=5",
     ]
     if args.ssh_config is not None:
         ssh.extend(("-F", str(args.ssh_config)))
 
     def remote(script, *arguments, shell="sh", timeout=30):
         invocation = [
-            *ssh, "--", args.destination,
+            *ssh,
+            "--",
+            args.destination,
             shlex.join([shell, "-s", "--", *arguments]),
         ]
         return subprocess.run(
-            invocation, input=script, capture_output=True, encoding="utf-8",
-            errors="replace", env={**os.environ, "LC_ALL": "C"}, timeout=timeout,
+            invocation,
+            input=script,
+            capture_output=True,
+            encoding="utf-8",
+            errors="replace",
+            env={**os.environ, "LC_ALL": "C"},
+            timeout=timeout,
         )
 
     try:
@@ -84,15 +116,25 @@ def main():
         while True:
             try:
                 result = remote(
-                    script, args.target, args.arch, args.after_boot_id or "",
-                    args.checkout or "", args.expect_commit or "",
+                    script,
+                    args.target,
+                    args.arch,
+                    args.after_boot_id or "",
+                    args.checkout or "",
+                    args.expect_commit or "",
                 )
             except subprocess.TimeoutExpired:
                 result = None
 
-            retry = result is None or result.returncode == UNCHANGED_BOOT or (
-                result.returncode == 255
-                and any(error in result.stderr.lower() for error in TRANSIENT_SSH_ERRORS)
+            retry = (
+                result is None
+                or result.returncode == UNCHANGED_BOOT
+                or (
+                    result.returncode == 255
+                    and any(
+                        error in result.stderr.lower() for error in TRANSIENT_SSH_ERRORS
+                    )
+                )
             )
             remaining = deadline - time.monotonic()
             if not retry or remaining <= 0:
@@ -108,7 +150,9 @@ def main():
     sys.stdout.write(result.stdout)
     sys.stderr.write(result.stderr)
     if result.returncode:
-        print(f"FAIL: smoke check exited with status {result.returncode}", file=sys.stderr)
+        print(
+            f"FAIL: smoke check exited with status {result.returncode}", file=sys.stderr
+        )
         return 1
     if result.stdout.splitlines()[-1:] != ["PASS: VM smoke checks"]:
         print("FAIL: guest did not report completed smoke checks", file=sys.stderr)
@@ -123,16 +167,22 @@ def check_containers(remote, arch):
     try:
         result = remote(script, arch, shell="bash", timeout=600)
     except subprocess.TimeoutExpired:
-        print("FAIL: guest container checks timed out after 600 seconds", file=sys.stderr)
+        print(
+            "FAIL: guest container checks timed out after 600 seconds", file=sys.stderr
+        )
         return 1
     sys.stdout.write(result.stdout)
     sys.stderr.write(result.stderr)
     if result.returncode:
-        print(f"FAIL: guest container checks exited with status {result.returncode}",
-              file=sys.stderr)
+        print(
+            f"FAIL: guest container checks exited with status {result.returncode}",
+            file=sys.stderr,
+        )
         return 1
     if result.stdout.splitlines()[-1:] != ["PASS: guest container checks"]:
-        print("FAIL: the guest did not report completed container checks", file=sys.stderr)
+        print(
+            "FAIL: the guest did not report completed container checks", file=sys.stderr
+        )
         return 1
     return 0
 

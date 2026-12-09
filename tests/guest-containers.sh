@@ -32,8 +32,8 @@ docker run -d --name "$name" --network "$network" --network-alias smoke-server \
 docker run --rm --network "$network" "$image" wget -T 30 -qO- http://smoke-server:8080 | grep -x bridge-ok
 curl --fail --max-time 30 "http://127.0.0.1:$port" | grep -x bridge-ok
 printf '%s\n' 'SMOKE image build with RUN and COPY'
-printf 'FROM %s\nRUN uname -m > /built-arch\nCOPY marker /marker\nCMD ["cat", "/marker"]\n' "$image" > "$context/Dockerfile"
-printf 'build-ok\n' > "$context/marker"
+printf 'FROM %s\nRUN uname -m > /built-arch\nCOPY marker /marker\nCMD ["cat", "/marker"]\n' "$image" >"$context/Dockerfile"
+printf 'build-ok\n' >"$context/marker"
 docker build -t "$tag" "$context"
 docker run --rm "$tag" | grep -x build-ok
 docker run --rm "$tag" cat /built-arch | grep -x "$expected_arch"

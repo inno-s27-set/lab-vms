@@ -14,7 +14,8 @@ if [[ ! -c /dev/kvm ]]; then
 fi
 stat /dev/kvm
 
-nix build --impure --no-write-lock-file --no-link -L --builders '' --expr "$(cat <<'NIX'
+nix build --impure --no-write-lock-file --no-link -L --builders '' --expr "$(
+  cat <<'NIX'
   let
     flake = builtins.getFlake ("path:" + toString ./vms);
     pkgs = flake.inputs.nixpkgs.legacyPackages.${builtins.currentSystem};

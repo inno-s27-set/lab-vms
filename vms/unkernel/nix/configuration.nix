@@ -149,7 +149,12 @@ in
   systemd.services.register-nix-paths = {
     description = "Register lab image store paths";
     wantedBy = [ "sysinit.target" ];
-    before = [ "sysinit.target" "shutdown.target" "nix-daemon.socket" "nix-daemon.service" ];
+    before = [
+      "sysinit.target"
+      "shutdown.target"
+      "nix-daemon.socket"
+      "nix-daemon.service"
+    ];
     after = [ "local-fs.target" ];
     conflicts = [ "shutdown.target" ];
     unitConfig.DefaultDependencies = false;
@@ -164,15 +169,20 @@ in
         ${pkgs.coreutils}/bin/cp /usr/lib/kw-image /nix/var/nix/.lab-registered
       fi
       ${pkgs.coreutils}/bin/mkdir -p /nix/var/nix/profiles
-      ${if config.lab.bootFromSystemProfile then ''
-        # The image init references the original closure for fallback boots.
-        ${pkgs.coreutils}/bin/mkdir -p /nix/var/nix/gcroots
-        ${pkgs.coreutils}/bin/ln -sfn "$(${pkgs.coreutils}/bin/readlink /sbin/init)" /nix/var/nix/gcroots/lab-image
-        if [ ! -x /nix/var/nix/profiles/system/init ]; then
-          ${config.nix.package}/bin/nix-env --profile /nix/var/nix/profiles/system \
-            --set "/nix/store/$(${pkgs.coreutils}/bin/cat /usr/lib/kw-image)"
-        fi
-      '' else "${pkgs.coreutils}/bin/ln -sfn /run/current-system /nix/var/nix/profiles/system"}
+      ${
+        if config.lab.bootFromSystemProfile then
+          ''
+            # The image init references the original closure for fallback boots.
+            ${pkgs.coreutils}/bin/mkdir -p /nix/var/nix/gcroots
+            ${pkgs.coreutils}/bin/ln -sfn "$(${pkgs.coreutils}/bin/readlink /sbin/init)" /nix/var/nix/gcroots/lab-image
+            if [ ! -x /nix/var/nix/profiles/system/init ]; then
+              ${config.nix.package}/bin/nix-env --profile /nix/var/nix/profiles/system \
+                --set "/nix/store/$(${pkgs.coreutils}/bin/cat /usr/lib/kw-image)"
+            fi
+          ''
+        else
+          "${pkgs.coreutils}/bin/ln -sfn /run/current-system /nix/var/nix/profiles/system"
+      }
     '';
   };
   virtualisation.docker = {

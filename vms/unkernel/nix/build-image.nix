@@ -26,7 +26,8 @@ let
       ln -s ${system.config.system.build.labInit} ./files/sbin/init
       printf 'nixoslab\n' > ./files/usr/lib/kw-distro
       printf '%s\n' '${builtins.baseNameOf system.config.system.build.toplevel}' > ./files/usr/lib/kw-image
-    '' + system.pkgs.lib.optionalString (configurationFiles != null) ''
+    ''
+    + system.pkgs.lib.optionalString (configurationFiles != null) ''
       mkdir -p ./files/etc/nixos
       cp -r --no-preserve=mode ${configurationFiles}/. ./files/etc/nixos/
     '';

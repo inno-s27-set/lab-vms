@@ -40,7 +40,9 @@ def main() -> None:
                 launcher, b"[[2222, 22], [8080, 80], [5080, 5080]]", b"[[2222, 22]]"
             )
             launcher = replace_once(
-                launcher, b"JSON.stringify(state)", b"JSON.stringify({publicKey: state.publicKey})"
+                launcher,
+                b"JSON.stringify(state)",
+                b"JSON.stringify({publicKey: state.publicKey})",
             )
             launcher = replace_once(
                 launcher,
@@ -78,7 +80,9 @@ def main() -> None:
                 output.symlink_to(root_image)
                 manifest[name] = image_digest
             elif Path(name).parts[0] in {"assets", "test"} or name in {
-                "lib.mjs", "package.json", "package-lock.json",
+                "lib.mjs",
+                "package.json",
+                "package-lock.json",
             }:
                 output.parent.mkdir(parents=True, exist_ok=True)
                 output.symlink_to(source / name)

@@ -22,21 +22,33 @@ for path in (agent, agent / "extensions", registry, bootstrap, server, node):
         sys.exit(f"Preload path is not writable by the student: {path}")
 
 product = json.loads((server / "product.json").read_text())
-if (product["commit"], product["version"], product["quality"]) != (commit, version, "stable"):
+if (product["commit"], product["version"], product["quality"]) != (
+    commit,
+    version,
+    "stable",
+):
     sys.exit("Preloaded VS Code Server product metadata differs from the pin")
-if subprocess.check_output([bootstrap, "--version"], text=True).strip() != f"code {version} (commit {commit})":
+if (
+    subprocess.check_output([bootstrap, "--version"], text=True).strip()
+    != f"code {version} (commit {commit})"
+):
     sys.exit("Preloaded Remote-SSH bootstrap version differs from the pin")
 
 extensions = subprocess.check_output(
-    [server / "bin/code-server", "--list-extensions", "--show-versions"], text=True,
+    [server / "bin/code-server", "--list-extensions", "--show-versions"],
+    text=True,
 ).splitlines()
 hashes = {}
 for binary in (bootstrap, node):
     with binary.open("rb") as stream:
         hashes[binary.name] = hashlib.file_digest(stream, "sha256").hexdigest()
 
-print(json.dumps({
-    "extensions": sorted(extensions),
-    "hashes": hashes,
-    "inodes": [path.stat().st_ino for path in (bootstrap, node)],
-}))
+print(
+    json.dumps(
+        {
+            "extensions": sorted(extensions),
+            "hashes": hashes,
+            "inodes": [path.stat().st_ino for path in (bootstrap, node)],
+        }
+    )
+)

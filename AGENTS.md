@@ -114,8 +114,12 @@ Forward SSH on host loopback, clone each exercise inside the VM, and open its ch
   Write "includes" for a curated selection, and list every item only when the list is meant to be exhaustive.
   State an inventory, count or pin once per audience and link to it from other documents instead of repeating it.
   Keep narrative steps and causal explanations in prose.
-- **Format Markdown after editing it.**
-  Run `pnpm run format:md:fix` (ESLint sentences-per-line fix, then Prettier, then ESLint check) and `python3 tests/check_docs.py .` after any Markdown edit.
+- **Format after editing.**
+  Run `nix fmt` at the repository root after any edit.
+  The root flake (`flake.nix`, treefmt-nix via flake-parts) runs every formatter in one pass and is the single source of truth for formatter scope and exclusions; see its comments before changing either.
+  It needs the pnpm workspace installed first (`corepack pnpm install --frozen-lockfile` and `corepack pnpm run build:md-tools`), because ESLint and Prettier run pinned from `node_modules`, not from nixpkgs.
+  For Markdown the pipeline order is ESLint sentences-per-line fix, then Prettier, then ESLint check; `pnpm run format:md:fix` remains the Markdown-only equivalent and is what CI and editor-on-save use.
+  Run `python3 tests/check_docs.py .` after any Markdown edit.
   Prose is one sentence per line; Prettier with `proseWrap: "preserve"` owns tables, lists and emphasis (see `prettier.config.mjs`).
 
 ## Git

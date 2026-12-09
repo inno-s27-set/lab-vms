@@ -20,9 +20,11 @@ SPEC = re.compile(r"^([a-z][a-z0-9_]*)=([1-9]\d*)$")
 PARENT = re.compile(r"^PPid:\s+(\d+)", re.MULTILINE)
 RSS = re.compile(r"^VmRSS:\s+(\d+) kB$", re.MULTILINE)
 PSS = re.compile(r"^Pss:\s+(\d+) kB$", re.MULTILINE)
-NOTE = ("Totals deduplicate process IDs. RSS counts shared pages repeatedly; "
-        "PSS apportions them. Empty PSS means incomplete access. Host memory "
-        "includes unrelated workloads. This is not an 8 GB usability result.")
+NOTE = (
+    "Totals deduplicate process IDs. RSS counts shared pages repeatedly; "
+    "PSS apportions them. Empty PSS means incomplete access. Host memory "
+    "includes unrelated workloads. This is not an 8 GB usability result."
+)
 
 
 def read(path):
@@ -73,9 +75,14 @@ class Sampler:
         for group in self.groups:
             name = group["name"]
             columns += [f"{name}_processes", f"{name}_rss_kb", f"{name}_pss_kb"]
-        return columns + ["unique_processes", "total_rss_kb", "total_pss_kb",
-                          "pss_readable_processes", "host_mem_total_kb",
-                          "host_mem_available_kb"]
+        return columns + [
+            "unique_processes",
+            "total_rss_kb",
+            "total_pss_kb",
+            "pss_readable_processes",
+            "host_mem_total_kb",
+            "host_mem_available_kb",
+        ]
 
     @staticmethod
     def totals(pids, table, pss):
@@ -116,18 +123,34 @@ class Sampler:
         available = kb(memory, re.compile(r"^MemAvailable:\s+(\d+) kB$", re.MULTILINE))
         capacity = kb(memory, re.compile(r"^MemTotal:\s+(\d+) kB$", re.MULTILINE))
         if available is not None:
-            self.min_available = (available if self.min_available is None
-                                  else min(self.min_available, available))
+            self.min_available = (
+                available
+                if self.min_available is None
+                else min(self.min_available, available)
+            )
         self.peak_rss = max(self.peak_rss, total_rss)
         if total_pss is not None:
             self.peak_pss = max(self.peak_pss, total_pss)
         elapsed = time.monotonic() - self.started
-        timestamp = (datetime.now(timezone.utc).isoformat(timespec="milliseconds")
-                     .replace("+00:00", "Z"))
+        timestamp = (
+            datetime.now(timezone.utc)
+            .isoformat(timespec="milliseconds")
+            .replace("+00:00", "Z")
+        )
         # Flush every sample: a stopped test must not lose its whole measurement.
-        self.csv.writerow([timestamp, f"{elapsed:.3f}", *values, len(unique),
-                           total_rss, total_pss if total_pss is not None else "",
-                           readable, capacity, available if available is not None else ""])
+        self.csv.writerow(
+            [
+                timestamp,
+                f"{elapsed:.3f}",
+                *values,
+                len(unique),
+                total_rss,
+                total_pss if total_pss is not None else "",
+                readable,
+                capacity,
+                available if available is not None else "",
+            ]
+        )
         self.writer.flush()
         self.samples += 1
         return elapsed
@@ -138,22 +161,29 @@ class Sampler:
         self.finished = True
         elapsed = self.sample()
         self.writer.close()
-        print(json.dumps({
-            "samples": self.samples,
-            "seconds": elapsed,
-            "groups": self.groups,
-            "peaks": self.peaks,
-            "totalPeakRssKb": self.peak_rss,
-            "totalPeakPssKb": self.peak_pss or None,
-            "hostMinAvailableKb": self.min_available,
-            "note": NOTE,
-        }, indent=2))
+        print(
+            json.dumps(
+                {
+                    "samples": self.samples,
+                    "seconds": elapsed,
+                    "groups": self.groups,
+                    "peaks": self.peaks,
+                    "totalPeakRssKb": self.peak_rss,
+                    "totalPeakPssKb": self.peak_pss or None,
+                    "hostMinAvailableKb": self.min_available,
+                    "note": NOTE,
+                },
+                indent=2,
+            )
+        )
 
 
 def main(argv):
     if len(argv) < 3:
-        print("Usage: memory_sample.py OUT.csv SECONDS launcher=PID editor=PID browser=PID",
-              file=sys.stderr)
+        print(
+            "Usage: memory_sample.py OUT.csv SECONDS launcher=PID editor=PID browser=PID",
+            file=sys.stderr,
+        )
         return 2
     output = argv[0]
     try:
