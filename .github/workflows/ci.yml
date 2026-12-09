@@ -61,6 +61,7 @@ jobs:
           git diff --name-only --diff-filter=ACMR \
             "${{ github.event.pull_request.base.sha }}...HEAD" \
             -- '*.md' ':!tools/sentences-per-line/**' ':!**/.venv/**' \
+            ':!backlog/**' ':!TODO.md' \
             > "$RUNNER_TEMP/changed-md.txt"
           if [ ! -s "$RUNNER_TEMP/changed-md.txt" ]; then
             echo "No Markdown files changed; skipping sentences-per-line lint."

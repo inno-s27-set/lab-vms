@@ -9,6 +9,13 @@ export default [
 			"**/.scratch/**",
 			"**/.venv/**",
 			"tools/sentences-per-line/**",
+			// Backlog.md task files are CLI-managed (see AGENTS.md): never
+			// lint or --fix them directly. The Markdown recommended
+			// `no-missing-atx-heading-space` rule also rewrites `#1`
+			// acceptance-criteria references to `# 1`.
+			"backlog/**",
+			// Untracked maintainer scratch notes, not lab documentation.
+			"TODO.md",
 		],
 	},
 	...markdown.configs.recommended,
