@@ -1,7 +1,11 @@
 # The sentences-per-line fork is consumed from the pinned submodule so its
 # internal `workspace:` dependencies resolve to the fork core, not npm.
 # Only the ESLint plugin (and its core) are used; the fork's markdownlint
-# and Prettier packages are intentionally not workspace members.
+# and Prettier packages are intentionally not workspace members. Upstream
+# `prettier` itself is a root devDependency for formatting only (see
+# prettier.config.mjs); the ESLint plugin owns sentence-per-line fixes,
+# including joining wrapped sentences, which the fork's Prettier plugin
+# does not do.
 packages:
   - "tools/sentences-per-line/packages/sentences-per-line"
   - "tools/sentences-per-line/packages/eslint-plugin-sentences-per-line"

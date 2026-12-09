@@ -56,7 +56,7 @@ jobs:
       # Maintainer-host linting only (see package.json); the guest image
       # does not ship these tools. Legacy docs are not yet migrated, so
       # this gate covers only Markdown changed in the pull request.
-      - name: Lint changed Markdown (sentences per line)
+      - name: Lint and format-check changed Markdown (sentences per line, Prettier)
         run: |
           git diff --name-only --diff-filter=ACMR \
             "${{ github.event.pull_request.base.sha }}...HEAD" \
@@ -74,6 +74,7 @@ jobs:
           corepack pnpm@10.32.1 run build:md-tools
           mapfile -t changed < "$RUNNER_TEMP/changed-md.txt"
           corepack pnpm@10.32.1 exec eslint --max-warnings 0 "${changed[@]}"
+          corepack pnpm@10.32.1 exec prettier --check "${changed[@]}"
           EOS
           nix shell --no-write-lock-file --inputs-from path:./vms \
             nixpkgs#nodejs_24 --command bash "$RUNNER_TEMP/lint-changed.sh"

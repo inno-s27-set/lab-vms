@@ -4,7 +4,7 @@ title: Deliver sentences-per-line linting to lab-vms maintainers
 status: In Progress
 assignee: []
 created_date: '2026-12-09 18:52'
-updated_date: '2026-12-09 19:48'
+updated_date: '2026-12-09 20:20'
 labels: []
 dependencies: []
 ordinal: 1000
@@ -41,6 +41,8 @@ Implemented: submodule tools/sentences-per-line at 9089079; lab-vms root pnpm wo
 2026-12-09 follow-up: eslint.config.mjs now overrides language to markdown/gfm after markdown.configs.recommended (which defaults to commonmark). Verified live: repo-wide sentence violations 2297 -> 2169, pipe-line/table messages 128 -> 0, AGENTS.md no-split 27 -> 17; sample table left alone, heading/code exempt, hyphenated wrap still reported-but-unfixed (safe boundary works). Also confirmed remaining autofix hazards: splitting list items and blockquotes drops indent/> marker (lazy continuation, ugly/fragile source), and no-split does not report wrapped sentences inside lists/blockquotes at all. Restored README.md colon dropped by an earlier trial fix (README now clean vs HEAD). No bulk migration done; changed-files CI gate unchanged.
 
 2026-12-09 ESLint-only decision implemented (supersedes the markdownlint half of the original scope and AC #5 guest-untouched criterion, per explicit user instruction): root lockfile contains 0 markdownlint references; pnpm install --frozen-lockfile --ignore-scripts passes; clean rebuild (rm core+plugin lib/, pnpm run build:md-tools) passes; sample lint reports one+no-split-sentence, --fix joins/splits to a clean one-sentence-per-line root paragraph and leaves the GFM table alone, re-lint exit 0. Guest: node --check editor-probe OK, py_compile vscode_smoke OK, check_docs passes, nix flake check --no-build --all-systems path:./vms passes (workspace XDG cache). NOT done: rebuilding/booting images or a desktop probe run against the four-extension preload - revalidation pending, recorded in progress.md 2026-12-09 note. AC #2 (VS Code GUI diagnostics) remains open, now ESLint-extension only.
+
+2026-12-09 Prettier formatting added (maintainer host/CI only): upstream prettier 3.10.2 exact-pinned root devDependency; prettier.config.mjs sets proseWrap preserve because ESLint sentences-per-line owns prose line breaks (verified empirically: never joins one-sentence-per-line paragraphs, always rewraps long sentences, both fight the ESLint rules); .prettierignore mirrors ESLint ignores plus lockfiles, fixtures, and shipped launcher/editor-probe code. Scripts: format (prettier --write .), format:md, format:md:check, format:md:fix (eslint --fix, then prettier --write, then eslint check; order verified convergent on samples). Fork Prettier plugin intentionally unused: split-only, cannot join wrapped sentences. CI changed-Markdown step now also runs prettier --check. VS Code: esbenp.prettier-vscode recommended, per-language defaultFormatter for markdown/json/jsonc/yaml/javascript/typescript, no formatOnSave. No bulk migration: 9 of 15 maintainer Markdown files are Prettier-dirty and migrate as touched; only setup files formatted now (package.json/eslint.config.mjs tabs to spaces). AGENTS.md deliberately untouched (55 pre-existing violations incl. Backlog block). Verified: frozen install + build:md-tools pass, CI commands fail before/pass after pipeline on probe sample, prettier --check . lists exactly the 9 legacy files. Local install used a scratch pnpm store because the sandbox home is read-only; committed lockfile diff is prettier-only (+10 lines).
 <!-- SECTION:NOTES:END -->
 
 ## Comments

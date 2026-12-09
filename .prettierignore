@@ -1,0 +1,18 @@
+# Mirrors the ESLint ignores in eslint.config.mjs.
+.scratch/
+node_modules/
+**/.venv/
+tools/sentences-per-line/
+# Backlog.md task files are CLI-managed (see AGENTS.md): never format
+# them directly.
+backlog/
+# Untracked maintainer scratch notes, not lab documentation.
+TODO.md
+# Generated lockfiles are managed by their tools, never formatted.
+pnpm-lock.yaml
+**/package-lock.json
+# Fixture copy and shipped guest/probe code keep their own style; this
+# setup formats maintainer docs and configs only.
+fixtures/
+tests/editor-probe/
+vms/unkernel/launcher/
