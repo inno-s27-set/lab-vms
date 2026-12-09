@@ -37,8 +37,8 @@ the QEMU pilot. See [current status](progress.md).
    their images and checksums after all checks pass.
    [Run and reproduce the CI checks](testing.md#run-the-qemu-ci-checks)
 4. Run the hosted Unkernel ARM64 job from the revised branch. Require the
-   five-extension preload, a passing report for Python hover, completion
-   and definition, Markdown lint and both port forwards, and a clean
+   four-extension preload, a passing report for Python hover, completion
+   and definition and both port forwards, and a clean
    shutdown before image upload. If the language checks time out,
    compare the hosted extension-host startup with the local retry.
    [Local trial evidence](vms/unkernel/VALIDATION.md#ci-editor-trial-on-2026-12-07-moscow) ·
@@ -62,11 +62,11 @@ when the pilot starts. Start with the
    verify that no host directories are mounted. Verify four online vCPUs and
    connect through a fresh desktop VS Code Remote-SSH profile. Verify an
    empty exercise workspace before cloning and confirm that the documented
-   editor setup provides all five course extensions in the remote profile.
+   editor setup provides all four course extensions in the remote profile.
    From the remote terminal, clone the first exercise from its course Git
    URL into the guest's persistent home, run its setup, and start it with
    `docker compose up --build -d`. Verify Python completion, definition
-   lookup, [hover](testing.md#python-hover) and Markdown lint.
+   lookup and [hover](testing.md#python-hover).
 2. Forward ports 8080 and 5080 for this exercise. Create a record through the
    app and find the matching `record.created` event in OpenObserve. Run
    `docker compose down`, start the stack again, and verify that the record

@@ -1,7 +1,13 @@
 # Course lab status
 
-Updated 2026-12-08 Moscow. See the [remaining work](plan.md) and
+Updated 2026-12-09 Moscow. See the [remaining work](plan.md) and
 [testing runbook](testing.md).
+
+On 2026-12-09 Moscow, markdownlint was removed from the guest preload
+(four Python extensions remain) and from maintainer linting, which is
+ESLint-only on the host. The desktop probe no longer checks Markdown
+lint. Fresh-guest image and probe revalidation remains pending; the
+dated entries below describe the previous five-extension profile.
 
 ### QEMU CI checks on 2026-12-07 Moscow
 

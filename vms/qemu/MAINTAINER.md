@@ -43,8 +43,8 @@ Update `version`, `commit`, `channel` and the two SHA-256 values per supported
 architecture together in the preload module. Rebuild the image, then use fresh
 clones to check that the managed desktop reuses both binaries with downloads
 disabled and that a different desktop can transfer its matching server with
-local downloads enabled. Check the five installed versions and verify Python
-completion and Markdown lint with both desktops. Record the desktop and
+local downloads enabled. Check the four installed versions and verify Python
+completion with both desktops. Record the desktop and
 Remote-SSH versions, the image hash, and the first-connection results. Existing
 student profiles stay in place when the image configuration changes.
 [Validation procedure and results](VALIDATION.md)

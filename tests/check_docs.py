@@ -2,15 +2,23 @@
 """Check relative markdown links and heading anchors in the docs tree.
 
 Runs without network access. External (http/https/mailto) links are skipped.
-Directories named .scratch, .git, .venv and node_modules are not scanned, so
-maintainer evidence kept there does not break the check.
+Directories named .scratch, .git, .venv, node_modules and the
+sentences-per-line submodule are not scanned, so maintainer evidence and
+third-party docs kept there do not break the check.
 """
 
 import re
 import sys
 from pathlib import Path
 
-SKIP_DIRS = {".scratch", ".git", ".venv", "node_modules", "__pycache__"}
+SKIP_DIRS = {
+    ".scratch",
+    ".git",
+    ".venv",
+    "node_modules",
+    "__pycache__",
+    "sentences-per-line",
+}
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 HEADING_RE = re.compile(r"^#{1,6}\s+(.*)$")
 

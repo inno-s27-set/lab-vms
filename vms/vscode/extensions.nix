@@ -11,7 +11,6 @@ let
     marketplace.ms-python.vscode-pylance
     marketplace.ms-python.debugpy
     marketplace.ms-python.vscode-python-envs
-    marketplace.davidanson.vscode-markdownlint
   ];
   # Use the original archives so VS Code handles installation metadata and compatibility.
   installArgs = lib.escapeShellArgs (

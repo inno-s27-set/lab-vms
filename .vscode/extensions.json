@@ -1,6 +1,6 @@
 {
   "recommendations": [
-    "DavidAnson.vscode-markdownlint",
+    "dbaeumer.vscode-eslint",
     "jnoortheen.nix-ide"
   ]
 }

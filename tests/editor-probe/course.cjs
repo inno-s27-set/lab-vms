@@ -39,22 +39,6 @@ exports.checkCourse = async (root, document, observations, save, within) => {
   });
   observations.completion = 'AsyncClient';
 
-  save({stage: 'waiting-for-markdownlint'});
-  const markdownUri = vscode.Uri.joinPath(root, 'ci-markdown-check.md');
-  await within(vscode.workspace.fs.writeFile(markdownUri, Buffer.from('# Heading\n\n### Skipped level\n')),
-    'Write Markdown fixture');
-  const markdown = await within(vscode.workspace.openTextDocument(markdownUri), 'Open Markdown fixture');
-  await within(vscode.window.showTextDocument(markdown), 'Show Markdown fixture');
-  const hasDiagnostic = () => vscode.languages.getDiagnostics(markdownUri).some(diagnostic =>
-    String(diagnostic.code?.value ?? diagnostic.code).startsWith('MD001'));
-  await waitFor('markdownlint MD001 diagnostic', hasDiagnostic);
-  const fix = new vscode.WorkspaceEdit();
-  fix.delete(markdownUri, new vscode.Range(2, 0, 2, 1));
-  assert.equal(await within(vscode.workspace.applyEdit(fix), 'Fix Markdown fixture'), true);
-  assert.equal(await within(markdown.save(), 'Save fixed Markdown fixture'), true);
-  await waitFor('markdownlint clears MD001', () => !hasDiagnostic());
-  observations.markdown = 'MD001 cleared after save';
-
   observations.forwards = {};
   for (const [service, port, path] of [['app', 8080, '/health'], ['openobserve', 5080, '/healthz']]) {
     save({stage: `checking-${service}-http-forward`});

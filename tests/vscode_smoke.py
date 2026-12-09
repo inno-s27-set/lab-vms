@@ -18,7 +18,7 @@ EXISTING_INSTALLATION = re.compile(
     re.MULTILINE,
 )
 EXTENSIONS = {
-    "davidanson.vscode-markdownlint", "ms-python.debugpy", "ms-python.python",
+    "ms-python.debugpy", "ms-python.python",
     "ms-python.vscode-pylance", "ms-python.vscode-python-envs",
 }
 
@@ -32,7 +32,7 @@ def preload_manifest(profile):
 
     registry = json.loads((profile / "extensions/extensions.json").read_text())
     if len(registry) != len(EXTENSIONS) or {item["identifier"]["id"].lower() for item in registry} != EXTENSIONS:
-        raise RuntimeError("The built preload does not register all five course extensions")
+        raise RuntimeError("The built preload does not register all four course extensions")
     hashes = {}
     for binary in (profile / f"code-{commit}", product_path.with_name("node")):
         with binary.open("rb") as stream:
@@ -49,7 +49,7 @@ def check_preload(ssh, expected):
         raise RuntimeError(f"Guest VS Code extensions differ from the preload: {actual['extensions']}")
     if actual["hashes"] != hashes:
         raise RuntimeError("Guest VS Code server or bootstrap differs from the built preload")
-    print(f"Verified the writable VS Code {version} preload and five extensions")
+    print(f"Verified the writable VS Code {version} preload and four extensions")
     return actual
 
 
@@ -121,7 +121,6 @@ def check_editor(cli, trial, arch, destination):
                 report.get("edit") is True and report.get("terminal") is True and report.get("compose") is True
                 and len(hover) == 3 and all(result.get("passed") is True for result in hover)
                 and report.get("definition") and report.get("completion") == "AsyncClient"
-                and report.get("markdown") == "MD001 cleared after save"
                 and forwards.get("app") and forwards.get("openobserve")
             ):
                 raise RuntimeError("VS Code reported success without all required observations")

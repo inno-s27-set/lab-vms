@@ -1,7 +1,7 @@
 # Course VMs
 
 Every supported guest image ships the pinned VS Code Server, the Remote-SSH
-bootstrap and five course extensions. Students do not install them.
+bootstrap and four course extensions. Students do not install them.
 
 In this document, in the order students use them:
 
@@ -55,7 +55,7 @@ Connect to the same alias in desktop VS Code with **Remote-SSH: Connect to
 Host**. If the Remote-SSH window stays on "Setting up SSH host", open the
 **Output** panel and select **Remote-SSH** for the connection log, then
 recheck `ssh qemu-local` in a terminal. The guest profile already contains
-the pinned Python, Pylance, markdownlint, Debugpy and Python Environments
+the pinned Python, Pylance, Debugpy and Python Environments
 extensions, so there is no install step. Press **Developer: Reload Window**
 if the window shows no extensions after connecting.
 

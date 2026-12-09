@@ -22,7 +22,7 @@ and the [shared Remote-SSH instructions](../README.md#connect-from-vs-code).
 Use a Nix builder that can run `aarch64-linux` derivations. The root image
 uses the same [NixOS 26.11 pin](../flake.lock) as QEMU and sets
 `system.stateVersion = "26.11"` for new guests. It includes the pinned ARM64
-VS Code Server, Remote-SSH bootstrap and five course extensions. A first-boot
+VS Code Server, Remote-SSH bootstrap and four course extensions. A first-boot
 service seeds them into the persistent student home before SSH starts. The
 staging script uses the kernel, data seed and npm runtime from the protected
 Node bundle. Start the launcher with a new instance directory and use VS Code

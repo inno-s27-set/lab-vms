@@ -55,7 +55,7 @@ account with a locked password and enables SSH with local forwarding, rootless
 Docker with a lingering user service, Compose, Git, Python 3.13, uv and the
 runtime libraries used by VS Code Remote-SSH. It also imports the pinned
 [VS Code preload](vscode/preload.nix), which seeds the matching server,
-Remote-SSH bootstrap and five extensions into the student home on first boot.
+Remote-SSH bootstrap and four extensions into the student home on first boot.
 x86-64 and ARM64 guests are supported. The VM keeps the student's checkouts,
 editor state and Docker data under the persistent home directory.
 Import [student-rebuild.nix](student-rebuild.nix) to give that account guest
@@ -129,7 +129,7 @@ Verify that the guest can reach the course Git repositories, container
 registries and Python package index. Keep hypervisor host directory sharing
 disabled and verify that students can clone the course repositories inside
 their VMs. Check that `~/.vscode-server/extensions/extensions.json` lists the
-five course extensions and that desktop VS Code reuses the preinstalled
+four course extensions and that desktop VS Code reuses the preinstalled
 server. Run the
 [department pilot](../plan.md#department-pilot) and the
 [rebuild check](README.md#verify-guest-rebuilds) on the actual platform.

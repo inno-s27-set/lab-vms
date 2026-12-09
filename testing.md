@@ -9,7 +9,7 @@ host memory sampler.
 
 The standard image and its runtime `lab-install-extensions` path are retired.
 The current recipes ship the pinned VS Code Server, Remote-SSH bootstrap
-and five course extensions. `vms/vscode/preload.nix` defines the shared pin
+and four course extensions. `vms/vscode/preload.nix` defines the shared pin
 and seed service.
 
 ## Run the VM smoke checks
@@ -231,7 +231,7 @@ supports byte ranges, so parallel ranged requests are a fallback.
    fingerprint from the console. Reboot the same instance and verify the
    fingerprint and guest data persist.
 3. Use a clean desktop profile to verify that the managed desktop reuses the
-   preloaded server and sees all five extensions on first connection.
+   preloaded server and sees all four extensions on first connection.
    Run the [shared acceptance test](plan.md#shared-acceptance-test) on the
    physical Mac and x86-64 Linux, keeping the candidate hashes with the
    results. The observability workload in this checkout can exercise
@@ -280,7 +280,7 @@ It reaches the guest through pinned loopback SSH on port 2222, starts the checke
 observability workload, and checks that its PostgreSQL record and
 OpenObserve event survive a clean relaunch. The same desktop probe as QEMU
 then checks server preload reuse, editing, the integrated terminal, Python
-language features, Markdown lint and both VS Code port forwards. Inspect
+language features and both VS Code port forwards. Inspect
 the `unkernel-aarch64-vscode-report` artifact for `passed: true` and both
 forwards. Image upload requires the probe and a clean shutdown.
 

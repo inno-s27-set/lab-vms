@@ -1,0 +1,19 @@
+{
+	"name": "lab-vms-docs-lint",
+	"version": "0.0.0",
+	"private": true,
+	"packageManager": "pnpm@10.32.1",
+	"description": "Maintainer Markdown linting for lab-vms. Host and CI only; nothing here is shipped in the student guest.",
+	"scripts": {
+		"build:md-tools": "tsc -b tools/sentences-per-line/packages/sentences-per-line/tsconfig.build.json --force && tsc -b tools/sentences-per-line/packages/eslint-plugin-sentences-per-line/tsconfig.build.json --force",
+		"lint:md": "eslint \"**/*.md\" --max-warnings 0",
+		"lint:md:fix": "eslint \"**/*.md\" --fix"
+	},
+	"devDependencies": {
+		"@eslint/markdown": "^9.0.0",
+		"@types/node": "26.6.5",
+		"eslint": "10.16.0",
+		"eslint-plugin-sentences-per-line": "workspace:*",
+		"typescript": "5.9.3"
+	}
+}

@@ -4,7 +4,7 @@ Course VMs are NixOS guests that run the lab work for this course. Each
 student connects with desktop VS Code Remote-SSH, clones the assigned
 exercise repository inside the guest, and runs its services with Docker
 Compose. The guest provides Git, rootless Docker, Compose, Python 3.13, uv,
-Zsh, and a pinned VS Code Server with five course extensions. Every guest
+Zsh, and a pinned VS Code Server with four course extensions. Every guest
 gives the `student` account sudo so it can edit and rebuild its own NixOS
 configuration.
 
