@@ -20,7 +20,7 @@ See [current status](progress.md).
 ## Validate the new CI checks
 
 1. Run **Test VM images** from the revised branch.
-   Confirm that x86-64 KVM and ARM64 TCG each verify the writable VS Code preload and all five pinned extension versions across reboot and pass the student-shell checks.
+   Confirm that x86-64 KVM and ARM64 TCG each verify the writable VS Code preload and all four pinned extension versions across reboot and pass the student-shell checks.
 2. Require a passing VS Code report from each QEMU job with server preload reuse, a remote edit, all four Compose services seen from the integrated terminal, Python hover/completion/definition, Markdown diagnostics, and HTTP responses through both VS Code port forwards.
    Confirm that the original PostgreSQL record and its OpenObserve event survive the reboot before opening the editor.
 3. On each QEMU job, require the original record and event after Compose down/up, and verify the student rebuild, the booted generation, and rollback across two reboots.
@@ -107,7 +107,7 @@ Confirm disk integrity, UEFI boot, NoCloud SSH, and an in-guest rebuild and roll
    [Implementation notes](testing.md#build-and-boot-the-arm64-qemu-image)
 2. **Verify first-connection editor setup on Apple Silicon.**
    Repeat the managed desktop's preloaded server, edit and integrated terminal checks with a clean desktop profile.
-   Verify that VS Code shows all five course extensions and that their course features work.
+   Verify that VS Code shows all four course extensions and that their course features work.
    Verify that a different desktop version can install its matching server with downloads enabled.
    [Preload validation procedure](vms/qemu/MAINTAINER.md#vs-code-server-preload)
 3. **Test the packaged student experience.**

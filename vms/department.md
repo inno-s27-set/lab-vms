@@ -5,7 +5,13 @@ Host capacity for concurrent first-use workloads is measured with the maintainer
 
 This page is that handover summary plus reference material, not a task list for IT.
 It records what the handed-over guest provides, and — if IT inspects the guest or provisions one itself — how the student account is put together.
-The student account has a persistent home, key-based SSH with local forwarding, rootless Docker with Compose, Git, Python 3.13 and uv, with the pinned VS Code Server, Remote-SSH bootstrap and five course extensions preinstalled by the student module.
+The student account provides:
+
+- A persistent home
+- Key-based SSH with local forwarding
+- Rootless Docker with Compose
+- Git, Python 3.13 and uv
+- The pinned VS Code Server, Remote-SSH bootstrap and four course extensions, preinstalled by the student module
 
 ## Platform
 
@@ -30,8 +36,13 @@ The flake's `nixosConfigurations.hyperv` carries those changes and the [Hyper-V 
 
 ## NixOS
 
-Reference for a guest provisioned from the department's own configuration: importing [student.nix](student.nix) into the course VM creates a `student` account with a locked password and enables SSH with local forwarding, rootless Docker with a lingering user service, Compose, Git, Python 3.13, uv and the runtime libraries used by VS Code Remote-SSH.
-It also imports the pinned [VS Code preload](vscode/preload.nix), which seeds the matching server, Remote-SSH bootstrap and four extensions into the student home on first boot.
+Reference for a guest provisioned from the department's own configuration:
+
+- Importing [student.nix](student.nix) creates a `student` account with a locked password.
+- It enables SSH with local forwarding and rootless Docker with a lingering user service.
+- It provides Compose, Git, Python 3.13, uv and the runtime libraries used by VS Code Remote-SSH.
+- It imports the pinned [VS Code preload](vscode/preload.nix), which seeds the matching server, Remote-SSH bootstrap and four extensions into the student home on first boot.
+
 x86-64 and ARM64 guests are supported.
 The VM keeps the student's checkouts, editor state and Docker data under the persistent home directory.
 Import [student-rebuild.nix](student-rebuild.nix) to give that account guest administrator access through sudo.

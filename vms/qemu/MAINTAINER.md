@@ -5,7 +5,7 @@ Students do not need it; the student guide is [README.md](README.md).
 
 ## VS Code Server preload
 
-The QEMU image installs the server, Remote-SSH bootstrap and five course extensions in the QCOW2 template.
+The QEMU image installs the server, Remote-SSH bootstrap and four course extensions in the QCOW2 template.
 The local pin is VS Code 1.148.0 Stable, commit `661626d0e72f97806550790a98fb87116c9db825`, tested with Remote-SSH 0.128.0.
 [Preload pin](../vscode/preload.nix)
 
@@ -15,7 +15,7 @@ nix --extra-experimental-features 'nix-command flakes' build path:./vms#qemu-ima
   --out-link .scratch/shared-nixpkgs/qemu-image
 ```
 
-Nix checks both archive hashes, extracts the binaries and installs the five extensions during the image build.
+Nix checks both archive hashes, extracts the binaries and installs the four extensions during the image build.
 A fresh clone starts with a writable, student-owned `/home/student/.vscode-server` directory.
 SSH can start as soon as guest SSH provisioning is ready.
 

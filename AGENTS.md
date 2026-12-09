@@ -105,6 +105,18 @@ Forward SSH on host loopback, clone each exercise inside the VM, and open its ch
   A student's fork-built image is booted locally; a department VM's template stays maintainer/IT-controlled.
 - `testing.md` documents the maintainer tools.
   Keep the installed VS Code probe extension copy in sync after editing `tests/editor-probe/`.
+- **Living docs mirror the config; dated docs do not.**
+  When a change alters packages, extensions, pins or versions, ports, shell settings, `stateVersion`, or guest counts, search the living docs (`README.md`, `vms/README.md`, `vms/department.md`, `vms/qemu/README.md`, `vms/qemu/MAINTAINER.md`, `vms/unkernel/README.md`, `testing.md`, `plan.md`) for the old name or value and update or link it in the same change.
+  Verify values against the source module (for example `vms/student.nix`, `vms/student-shell.nix`, `vms/vscode/extensions.nix`, `vms/vscode/preload.nix`), not against another document.
+  Dated `VALIDATION.md` and `progress.md` entries are historical evidence: do not rewrite them to match a newer config; add a new dated entry instead.
+- **Inventories are lists, not prose enumerations.**
+  At a document's entry point, present three or more shipped tools, extensions or settings as a bulleted list, or as a table when comparing guests or images, rather than as a comma-separated list inside a sentence.
+  Write "includes" for a curated selection, and list every item only when the list is meant to be exhaustive.
+  State an inventory, count or pin once per audience and link to it from other documents instead of repeating it.
+  Keep narrative steps and causal explanations in prose.
+- **Format Markdown after editing it.**
+  Run `pnpm run format:md:fix` (ESLint sentences-per-line fix, then Prettier, then ESLint check) and `python3 tests/check_docs.py .` after any Markdown edit.
+  Prose is one sentence per line; Prettier with `proseWrap: "preserve"` owns tables, lists and emphasis (see `prettier.config.mjs`).
 
 ## Git
 
