@@ -39,17 +39,22 @@
           # ./node_modules, exactly as `pnpm run format:md:fix` runs
           # them, with the interpreter pinned to the nixpkgs Node that
           # CI uses for the same workspace (see .github/workflows/ci.yml).
+          # The devShell and CI provide pnpm directly from nixpkgs.
+          # The nixpkgs revision is pinned (see the inputs above), which
+          # fixes the pnpm version; the `packageManager` pin in
+          # package.json matches it (12.9.0) and must be updated together
+          # with the nixpkgs pin.
           # node_modules is a host checkout artifact, not a Nix input:
           # `nix fmt` runs on the host working tree, so a fresh clone
-          # must run `corepack pnpm install --frozen-lockfile` and
-          # `corepack pnpm run build:md-tools` first (the script below
+          # must run `pnpm install --frozen-lockfile` and
+          # `pnpm run build:md-tools` first (the script below
           # says so when they are missing). For the same reason the
           # treefmt sandbox check is disabled below (flakeCheck).
           # node_modules/.bin/{eslint,prettier} are pnpm's shell shims,
           # not JS entry points, so they are executed directly with the
           # pinned Node first on PATH (the shims resolve the real entry
           # points through the pnpm layout themselves).
-          nodeBin = "${pkgs.nodejs_24}/bin";
+          nodeBin = "${pkgs.nodejs_26}/bin";
           mdPrettier = pkgs.writeShellScriptBin "lab-vms-md-prettier" ''
             # Two modes, selected by $1; the remaining arguments are the
             # files treefmt selected for this formatter.
@@ -78,8 +83,8 @@
                 if [ "$root" = "/" ]; then
                   echo "lab-vms format: cannot find the pinned pnpm workspace (node_modules/.bin/eslint)." >&2
                   echo "Run from a lab-vms checkout after:" >&2
-                  echo "  corepack pnpm install --frozen-lockfile" >&2
-                  echo "  corepack pnpm run build:md-tools" >&2
+                  echo "  pnpm install --frozen-lockfile" >&2
+                  echo "  pnpm run build:md-tools" >&2
                   exit 1
                 fi
                 root=$(dirname "$root")
@@ -88,8 +93,8 @@
             if [ ! -e "$root/tools/sentences-per-line/packages/eslint-plugin-sentences-per-line/lib/index.js" ]; then
               echo "lab-vms format: the sentences-per-line ESLint plugin is not built." >&2
               echo "Run from the lab-vms root:" >&2
-              echo "  corepack pnpm install --frozen-lockfile" >&2
-              echo "  corepack pnpm run build:md-tools" >&2
+              echo "  pnpm install --frozen-lockfile" >&2
+              echo "  pnpm run build:md-tools" >&2
               exit 1
             fi
 
@@ -210,7 +215,11 @@
           devShells.default = pkgs.mkShellNoCC {
             packages = [
               config.treefmt.build.wrapper
-              pkgs.nodejs_24
+              pkgs.nodejs_26
+              # pnpm directly from nixpkgs. The version comes from the
+              # pinned nixpkgs revision and matches `packageManager`
+              # in package.json.
+              pkgs.pnpm
             ];
           };
         };

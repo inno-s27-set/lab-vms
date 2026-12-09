@@ -70,14 +70,14 @@ jobs:
           cat "$RUNNER_TEMP/changed-md.txt"
           cat > "$RUNNER_TEMP/lint-changed.sh" <<'EOS'
           set -euo pipefail
-          corepack pnpm@10.32.1 install --frozen-lockfile --ignore-scripts
-          corepack pnpm@10.32.1 run build:md-tools
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm run build:md-tools
           mapfile -t changed < "$RUNNER_TEMP/changed-md.txt"
-          corepack pnpm@10.32.1 exec eslint --max-warnings 0 "${changed[@]}"
-          corepack pnpm@10.32.1 exec prettier --check "${changed[@]}"
+          pnpm exec eslint --max-warnings 0 "${changed[@]}"
+          pnpm exec prettier --check "${changed[@]}"
           EOS
           nix shell --no-write-lock-file --inputs-from path:./vms \
-            nixpkgs#nodejs_24 --command bash "$RUNNER_TEMP/lint-changed.sh"
+            nixpkgs#nodejs_26 nixpkgs#pnpm --command bash "$RUNNER_TEMP/lint-changed.sh"
 
   build:
     name: ${{ matrix.artifact }} on ${{ matrix.runner }}
@@ -230,7 +230,7 @@ jobs:
                 "${editor_args[@]}" --image "$RUNNER_TEMP/image-artifact/$ARTIFACT_NAME.$IMAGE_FORMAT"
               ;;
             ext4)
-              nix shell --no-write-lock-file --inputs-from path:./vms nixpkgs#nodejs_24 \
+              nix shell --no-write-lock-file --inputs-from path:./vms nixpkgs#nodejs_26 \
                 --command xvfb-run -a python3 -Bu tests/unkernel-vscode.py \
                 "${editor_args[@]}" --image "$RUNNER_TEMP/lab-image"
               ;;
