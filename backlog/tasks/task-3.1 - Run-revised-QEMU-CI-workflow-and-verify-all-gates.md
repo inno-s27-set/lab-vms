@@ -4,7 +4,7 @@ title: Run revised QEMU CI workflow and verify all gates
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:13'
+updated_date: '2026-12-10 11:20'
 labels:
   - ci
   - qemu
@@ -178,4 +178,6 @@ Source: `progress.md` digest sentence preserved during the 2026-12-10 migration 
 The desktop probe now loads from the checkout so VS Code activates it in the isolated profile (progress.md, 2026-12-07 digest of the Desktop VS Code and Compose entry in these notes).
 
 Migrated-evidence pointer (2026-12-10): the hosted student-shell entry (run 227c1d9) is recorded canonically in TASK-5.5's implementation notes; it supports the hosted part of AC #3 here.
+
+2026-12-10 Moscow: hosted source-gate failure in run 48532738122 at ca0e1b8 (Check lab source flake check, unkernel-config drv not valid on a fresh store under Nix 2.35.2) blocked the build matrix via needs before any QEMU job started. Root cause and fix are recorded in detail on TASK-3 (discard drvPath string context in check-config.nix; fresh-store Nix 2.35.6 flake check now passes). Hosted QEMU rerun remains pending a push; no criterion here is checked by that note.
 <!-- SECTION:NOTES:END -->

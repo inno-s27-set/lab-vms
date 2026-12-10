@@ -56,6 +56,16 @@ if failed != [ ] then
 else
   {
     passed = builtins.attrNames checks;
-    system = config.system.build.toplevel.drvPath;
+    # The drvPaths are recorded for information only. Discard their string
+    # context so embedding this result (the flake's writeText check) does not
+    # turn the guest system and image derivations into build inputs of a
+    # source-only check; on a fresh store Nix then has no unregistered guest
+    # drv to reject while instantiating that check.
+    system = builtins.unsafeDiscardStringContext config.system.build.toplevel.drvPath;
   }
-  // (if cloneFirst then { image = lab.image.drvPath; } else { bundle = lab.bundle.drvPath; })
+  // (
+    if cloneFirst then
+      { image = builtins.unsafeDiscardStringContext lab.image.drvPath; }
+    else
+      { bundle = builtins.unsafeDiscardStringContext lab.bundle.drvPath; }
+  )

@@ -4,7 +4,7 @@ title: Run hosted Unkernel ARM64 CI editor job
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:14'
+updated_date: '2026-12-10 11:20'
 labels:
   - ci
   - unkernel
@@ -82,4 +82,6 @@ The persistence, shutdown and disk-check output is in `continue-editor.log` and 
 Source: `progress.md` digest sentence preserved during the 2026-12-10 migration (TASK-11).
 
 The runner now verifies clean shutdown even when a check fails (progress.md, 2026-12-07 digest). Hosted verification remains open under AC #1/#5.
+
+2026-12-10 Moscow: hosted source-gate failure in run 48532738122 at ca0e1b8 (Check lab source flake check, unkernel-config drv not valid on a fresh store under Nix 2.35.2) blocked the build matrix via needs before the Unkernel job started. Root cause and fix are recorded in detail on TASK-3 (discard drvPath string context in check-config.nix; fresh-store Nix 2.35.6 flake check now passes). Hosted Unkernel rerun remains pending a push; no criterion here is checked by that note.
 <!-- SECTION:NOTES:END -->
