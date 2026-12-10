@@ -12,7 +12,6 @@ permissions:
 jobs:
   source:
     name: Check lab source
-    if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -63,6 +62,9 @@ jobs:
 
   build:
     name: ${{ matrix.artifact }} on ${{ matrix.runner }}
+    # Image builds wait for the source checks on manual and release runs.
+    # Pull requests stop after source, so the event check stays below.
+    needs: source
     if: github.event_name != 'pull_request'
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 150

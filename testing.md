@@ -108,6 +108,9 @@ Use the [check procedure](#boot-a-qemu-image-and-run-the-checks-automatically) f
 
 The [Test VM images](.github/workflows/ci.yml) workflow runs from the tagged source when a GitHub release is published.
 Use **Run workflow** to build downloadable candidates from a branch or tag before release.
+The `source` job runs on every event, and the image build matrix needs it.
+Manual and release builds therefore fail before building any image when the source checks fail.
+Pull requests run only the source job.
 The workflow selects a native package on each runner.
 Runner evidence is recorded in TASK-8.4 implementation notes in Backlog.
 

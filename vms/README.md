@@ -155,7 +155,7 @@ On a department VM prepared by the maintainers and hosted by IT, the template is
 
 4. **Run the workflow manually.**
    Push the branch, then open **Actions → Test VM images → Run workflow**, select the branch and start the run.
-   Opening a pull request does not build images: the build jobs run for `workflow_dispatch` and for published releases only.
+   Opening a pull request does not build images: the source checks run first, and the build jobs then run for `workflow_dispatch` and for published releases only.
 5. **Collect the checked artifact.**
    Each successful job prints the image size and SHA-256 in its run summary and uploads the disk with a `SHA256SUMS` file.
    Failed checks stop the upload, so a missing artifact means a check failed; inspect the job log before retrying.
