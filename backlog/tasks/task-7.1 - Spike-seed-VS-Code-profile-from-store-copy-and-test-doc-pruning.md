@@ -4,7 +4,7 @@ title: 'Spike: seed VS Code profile from store copy and test doc pruning'
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:13'
+updated_date: '2026-12-10 12:13'
 labels:
   - qemu
 milestone: m-1
@@ -27,4 +27,5 @@ First candidate saving in the plan: seed the writable student home from the stor
 - [ ] #3 Disabling documentation.doc.enable is tested separately while keeping local man pages
 - [ ] #4 Kernel module pruning is considered only if more savings are still needed
 - [ ] #5 QEMU boot, NoCloud provisioning and rootless Docker are verified on fresh clones
+- [ ] #6 Dated implementation notes explain the main decisions and tradeoffs (including alternatives rejected and why) and the validation evidence behind them; anything not run is recorded explicitly, not inferred
 <!-- AC:END -->

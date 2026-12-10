@@ -4,7 +4,7 @@ title: Run shared acceptance test on fresh clone-first guests
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:14'
+updated_date: '2026-12-10 12:13'
 labels:
   - acceptance
 milestone: m-1
@@ -25,6 +25,7 @@ The checklist in testing.md#shared-acceptance-test is the reusable template; the
 - [ ] #1 Shared checklist passes on QEMU x86-64, Apple Silicon, Unkernel reference and department pilot guests (subtasks)
 - [ ] #2 Student shell is verified on QEMU, Unkernel and department guests (subtasks)
 - [ ] #3 Each run is recorded with dates and conditions in the performing task's implementation notes; untested items are recorded explicitly, not inferred
+- [ ] #4 Dated implementation notes on this task and its subtasks explain the main decisions and tradeoffs (including alternatives rejected and why) and the validation evidence behind them; anything not run is recorded explicitly, not inferred
 <!-- AC:END -->
 
 ## Implementation Notes

@@ -4,7 +4,7 @@ title: Run revised QEMU CI workflow and verify all gates
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-10 11:20'
+updated_date: '2026-12-10 12:12'
 labels:
   - ci
   - qemu
@@ -33,6 +33,7 @@ Plan steps 1-3 are one workflow run, not three separate runs: both QEMU jobs mus
 - [ ] #6 Student rebuild, booted generation and rollback across two reboots are verified on each job
 - [ ] #7 Any DNS, dependency pull, startup or editor failure is investigated rather than waived
 - [ ] #8 Both jobs upload images and checksums, with their editor reports, only after all checks pass
+- [ ] #9 Dated implementation notes explain the main decisions and tradeoffs (including alternatives rejected and why) and the validation evidence behind them; anything not run is recorded explicitly, not inferred
 <!-- AC:END -->
 
 ## Implementation Notes

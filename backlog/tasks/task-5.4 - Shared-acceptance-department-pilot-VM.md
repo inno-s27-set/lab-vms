@@ -4,7 +4,7 @@ title: 'Shared acceptance: department pilot VM'
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:13'
+updated_date: '2026-12-10 12:12'
 labels:
   - acceptance
   - department
@@ -32,6 +32,7 @@ Repeat the shared checklist on an IT-provisioned VM when the pilot starts. Parti
 - [ ] #4 Ports forwarded per the exercise; record and OpenObserve event persist after Compose down/up and reboot
 - [ ] #5 Second exercise with a different published port runs from the same connection, image and firewall settings
 - [ ] #6 In-guest rebuild from the IT-provided ~/nixos-config checkout, switch, reboot and rollback verified; SSH, Git commit and exercise data intact
+- [ ] #7 Dated implementation notes explain the main decisions and tradeoffs (including alternatives rejected and why) and the validation evidence behind them; anything not run is recorded explicitly, not inferred
 <!-- AC:END -->
 
 ## Implementation Notes

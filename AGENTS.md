@@ -96,6 +96,10 @@ Forward SSH on host loopback, clone each exercise inside the VM, and open its ch
 ## Evidence and documentation
 
 - Keep remaining work in Backlog: when work lands, check the task's acceptance criteria, record dated evidence in the task's implementation notes, and write its final summary linking that evidence.
+  Implementation notes must explain the main decisions and tradeoffs behind the work, including alternatives rejected and why.
+  Give every Backlog task an acceptance criterion requiring those notes, and leave it unchecked until the notes and their validation evidence are recorded.
+  Record checks that were not run explicitly in the notes instead of inferring success.
+  For a parent task, the notes criterion covers the task and its subtasks.
 - Record measurements with date, conditions, and units.
   Distinguish launcher Node RSS from total host memory, and launcher readiness from editor/service readiness.
 - Keep student instructions limited to validated steps.

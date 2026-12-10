@@ -4,7 +4,7 @@ title: 'Shared acceptance: Unkernel ARM64 reference guest'
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:14'
+updated_date: '2026-12-10 12:12'
 labels:
   - acceptance
   - unkernel
@@ -30,6 +30,7 @@ Unkernel stays available as the ARM64 reference during the QEMU pilot. Open clon
 - [ ] #4 Record and event persist after Compose down/up and after a clean restart/relaunch
 - [ ] #5 Student rebuild, switch, reboot and rollback verified, with SSH, Git commit and exercise data intact
 - [x] #6 Results recorded in implementation notes with timings; anything not run is recorded as open, not assumed
+- [ ] #7 Dated implementation notes explain the main decisions and tradeoffs (including alternatives rejected and why) and the validation evidence behind them; anything not run is recorded explicitly, not inferred
 <!-- AC:END -->
 
 ## Implementation Notes

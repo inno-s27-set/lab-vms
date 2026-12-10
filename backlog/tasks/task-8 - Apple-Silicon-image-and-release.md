@@ -4,7 +4,7 @@ title: Apple Silicon image and release
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:13'
+updated_date: '2026-12-10 12:13'
 labels:
   - apple-silicon
 milestone: m-1
@@ -27,4 +27,5 @@ ARM64 QEMU evidence so far is TCG on x86-64 Linux (boot, NoCloud SSH, Docker, de
 - [ ] #3 Packaged experience runs the shared checklist on physical Apple Silicon and x86-64, with 8 GB measurements recorded before any support claim (subtask)
 - [ ] #4 Student-account download and retention confirmed (subtask)
 - [ ] #5 Unkernel retired only after the Mac checklist passes and retirement is authorized (subtask)
+- [ ] #6 Dated implementation notes on this task and its subtasks explain the main decisions and tradeoffs (including alternatives rejected and why) and the validation evidence behind them; anything not run is recorded explicitly, not inferred
 <!-- AC:END -->

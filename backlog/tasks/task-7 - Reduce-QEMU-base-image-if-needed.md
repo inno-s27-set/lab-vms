@@ -4,7 +4,7 @@ title: Reduce QEMU base image if needed
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:14'
+updated_date: '2026-12-10 12:13'
 labels:
   - qemu
 milestone: m-1
@@ -23,6 +23,7 @@ Conditional work: only if the base needs to shrink further. The current flake im
 - [ ] #1 Any adopted saving is measured (compressed size, first-boot time to SSH, per-clone overlay growth) against the current image
 - [ ] #2 Fresh clones verify QEMU boot, NoCloud provisioning and rootless Docker before adoption
 - [x] #3 Measurements are recorded in implementation notes with date and conditions
+- [ ] #4 Dated implementation notes explain the main decisions and tradeoffs (including alternatives rejected and why) and the validation evidence behind them; anything not run is recorded explicitly, not inferred
 <!-- AC:END -->
 
 ## Implementation Notes

@@ -4,7 +4,7 @@ title: Test packaged student experience on Apple Silicon and x86-64
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:13'
+updated_date: '2026-12-10 12:13'
 labels:
   - apple-silicon
   - qemu
@@ -30,6 +30,7 @@ This task provides the short host-side launch procedure and runs the shared chec
 - [ ] #4 Shared checklist runs with native ARM64 container images and Python extensions on the Mac, and repeats with native x86-64 dependencies on x86-64 Linux
 - [ ] #5 Cold boot, editor readiness, cold Compose and total host memory are recorded on an 8 GB Mac before claiming support for that memory size
 - [ ] #6 Untested host or macOS versions are recorded explicitly
+- [ ] #7 Dated implementation notes explain the main decisions and tradeoffs (including alternatives rejected and why) and the validation evidence behind them; anything not run is recorded explicitly, not inferred
 <!-- AC:END -->
 
 ## Implementation Notes

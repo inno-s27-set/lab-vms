@@ -4,7 +4,7 @@ title: Deliver sentences-per-line linting to lab-vms maintainers
 status: In Progress
 assignee: []
 created_date: '2026-12-09 18:52'
-updated_date: '2026-12-09 20:31'
+updated_date: '2026-12-10 12:12'
 labels: []
 dependencies: []
 ordinal: 1000
@@ -23,6 +23,7 @@ Maintainers authoring lab-vms docs on the host need ESLint and markdownlint sent
 - [x] #3 CLI lint commands detect violations and --fix corrects split/wrapped sentences on a test copy, verified by running them
 - [x] #4 CI source job lints Markdown changed in the PR (submodule-aware) without failing on legacy unmigrated docs
 - [x] #5 No guest changes: student.nix, VS Code preload, and vscode smoke expectations untouched
+- [ ] #6 Dated implementation notes explain the main decisions and tradeoffs (including alternatives rejected and why) and the validation evidence behind them; anything not run is recorded explicitly, not inferred
 <!-- AC:END -->
 
 ## Implementation Plan

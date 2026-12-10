@@ -4,7 +4,7 @@ title: Verify student shell on department pilot VM
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:13'
+updated_date: '2026-12-10 12:13'
 labels:
   - shell
   - department
@@ -30,6 +30,7 @@ On 2026-12-08 the four plugins, widgets, Up/Down bindings and _node completion p
 - [ ] #2 History survives reconnect and reboot
 - [ ] #3 Four-vCPU shell gate passes once the pilot reaches the 4 vCPU baseline
 - [ ] #4 Plugins, completion and Up/Down bindings rechecked on the persistent deployment
+- [ ] #5 Dated implementation notes explain the main decisions and tradeoffs (including alternatives rejected and why) and the validation evidence behind them; anything not run is recorded explicitly, not inferred
 <!-- AC:END -->
 
 ## Implementation Notes

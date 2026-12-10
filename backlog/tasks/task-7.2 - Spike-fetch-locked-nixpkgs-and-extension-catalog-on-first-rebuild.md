@@ -4,7 +4,7 @@ title: 'Spike: fetch locked nixpkgs and extension catalog on first rebuild'
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:03'
+updated_date: '2026-12-10 12:13'
 labels:
   - qemu
 milestone: m-1
@@ -30,4 +30,5 @@ Second candidate saving, only if further savings are needed after outbound acces
 - [ ] #2 Compressed image size and first-rebuild time are compared with the bundled-sources image
 - [ ] #3 Switch, reboot and rollback are verified on that clone
 - [ ] #4 Bundled sources are not removed unless the spike passes
+- [ ] #5 Dated implementation notes explain the main decisions and tradeoffs (including alternatives rejected and why) and the validation evidence behind them; anything not run is recorded explicitly, not inferred
 <!-- AC:END -->

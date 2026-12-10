@@ -4,7 +4,7 @@ title: 'Shared acceptance: QEMU ARM64 on Apple Silicon (HVF)'
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:13'
+updated_date: '2026-12-10 12:12'
 labels:
   - acceptance
   - apple-silicon
@@ -35,6 +35,7 @@ Fresh clone-first instance of the shared checklist on a physical Mac. The packag
 - [ ] #6 Record and event persist after docker compose down/up and after reboot, with SSH, checkout and both volumes intact
 - [ ] #7 A second exercise with a different published port is cloned, run and reached from the same connection, image and firewall settings
 - [ ] #8 ~/nixos-config rebuild, switch, reboot and rollback verified as in the checklist, with SSH, Git commit and exercise data intact after each step
+- [ ] #9 Dated implementation notes explain the main decisions and tradeoffs (including alternatives rejected and why) and the validation evidence behind them; anything not run is recorded explicitly, not inferred
 <!-- AC:END -->
 
 ## Implementation Notes

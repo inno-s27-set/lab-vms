@@ -4,7 +4,7 @@ title: Retire Unkernel after ARM64 replacement validates
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:14'
+updated_date: '2026-12-10 12:13'
 labels:
   - unkernel
   - apple-silicon
@@ -29,6 +29,7 @@ Gated twice: the ARM64 replacement must pass the Mac checklist and retirement mu
 - [ ] #2 Active Unkernel flake outputs and launcher references are removed
 - [ ] #3 Packaged rebuild source and maintainer instructions are checked for dependencies on the removed paths
 - [x] #4 Historical validation, retained runtime pins, instances, disks and GC roots are preserved
+- [ ] #5 Dated implementation notes explain the main decisions and tradeoffs (including alternatives rejected and why) and the validation evidence behind them; anything not run is recorded explicitly, not inferred
 <!-- AC:END -->
 
 ## Implementation Notes

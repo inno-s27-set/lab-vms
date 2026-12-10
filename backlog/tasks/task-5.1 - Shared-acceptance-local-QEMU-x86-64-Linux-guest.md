@@ -4,7 +4,7 @@ title: 'Shared acceptance: local QEMU x86-64 Linux guest'
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:13'
+updated_date: '2026-12-10 12:12'
 labels:
   - acceptance
   - qemu
@@ -34,6 +34,7 @@ Fresh clone-first instance of the shared checklist on the local x86-64 target. D
 - [ ] #6 Record and event persist after docker compose down/up and after reboot, with SSH, checkout and both volumes intact
 - [ ] #7 A second exercise with a different published port is cloned, run and reached from the same connection, image and firewall settings
 - [ ] #8 ~/nixos-config is student-owned with a clean baseline commit at first SSH; as student, a staged change is activated with nixos-rebuild test --elevate=sudo, committed and switched; reboot into the generation, rollback and reboot again leave SSH, the Git commit and exercise data available
+- [ ] #9 Dated implementation notes explain the main decisions and tradeoffs (including alternatives rejected and why) and the validation evidence behind them; anything not run is recorded explicitly, not inferred
 <!-- AC:END -->
 
 ## Implementation Notes

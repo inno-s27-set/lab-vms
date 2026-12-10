@@ -4,7 +4,7 @@ title: Verify student shell on QEMU x86-64 offline image
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:14'
+updated_date: '2026-12-10 12:12'
 labels:
   - shell
   - qemu
@@ -28,6 +28,7 @@ The corrected configuration seeds a comment-only .zshrc to skip the first-run wi
 - [ ] #1 Corrected x86-64 offline image and its integrity check are collected; base checksum recorded
 - [ ] #2 tests/qemu-smoke.py --student-shell passes on a fresh four-vCPU overlay: first login without the wizard, quiet remote commands, Git and nix-shell completion, history across reconnect and reboot, customized .zshrc preserved
 - [x] #3 Guest result and base checksum recorded in implementation notes
+- [ ] #4 Dated implementation notes explain the main decisions and tradeoffs (including alternatives rejected and why) and the validation evidence behind them; anything not run is recorded explicitly, not inferred
 <!-- AC:END -->
 
 ## Implementation Notes

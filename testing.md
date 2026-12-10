@@ -2,6 +2,7 @@
 
 Use Backlog tasks (`backlog task list`) for acceptance criteria and status, milestone m-1 for the objective, the shared checklist below for the acceptance procedure, and the performing task's implementation notes for recorded evidence.
 Record each run as dated implementation notes on the task that performed it.
+Those notes explain the main decisions and tradeoffs behind each run, including alternatives rejected and why, and record any check that was not run explicitly rather than inferred.
 Maintainer tooling lives in `tests/` and `tools/`; see [maintainer tools](#maintainer-tools) for the by-hand editor probe and the host memory sampler.
 
 The standard image and its runtime `lab-install-extensions` path are retired.

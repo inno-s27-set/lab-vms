@@ -4,7 +4,7 @@ title: 'Verify department pilot baseline, SSH identity and outbound access'
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:14'
+updated_date: '2026-12-10 12:13'
 labels:
   - department
 milestone: m-1
@@ -27,6 +27,7 @@ The pilot guest reports 2 vCPU and 3.7 GiB, so the baseline must be raised befor
 - [ ] #2 4-vCPU and 4 GiB configuration is verified on the target platform
 - [ ] #3 Two fresh guests with different student keys verify per-VM SSH identity, peer-key and password rejection, and key rotation across reboot
 - [ ] #4 DNS and outbound access to course repositories, container registries, Python dependencies and desktop editor downloads are verified
+- [ ] #5 Dated implementation notes explain the main decisions and tradeoffs (including alternatives rejected and why) and the validation evidence behind them; anything not run is recorded explicitly, not inferred
 <!-- AC:END -->
 
 ## Implementation Notes

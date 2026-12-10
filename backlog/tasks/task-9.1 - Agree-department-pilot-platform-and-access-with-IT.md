@@ -4,7 +4,7 @@ title: Agree department pilot platform and access with IT
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:03'
+updated_date: '2026-12-10 12:13'
 labels:
   - department
 milestone: m-1
@@ -28,4 +28,5 @@ The 2026-12-08 pilot was installed with nixos-anywhere on Hyper-V; what IT itsel
 - [ ] #2 Private network, VM access lifecycle and course dates are agreed
 - [ ] #3 How students receive the SSH destination and trusted host identity is agreed
 - [ ] #4 One dedicated VM per student, guest sudo, editable NixOS source and an IT recovery route are confirmed
+- [ ] #5 Dated implementation notes explain the main decisions and tradeoffs (including alternatives rejected and why) and the validation evidence behind them; anything not run is recorded explicitly, not inferred
 <!-- AC:END -->

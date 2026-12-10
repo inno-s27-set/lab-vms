@@ -4,7 +4,7 @@ title: Department pilot on Microsoft Hyper-V
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:13'
+updated_date: '2026-12-10 12:13'
 labels:
   - department
 milestone: m-1
@@ -27,4 +27,5 @@ Pilot platform is Hyper-V Gen2 UEFI with Secure Boot disabled; the current pilot
 - [ ] #2 Pilot baseline, per-VM SSH identity/key rotation and outbound access verified at 4 vCPU/4 GiB (subtask)
 - [ ] #3 Concurrent first-use demand measured and desktop upgrade checked (subtask)
 - [ ] #4 Shared acceptance checklist and student-shell checks pass on the persistent pilot deployment (shared-acceptance subtasks)
+- [ ] #5 Dated implementation notes on this task and its subtasks explain the main decisions and tradeoffs (including alternatives rejected and why) and the validation evidence behind them; anything not run is recorded explicitly, not inferred
 <!-- AC:END -->

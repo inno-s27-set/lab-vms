@@ -4,7 +4,7 @@ title: Repeat QEMU outbound access checks on additional host networks
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:13'
+updated_date: '2026-12-10 12:13'
 labels:
   - qemu
   - network
@@ -28,6 +28,7 @@ Outbound Git, registry and package access passed on this host only with the temp
 - [ ] #3 Python package access succeeds on those networks
 - [ ] #4 Nix binary cache access is verified on those networks
 - [ ] #5 Per network, it is checked and recorded whether first use needs the IPv4 DNS relay
+- [ ] #6 Dated implementation notes explain the main decisions and tradeoffs (including alternatives rejected and why) and the validation evidence behind them; anything not run is recorded explicitly, not inferred
 <!-- AC:END -->
 
 ## Implementation Notes

@@ -4,7 +4,7 @@ title: Choose course Git host and publish exercise repositories
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:14'
+updated_date: '2026-12-10 12:12'
 labels:
   - exercises
 milestone: m-1
@@ -26,6 +26,7 @@ Students clone exercises from course Git URLs inside the guest; the URL and stud
 - [ ] #2 Each exercise repository is published once on that host
 - [ ] #3 Git URLs are provided in the validated student instructions
 - [ ] #4 Student accounts can clone each exercise from inside each VM target (local QEMU x86-64, Apple Silicon ARM64 and department VM)
+- [ ] #5 Dated implementation notes explain the main decisions and tradeoffs (including alternatives rejected and why) and the validation evidence behind them; anything not run is recorded explicitly, not inferred
 <!-- AC:END -->
 
 ## Implementation Notes

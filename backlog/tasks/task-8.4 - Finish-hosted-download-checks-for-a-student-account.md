@@ -4,7 +4,7 @@ title: Finish hosted download checks for a student account
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:13'
+updated_date: '2026-12-10 12:13'
 labels:
   - release
   - qemu
@@ -27,6 +27,7 @@ Maintainer downloads and checksum verification passed on 2026-12-05 and artifact
 - [ ] #1 A student account can download both the x86-64 and ARM64 artifacts
 - [ ] #2 SHA-256 checksums are verified from the student account
 - [ ] #3 Retention is confirmed to cover the planned course use, with the expiry recorded
+- [ ] #4 Dated implementation notes explain the main decisions and tradeoffs (including alternatives rejected and why) and the validation evidence behind them; anything not run is recorded explicitly, not inferred
 <!-- AC:END -->
 
 ## Implementation Notes

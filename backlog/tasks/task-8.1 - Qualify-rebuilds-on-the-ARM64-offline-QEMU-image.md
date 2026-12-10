@@ -4,7 +4,7 @@ title: Qualify rebuilds on the ARM64 offline QEMU image
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:14'
+updated_date: '2026-12-10 12:13'
 labels:
   - apple-silicon
   - qemu
@@ -28,6 +28,7 @@ Rebuild checks on the offline recipe remain pending (see implementation notes). 
 - [ ] #1 A student edit to the packaged /etc/nixos flake is tested with nixos-rebuild test and switched to on the ARM64 offline image
 - [ ] #2 Reboot into the new generation and rollback are verified before the recipe is adopted
 - [ ] #3 If the offline image fails to qualify, a KVM-capable self-hosted ARM64 Linux runner is used as the fallback and the decision is recorded
+- [ ] #4 Dated implementation notes explain the main decisions and tradeoffs (including alternatives rejected and why) and the validation evidence behind them; anything not run is recorded explicitly, not inferred
 <!-- AC:END -->
 
 ## Implementation Notes

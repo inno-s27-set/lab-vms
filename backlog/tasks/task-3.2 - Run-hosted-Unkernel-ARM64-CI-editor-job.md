@@ -4,7 +4,7 @@ title: Run hosted Unkernel ARM64 CI editor job
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-10 11:20'
+updated_date: '2026-12-10 12:12'
 labels:
   - ci
   - unkernel
@@ -31,6 +31,7 @@ Local Unkernel trials reached Python/Pylance late and the first hover timed out 
 - [ ] #4 PostgreSQL record and OpenObserve event persistence across relaunch is verified
 - [ ] #5 Clean shutdown is verified before image upload, including when a check fails
 - [ ] #6 If language checks time out, hosted extension-host startup is compared with the local retry and the difference recorded
+- [ ] #7 Dated implementation notes explain the main decisions and tradeoffs (including alternatives rejected and why) and the validation evidence behind them; anything not run is recorded explicitly, not inferred
 <!-- AC:END -->
 
 ## Implementation Notes

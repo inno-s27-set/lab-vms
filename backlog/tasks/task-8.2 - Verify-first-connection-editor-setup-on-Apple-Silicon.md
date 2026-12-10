@@ -4,7 +4,7 @@ title: Verify first-connection editor setup on Apple Silicon
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:09'
+updated_date: '2026-12-10 12:13'
 labels:
   - apple-silicon
   - vscode
@@ -28,6 +28,7 @@ TCG evidence reused a preloaded server from a fresh VS Code 1.148.0 profile on L
 - [ ] #2 Remote edit and integrated-terminal checks pass on that first connection
 - [ ] #3 VS Code shows all four course extensions in the remote profile and their course features work
 - [ ] #4 A different desktop version installs its matching server with downloads enabled and works
+- [ ] #5 Dated implementation notes explain the main decisions and tradeoffs (including alternatives rejected and why) and the validation evidence behind them; anything not run is recorded explicitly, not inferred
 <!-- AC:END -->
 
 ## Implementation Notes

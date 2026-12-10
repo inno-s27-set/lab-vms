@@ -4,7 +4,7 @@ title: Validate the new CI checks
 status: In Progress
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-10 11:20'
+updated_date: '2026-12-10 12:13'
 labels:
   - ci
 milestone: m-1
@@ -25,6 +25,7 @@ The revised workflow is configured but hosted full-workflow results are still pe
 - [ ] #1 Revised QEMU workflow passes all gates on x86-64 KVM and ARM64 TCG (subtask)
 - [ ] #2 Hosted Unkernel ARM64 job passes and uploads only after a clean shutdown (subtask)
 - [ ] #3 Hosted results, including any failure investigation, are recorded in implementation notes on TASK-3.1 and TASK-3.2
+- [ ] #4 Dated implementation notes on this task and its subtasks explain the main decisions and tradeoffs (including alternatives rejected and why) and the validation evidence behind them; anything not run is recorded explicitly, not inferred
 <!-- AC:END -->
 
 ## Implementation Plan
