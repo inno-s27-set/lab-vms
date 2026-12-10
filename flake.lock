@@ -34,11 +34,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796923074,
-        "narHash": "sha256-BC+xlqgOCNKnQNIHEFfiHKl+bSwsDGkSY7aTysnOzIE=",
+        "lastModified": 1796924520,
+        "narHash": "sha256-ztXZDFofqivApkaZxdqVDBVg3/p9XkhlyBcIYv4xRaA=",
         "owner": "inno-s27-set",
         "repo": "course",
-        "rev": "93ae7662a59acfb7a3068e42cd05999e207e45c0",
+        "rev": "0c503fac5483656e9e1ccf4dd983172fce974a6c",
         "type": "github"
       },
       "original": {

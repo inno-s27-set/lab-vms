@@ -13,8 +13,9 @@
   # registers the Markdown pipeline. md-format's
   # nixpkgs/flake-parts/treefmt-nix inputs follow ours, keeping one
   # nixpkgs pin. `nix fmt` itself needs no install step. For editor
-  # diagnostics the devShell maintains a local editor package in
-  # .vscode/eslint whose config/node_modules symlinks point into
+  # diagnostics the devShell runs the shared md-shell-hook script
+  # from the md-format module, which maintains a local editor package
+  # in .vscode/eslint whose config/node_modules symlinks point into
   # the Nix store, so the VS Code ESLint extension (eslint.nodePath
   # + overrideConfigFile, see .vscode/settings.json) finds the same
   # pinned tools. Keeping the symlinks in .vscode/eslint instead of
@@ -56,7 +57,9 @@
       # treefmt's global excludes and the generated ESLint config's
       # ignores: checked-in fixture copies and shipped guest/probe
       # code keep their own style, Backlog.md files are CLI-managed,
-      # and generated/vendored trees are never rewritten.
+      # and generated/vendored trees are never rewritten. The
+      # .vscode/eslint symlinks the shared shellHook maintains are
+      # excluded by the module's defaults, not here.
       mdFormat = {
         enable = true;
         excludes = [
@@ -68,10 +71,6 @@
           "TODO.md"
           "tests/editor-probe/**"
           "vms/unkernel/launcher/**"
-          # Symlinks into the Nix store created by the devShell
-          # shellHook below; formatters must not write through them.
-          ".vscode/eslint/eslint.config.mjs"
-          ".vscode/eslint/prettier.config.mjs"
         ];
       };
 
@@ -110,31 +109,19 @@
               config.treefmt.build.wrapper
               # Lint-only Markdown entry point (see mdFormat above).
               config.packages.md-lint
+              # Shared editor-package symlink script (see shellHook).
+              config.packages.md-shell-hook
               # Pinned ESLint/Prettier binaries plus the node_modules
               # tree the ESLint extension resolves through the
               # .vscode/eslint symlink created in shellHook.
               mdTools
               pkgs.nodejs_26
             ];
-            shellHook = ''
-              link_editor_package_entry() {
-                if [ -L "$2" ]; then
-                  if [ "$(readlink "$2")" != "$1" ]; then
-                    rm "$2"
-                    ln -s "$1" "$2"
-                  fi
-                elif [ ! -e "$2" ]; then
-                  ln -s "$1" "$2"
-                else
-                  echo "lab-vms devShell: $2 exists and is not a symlink;" >&2
-                  echo "  leaving it alone (remove it to use the pinned Nix tools)." >&2
-                fi
-              }
-              mkdir -p .vscode/eslint
-              link_editor_package_entry ${config.packages.md-eslint-config}/eslint.config.mjs .vscode/eslint/eslint.config.mjs
-              link_editor_package_entry ${mdTools}/config/prettier.config.mjs .vscode/eslint/prettier.config.mjs
-              link_editor_package_entry ${mdTools}/node_modules .vscode/eslint/node_modules
-            '';
+            # Identical in every consumer repo; the script itself is
+            # the md-shell-hook package from the shared md-format
+            # module (course flake), so it only exists once these
+            # pins are bumped past the course change that adds it.
+            shellHook = "${config.packages.md-shell-hook}/bin/inno-md-format-shell-hook";
           };
         };
     };
