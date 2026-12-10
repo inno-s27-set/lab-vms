@@ -5,7 +5,6 @@
   },
   "markdown.validate.enabled": true,
   "nix.enableLanguageServer": true,
-  "editor.codeActionsOnSaveTimeout": 5000,
   "eslint.validate": [
     "markdown",
     "javascript",
@@ -14,25 +13,47 @@
     "typescriptreact"
   ],
   "[markdown]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode",
-    "editor.formatOnSave": true,
-    "editor.codeActionsOnSave": {
-      "source.fixAll.eslint": "explicit"
-    }
+    "editor.defaultFormatter": "VanCoding.vscode-treefmt-nix",
+    "editor.formatOnSave": true
   },
   "[json]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
-  },
-  "[jsonc]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
+    "editor.defaultFormatter": "VanCoding.vscode-treefmt-nix",
+    "editor.formatOnSave": true
   },
   "[yaml]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
+    "editor.defaultFormatter": "VanCoding.vscode-treefmt-nix",
+    "editor.formatOnSave": true
   },
   "[javascript]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
+    "editor.defaultFormatter": "VanCoding.vscode-treefmt-nix",
+    "editor.formatOnSave": true
   },
   "[typescript]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
+    "editor.defaultFormatter": "VanCoding.vscode-treefmt-nix",
+    "editor.formatOnSave": true
+  },
+  "[css]": {
+    "editor.defaultFormatter": "VanCoding.vscode-treefmt-nix",
+    "editor.formatOnSave": true
+  },
+  "[html]": {
+    "editor.defaultFormatter": "VanCoding.vscode-treefmt-nix",
+    "editor.formatOnSave": true
+  },
+  "[nix]": {
+    "editor.defaultFormatter": "VanCoding.vscode-treefmt-nix",
+    "editor.formatOnSave": true
+  },
+  "[python]": {
+    "editor.defaultFormatter": "VanCoding.vscode-treefmt-nix",
+    "editor.formatOnSave": true
+  },
+  "[shellscript]": {
+    "editor.defaultFormatter": "VanCoding.vscode-treefmt-nix",
+    "editor.formatOnSave": true
+  },
+  "[toml]": {
+    "editor.defaultFormatter": "VanCoding.vscode-treefmt-nix",
+    "editor.formatOnSave": true
   }
 }

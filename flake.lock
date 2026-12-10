@@ -20,6 +20,33 @@
         "type": "github"
       }
     },
+    "md-format": {
+      "inputs": {
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "sentences-per-line": "sentences-per-line",
+        "treefmt-nix": [
+          "treefmt-nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796899921,
+        "narHash": "sha256-bxujLTSkpl4am8DxGKrBsT4ncOOegAxGS2O/WehyOhQ=",
+        "owner": "inno-s27-set",
+        "repo": "course",
+        "rev": "6e855f7d50b537144b78c0b2c11c90e296373830",
+        "type": "github"
+      },
+      "original": {
+        "owner": "inno-s27-set",
+        "repo": "course",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1796121032,
@@ -39,8 +66,25 @@
     "root": {
       "inputs": {
         "flake-parts": "flake-parts",
+        "md-format": "md-format",
         "nixpkgs": "nixpkgs",
         "treefmt-nix": "treefmt-nix"
+      }
+    },
+    "sentences-per-line": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796849389,
+        "narHash": "sha256-p4ljsKAbBxv3ol7Sfvhj6V34UDbpO1yKoei4b+nJ+hs=",
+        "owner": "inno-s27-set",
+        "repo": "sentences-per-line",
+        "rev": "5f38f8ac6584d9c0725d0fed4349fa3ab6f5693d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "inno-s27-set",
+        "repo": "sentences-per-line",
+        "type": "github"
       }
     },
     "treefmt-nix": {

@@ -1,7 +1,7 @@
 {
   "recommendations": [
+    "VanCoding.vscode-treefmt-nix",
     "dbaeumer.vscode-eslint",
-    "esbenp.prettier-vscode",
     "jnoortheen.nix-ide"
   ]
 }

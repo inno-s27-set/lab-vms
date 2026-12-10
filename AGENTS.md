@@ -116,10 +116,14 @@ Forward SSH on host loopback, clone each exercise inside the VM, and open its ch
 - **Format after editing.**
   Run `nix fmt` at the repository root after any edit.
   The root flake (`flake.nix`, treefmt-nix via flake-parts) runs every formatter in one pass and is the single source of truth for formatter scope and exclusions; see its comments before changing either.
-  It needs the pnpm workspace installed first (`pnpm install --frozen-lockfile` and `pnpm run build:md-tools`), because ESLint and Prettier run pinned from `node_modules`, not from nixpkgs.
-  The devShell provides Node 26 and pnpm directly from nixpkgs.
-  The `packageManager` pin in `package.json` matches the nixpkgs pnpm version at the pinned nixpkgs revision.
-  For Markdown the pipeline order is ESLint sentences-per-line fix, then Prettier, then ESLint check; `pnpm run format:md:fix` remains the Markdown-only equivalent and is what CI and editor-on-save use.
+  ESLint, Prettier and the sentences-per-line plugin come from the shared course flake (the `md-format` input in `flake.nix`), built hermetically in Nix.
+  No `pnpm install` or workspace build is needed before `nix fmt`.
+  The devShell provides Node 26, the treefmt wrapper and `inno-md-lint`.
+  It also creates a `node_modules` symlink to the pinned Nix tools so the VS Code ESLint extension finds them for diagnostics.
+  Tool versions are pinned centrally by the course flake's `md-tools/pnpm-lock.yaml`, so bump them there rather than in this repo.
+  For Markdown the pipeline order is ESLint sentences-per-line fix, then Prettier, then ESLint check.
+  Editor format-on-save runs the same treefmt pipeline through the treefmt VS Code extension (`.vscode/settings.json`).
+  CI gates on the treefmt flake check instead of a separate changed-Markdown lint step.
   Run `python3 tests/check_docs.py .` after any Markdown edit.
   Prose is one sentence per line; Prettier with `proseWrap: "preserve"` owns tables, lists and emphasis (see `prettier.config.mjs`).
 

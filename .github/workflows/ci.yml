@@ -53,31 +53,13 @@ jobs:
       - name: Check markdown links and anchors
         run: python3 tests/check_docs.py .
 
-      # Maintainer-host linting only (see package.json); the guest image
-      # does not ship these tools. Legacy docs are not yet migrated, so
-      # this gate covers only Markdown changed in the pull request.
-      - name: Lint and format-check changed Markdown (sentences per line, Prettier)
-        run: |
-          git diff --name-only --diff-filter=ACMR \
-            "${{ github.event.pull_request.base.sha }}...HEAD" \
-            -- '*.md' ':!tools/sentences-per-line/**' ':!**/.venv/**' \
-            ':!backlog/**' ':!TODO.md' \
-            > "$RUNNER_TEMP/changed-md.txt"
-          if [ ! -s "$RUNNER_TEMP/changed-md.txt" ]; then
-            echo "No Markdown files changed; skipping sentences-per-line lint."
-            exit 0
-          fi
-          cat "$RUNNER_TEMP/changed-md.txt"
-          cat > "$RUNNER_TEMP/lint-changed.sh" <<'EOS'
-          set -euo pipefail
-          pnpm install --frozen-lockfile --ignore-scripts
-          pnpm run build:md-tools
-          mapfile -t changed < "$RUNNER_TEMP/changed-md.txt"
-          pnpm exec eslint --max-warnings 0 "${changed[@]}"
-          pnpm exec prettier --check "${changed[@]}"
-          EOS
-          nix shell --no-write-lock-file --inputs-from path:./vms \
-            nixpkgs#nodejs_26 nixpkgs#pnpm --command bash "$RUNNER_TEMP/lint-changed.sh"
+      # Maintainer-host formatting only (see flake.nix); the guest image
+      # does not ship these tools. The shared course flake builds the
+      # pinned ESLint/Prettier/sentences-per-line tools hermetically, so
+      # the gate is a plain treefmt check over the whole tree: it
+      # formats a copy of the source in the sandbox and fails on drift.
+      - name: Check formatting (treefmt)
+        run: nix build --no-link --no-write-lock-file .#checks.x86_64-linux.treefmt
 
   build:
     name: ${{ matrix.artifact }} on ${{ matrix.runner }}
