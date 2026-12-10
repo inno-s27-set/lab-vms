@@ -1,22 +1,9 @@
-import mdFormat from "inno-md-format/eslint";
-
-// Editor diagnostics via the devShell node_modules symlink (see
-// flake.nix). CLI/treefmt runs use the generated config from the
-// course flake's md-format module instead; keep the ignores in sync
-// with mdFormat.excludes there. Backlog.md task files are CLI-managed
-// (see AGENTS.md): never lint or --fix them directly.
-export default [
-  {
-    ignores: [
-      "**/.scratch/**",
-      "**/.venv/**",
-      ".direnv/**",
-      "backlog/**",
-      "TODO.md",
-      "fixtures/**",
-      "tests/editor-probe/**",
-      "vms/unkernel/launcher/**",
-    ],
-  },
-  ...mdFormat,
-];
+// Manual-run shim: re-export the generated config through the
+// local .vscode/eslint package (a devShell-created symlink to the
+// Nix-generated config carrying this repo's mdFormat excludes).
+// VS Code normally bypasses this file via
+// eslint.options.overrideConfigFile (see .vscode/settings.json);
+// this shim serves ESLint runs from the repo root. CLI/treefmt
+// runs use the generated config from the course flake's
+// md-format module directly.
+export { default } from "./.vscode/eslint/eslint.config.mjs";

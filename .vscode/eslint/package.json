@@ -1,0 +1,12 @@
+{
+  "name": "inno-md-format",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local editor package for the pinned Nix Markdown tools. The devShell shellHook symlinks eslint.config.mjs (generated config), prettier.config.mjs and node_modules from the Nix store into this directory (gitignored); .vscode/settings.json points vscode-eslint here via eslint.nodePath and eslint.options.overrideConfigFile. Do not edit the symlinks.",
+  "exports": {
+    "./eslint": "./eslint.config.mjs",
+    "./prettier": "./prettier.config.mjs",
+    "./package.json": "./package.json"
+  }
+}

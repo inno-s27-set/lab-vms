@@ -12,9 +12,13 @@
   # md-format input, pinned in flake.lock), whose treefmt module
   # registers the Markdown pipeline. md-format's
   # nixpkgs/flake-parts/treefmt-nix inputs follow ours, keeping one
-  # nixpkgs pin. The devShell symlinks the pinned node_modules from
-  # the course flake so the VS Code ESLint extension finds the same
-  # tools for diagnostics; `nix fmt` itself needs no install step.
+  # nixpkgs pin. `nix fmt` itself needs no install step. For editor
+  # diagnostics the devShell maintains a local editor package in
+  # .vscode/eslint whose config/node_modules symlinks point into
+  # the Nix store, so the VS Code ESLint extension (eslint.nodePath
+  # + overrideConfigFile, see .vscode/settings.json) finds the same
+  # pinned tools. Keeping the symlinks in .vscode/eslint instead of
+  # a root node_modules leaves the root free for a real install.
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     flake-parts = {
@@ -56,12 +60,18 @@
       mdFormat = {
         enable = true;
         excludes = [
+          "**/.scratch/**"
+          "**/.venv/**"
           ".direnv/**"
           "fixtures/**"
           "backlog/**"
           "TODO.md"
           "tests/editor-probe/**"
           "vms/unkernel/launcher/**"
+          # Symlinks into the Nix store created by the devShell
+          # shellHook below; formatters must not write through them.
+          ".vscode/eslint/eslint.config.mjs"
+          ".vscode/eslint/prettier.config.mjs"
         ];
       };
 
@@ -101,23 +111,29 @@
               # Lint-only Markdown entry point (see mdFormat above).
               config.packages.md-lint
               # Pinned ESLint/Prettier binaries plus the node_modules
-              # tree the ESLint extension resolves through the symlink
-              # created in shellHook.
+              # tree the ESLint extension resolves through the
+              # .vscode/eslint symlink created in shellHook.
               mdTools
               pkgs.nodejs_26
             ];
             shellHook = ''
-              if [ -L node_modules ]; then
-                if [ "$(readlink node_modules)" != "${mdTools}/node_modules" ]; then
-                  rm node_modules
-                  ln -s ${mdTools}/node_modules node_modules
+              link_editor_package_entry() {
+                if [ -L "$2" ]; then
+                  if [ "$(readlink "$2")" != "$1" ]; then
+                    rm "$2"
+                    ln -s "$1" "$2"
+                  fi
+                elif [ ! -e "$2" ]; then
+                  ln -s "$1" "$2"
+                else
+                  echo "lab-vms devShell: $2 exists and is not a symlink;" >&2
+                  echo "  leaving it alone (remove it to use the pinned Nix tools)." >&2
                 fi
-              elif [ ! -e node_modules ]; then
-                ln -s ${mdTools}/node_modules node_modules
-              else
-                echo "lab-vms devShell: node_modules exists and is not a symlink;" >&2
-                echo "  leaving it alone (remove it to use the pinned Nix tools)." >&2
-              fi
+              }
+              mkdir -p .vscode/eslint
+              link_editor_package_entry ${config.packages.md-eslint-config}/eslint.config.mjs .vscode/eslint/eslint.config.mjs
+              link_editor_package_entry ${mdTools}/config/prettier.config.mjs .vscode/eslint/prettier.config.mjs
+              link_editor_package_entry ${mdTools}/node_modules .vscode/eslint/node_modules
             '';
           };
         };

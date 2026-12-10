@@ -1,7 +1,5 @@
 .scratch
 /result
 __pycache__
-# No trailing slash: node_modules is a symlink to the Nix tools tree
-# in the devShell, and gitignore directory patterns do not match it.
-node_modules
+node_modules/
 .direnv

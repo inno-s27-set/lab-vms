@@ -12,6 +12,10 @@
     "typescript",
     "typescriptreact"
   ],
+  "eslint.nodePath": ".vscode/eslint/node_modules",
+  "eslint.options": {
+    "overrideConfigFile": ".vscode/eslint/eslint.config.mjs"
+  },
   "[markdown]": {
     "editor.defaultFormatter": "VanCoding.vscode-treefmt-nix",
     "editor.formatOnSave": true
