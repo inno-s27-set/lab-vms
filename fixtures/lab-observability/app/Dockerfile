@@ -10,8 +10,11 @@ ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
 
 COPY pyproject.toml ./
 # The flake asserts this exact version matches the development shell's pkgs.uv.
+# The builder stage runs as root in a disposable layer: only /opt/venv is
+# copied to the runtime stage, which runs as app.
 RUN uv_requirement="$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["tool"]["uv"]["required-version"])')" \
-    && pip install --no-cache-dir --no-deps --only-binary=:all: "uv${uv_requirement}"
+    && pip install --root-user-action=ignore --disable-pip-version-check \
+        --no-cache-dir --no-deps --only-binary=:all: "uv${uv_requirement}"
 RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=uv.lock,target=uv.lock \
     uv sync --locked --no-dev --no-install-project
