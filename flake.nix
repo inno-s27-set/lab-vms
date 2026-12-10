@@ -1,22 +1,20 @@
 {
-  description = "Lab VM maintainer formatting: shared organisation Markdown pipeline (course flake) plus nixfmt, Ruff, shfmt and Taplo";
+  description = "Lab VM maintainer-host tooling";
 
-  # Root flake for maintainer-host formatting only. The VM images keep
-  # their own pinned flake in vms/ (see vms/flake.nix); nothing here is
-  # shipped in a guest image. The nixpkgs input tracks the same branch
-  # as vms/flake.nix, and flake.lock pins the same revision, so the
-  # formatters below come from the nixpkgs the guests are built with.
+  # Root flake for maintainer-host tooling; nothing here is shipped
+  # in a guest image. The VM images keep their own pinned flake in
+  # vms/ (see vms/flake.nix). The nixpkgs input tracks the same
+  # branch as vms/flake.nix, and flake.lock pins the same revision,
+  # so tools used here come from the nixpkgs the guests are built
+  # with.
   #
-  # ESLint, Prettier and the sentences-per-line plugin are no longer
-  # run from a local pnpm workspace: they are built hermetically by
-  # the shared course flake (md-format input, pinned in flake.lock),
-  # whose treefmt module registers the Markdown pipeline. This flake
-  # therefore needs no node_modules and no install step before
-  # `nix fmt`; the devShell only adds a node_modules symlink so the
-  # VS Code ESLint extension finds the same pinned tools for
-  # diagnostics. md-format's nixpkgs/flake-parts/treefmt-nix inputs
-  # follow ours, keeping one nixpkgs pin for formatter and guests;
-  # its sentences-per-line pin stays centralised in course's lock.
+  # Markdown tooling comes from the shared course flake (the
+  # md-format input, pinned in flake.lock), whose treefmt module
+  # registers the Markdown pipeline. md-format's
+  # nixpkgs/flake-parts/treefmt-nix inputs follow ours, keeping one
+  # nixpkgs pin. The devShell symlinks the pinned node_modules from
+  # the course flake so the VS Code ESLint extension finds the same
+  # tools for diagnostics; `nix fmt` itself needs no install step.
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     flake-parts = {
