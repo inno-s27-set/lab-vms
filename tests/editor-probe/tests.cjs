@@ -12,6 +12,7 @@ async function checkTerminal(root, expectedArch, requireCompose, observations, s
     if (error.code !== 'FileNotFound') throw error;
   });
 
+  const terminalCreatedAt = Date.now();
   const terminal = vscode.window.createTerminal({name: 'Course VM probe', cwd: root});
   const listeners = [];
   let closeTerminal;
@@ -41,6 +42,7 @@ async function checkTerminal(root, expectedArch, requireCompose, observations, s
     terminal.show();
     save({stage: 'waiting-for-terminal-shell', composeRequired: requireCompose});
     const integration = await within(Promise.race([ready, closed]), 'Integrated terminal shell integration', 180_000);
+    observations.terminalShellIntegrationReadySeconds = (Date.now() - terminalCreatedAt) / 1000;
 
     const terminalCheck = requireCompose
       ? 'import platform, subprocess; '
@@ -50,39 +52,84 @@ async function checkTerminal(root, expectedArch, requireCompose, observations, s
       : 'import platform; print("editor-terminal-ok", platform.machine())';
     const workspace = "'" + root.path.replaceAll("'", "'\\''") + "'";
     const command = `pwd && test "$PWD" = ${workspace} && python3 -c '${terminalCheck}' > .editor-terminal-probe`;
-    let execution;
-    const finished = new Promise(resolve => {
-      listen(vscode.window.onDidEndTerminalShellExecution(event => {
-        if (event.terminal === terminal && event.execution === execution) resolve(event.exitCode);
-      }));
-    });
-    execution = integration.executeCommand(command);
-    const capture = (async () => {
-      for await (const chunk of execution.read()) commandOutput = (commandOutput + chunk).slice(-4096);
-    })();
-    save({stage: 'waiting-for-terminal-command', terminalCommandTimeoutMs: TERMINAL_COMMAND_TIMEOUT_MS,
-      terminalCommand: command});
     const expected = `editor-terminal-ok ${expectedArch}${requireCompose ? ' compose-ok' : ''}`;
+    const dispatchAttempts = [];
+    observations.terminalDispatchAttempts = dispatchAttempts;
+    const dispatch = mode => {
+      let execution;
+      const finished = new Promise(resolve => {
+        listen(vscode.window.onDidEndTerminalShellExecution(event => {
+          if (event.terminal === terminal && event.execution === execution) resolve(event.exitCode);
+        }));
+      });
+      execution = integration.executeCommand(command);
+      const capture = (async () => {
+        for await (const chunk of execution.read()) commandOutput = (commandOutput + chunk).slice(-4096);
+      })();
+      dispatchAttempts.push({mode, atSeconds: (Date.now() - terminalCreatedAt) / 1000});
+      return {finished, capture};
+    };
     const readMarker = () => within(vscode.workspace.fs.readFile(output), 'Read terminal marker', 10_000)
       .then(buffer => Buffer.from(buffer).toString().trim());
-    const pollMarker = async () => {
-      const deadline = Date.now() + TERMINAL_COMMAND_TIMEOUT_MS;
+    // Poll for the expected marker content rather than mere existence: a
+    // reported completion can precede the queued command's marker write, and
+    // the redirection creates an empty file before python3 runs. In the
+    // fallback path a dispatch can also be lost entirely (run 48534643908:
+    // the bracketed paste never reached zsh, the output stream ended empty,
+    // and no marker appeared in 180 s), so after a grace period first submit
+    // any queued line with a bare Enter, then re-dispatch once through shell
+    // integration. The check command only reads state, so a duplicate
+    // dispatch writing the same marker is harmless.
+    const pollMarker = async (budgetMs, allowRetry) => {
+      const deadline = Date.now() + budgetMs;
+      const pollStarted = Date.now();
+      let submittedQueuedLine = false;
+      let redispatched = false;
+      let polls = 0;
+      let lastContent = '';
       for (;;) {
+        polls += 1;
+        let error = null;
         try {
-          return await readMarker();
-        } catch (error) {
-          if (Date.now() >= deadline) throw error;
-          save({stage: 'waiting-for-terminal-marker', lastError: String(error),
-            terminalOutput: stripVTControlCharacters(commandOutput).trim()});
-          await delay(1000);
+          lastContent = await readMarker();
+          if (lastContent === expected) return lastContent;
+        } catch (readError) {
+          error = readError;
+          lastContent = '';
         }
+        if (Date.now() >= deadline) {
+          if (error) throw error;
+          return lastContent;
+        }
+        const elapsed = Date.now() - pollStarted;
+        if (allowRetry && !submittedQueuedLine && elapsed >= 10_000) {
+          submittedQueuedLine = true;
+          dispatchAttempts.push({mode: 'sendText-enter', atSeconds: (Date.now() - terminalCreatedAt) / 1000});
+          terminal.sendText('', true);
+        } else if (allowRetry && !redispatched && elapsed >= 30_000) {
+          redispatched = true;
+          const retry = dispatch('shellIntegration-retry');
+          retry.capture.catch(captureError => {
+            observations.terminalRetryCaptureError = String(captureError);
+          });
+          retry.finished.then(code => {
+            observations.terminalRetryExitCode = code ?? null;
+          });
+        }
+        save({stage: 'waiting-for-terminal-marker', ...(error ? {lastError: String(error)} : {}),
+          terminalOutput: stripVTControlCharacters(commandOutput).trim(),
+          terminalMarkerPolls: polls});
+        await delay(1000);
       }
     };
+    const first = dispatch('shellIntegration');
+    save({stage: 'waiting-for-terminal-command', terminalCommandTimeoutMs: TERMINAL_COMMAND_TIMEOUT_MS,
+      terminalCommand: command, terminalDispatchAttempts: dispatchAttempts});
     let exitCode;
     let marker;
     try {
       // The exit event is the primary signal.
-      exitCode = await within(Promise.race([Promise.race([finished, capture]), closed]),
+      exitCode = await within(Promise.race([Promise.race([first.finished, first.capture]), closed]),
         'Integrated terminal command completion', TERMINAL_COMMAND_TIMEOUT_MS);
     } catch (error) {
       observations.terminalCompletion = String(error);
@@ -93,14 +140,17 @@ async function checkTerminal(root, expectedArch, requireCompose, observations, s
     // probe's command as a bracketed paste, and its start hook can run before
     // the paste ends, where it is ignored; the end hook can then report the
     // command as ended without a start. The terminal's Enter-to-run setting
-    // still runs it, so fall back to the marker the command writes.
+    // still runs it, so fall back to the marker the command writes. A
+    // reported zero exit can equally precede that write (or be spurious,
+    // from an empty execution), so poll for it instead of reading once,
+    // with the same lost-dispatch retries inside the shorter budget.
     if (exitCode !== undefined) {
       assert.equal(exitCode, 0, `Integrated terminal command exited with status ${exitCode}`);
       save({stage: 'reading-terminal-marker'});
-      marker = await readMarker();
+      marker = await pollMarker(60_000, true);
     } else {
       save({stage: 'waiting-for-terminal-marker'});
-      marker = await pollMarker();
+      marker = await pollMarker(TERMINAL_COMMAND_TIMEOUT_MS, true);
     }
     observations.terminalCommandExitCode = exitCode ?? null;
     assert.equal(marker, expected, `Integrated terminal marker differed from ${JSON.stringify(expected)}`);

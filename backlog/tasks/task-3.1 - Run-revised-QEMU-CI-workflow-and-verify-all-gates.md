@@ -1,10 +1,10 @@
 ---
 id: TASK-3.1
 title: Run revised QEMU CI workflow and verify all gates
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-10 12:12'
+updated_date: '2026-12-10 12:24'
 labels:
   - ci
   - qemu
@@ -35,6 +35,16 @@ Plan steps 1-3 are one workflow run, not three separate runs: both QEMU jobs mus
 - [ ] #8 Both jobs upload images and checksums, with their editor reports, only after all checks pass
 - [ ] #9 Dated implementation notes explain the main decisions and tradeoffs (including alternatives rejected and why) and the validation evidence behind them; anything not run is recorded explicitly, not inferred
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Harden editor-probe checkTerminal (tests/editor-probe/tests.cjs): record shell-integration-ready time and every dispatch attempt in the report; in the marker-poll fallback, first send a bare Enter (submit any queued line) after ~10 s with no marker, then re-dispatch once via executeCommand after ~30 s if still absent, instead of only polling for 180 s. Marker file remains the evidence; idempotent check command makes a duplicate dispatch safe.
+2. Surface diagnostics in CI log: vscode_smoke.check_editor failure message includes terminalOutput and dispatch attempts from the report; print tail of editor-launch.log on failure.
+3. Upload diagnostics from the editor step in .github/workflows/ci.yml: editor-launch.log, qemu/serial (QEMU) or launcher (Unkernel) logs, and editor-data/logs/** alongside editor-report.json. Explicit file list only - never ssh_config, student-key, instance keys/data disk, or editor-data/User.
+4. Validate locally: node --check probe sources; stub-vscode harness in .scratch covering lost-dispatch-then-retry-success, queued-line-then-Enter, normal exit, and never-appears; nix fmt; actionlint/YAML sanity if available. Hosted rerun pending push (no push without authorization) - record explicitly.
+5. Update testing.md artifact note if it describes contents; append dated evidence to TASK-3.1 notes (run 48534643908 root cause, changes, what was not run); commit locally, no push.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
@@ -181,4 +191,10 @@ The desktop probe now loads from the checkout so VS Code activates it in the iso
 Migrated-evidence pointer (2026-12-10): the hosted student-shell entry (run 227c1d9) is recorded canonically in TASK-5.5's implementation notes; it supports the hosted part of AC #3 here.
 
 2026-12-10 Moscow: hosted source-gate failure in run 48532738122 at ca0e1b8 (Check lab source flake check, unkernel-config drv not valid on a fresh store under Nix 2.35.2) blocked the build matrix via needs before any QEMU job started. Root cause and fix are recorded in detail on TASK-3 (discard drvPath string context in check-config.nix; fresh-store Nix 2.35.6 flake check now passes). Hosted QEMU rerun remains pending a push; no criterion here is checked by that note.
+
+2026-12-10 Moscow: hosted editor-probe terminal failure in run 48534643908 (qemu-x86_64 job 149111199470 at 3961c5d) investigated and hardened. The image build, Compose stack, preload, and remote-edit checks passed; the probe failed at waiting-for-terminal-marker (EntryNotFound for .editor-terminal-probe, tests.cjs pollMarker). The qemu-x86_64 report has edit true, terminalOutput empty, no terminalCompletion key, 186.0 s elapsed. The other three jobs in the run passed the same fallback code path with terminalCommandExitCode null and terminalOutput '/home/student/observability\r\n%': unkernel-aarch64 (118.1 s) and qemu-aarch64 TCG (175.3 s, downloaded 2026-12-10). qemu-x86_64 also passed this path in run 48137646456 on 2026-12-08 at aadbcf6 (15.6 s, same terminalOutput). tests/editor-probe/tests.cjs and vms/student-shell.nix are byte-identical between aadbcf6 and 3961c5d, so this is not a regression or arch mismatch. Conclusion: the shell-integration executeCommand bracketed paste was lost before reaching interactive zsh (the known zsh paste race behind 46d74f2, in a worse variant) - the command never ran, proven by empty captured output and the absent marker (the redirection creates the marker before python3 runs, and pwd output would have been captured). Image, Docker, Compose, preload and edit are exonerated; the exact sub-cause (paste timing against zsh/plugin startup on the fast KVM path) was not captured by the previously uploaded state, which was only the final editor-report.json.
+
+2026-12-10 Moscow: probe hardening and diagnostics upload for that failure. tests/editor-probe/tests.cjs: record terminalShellIntegrationReadySeconds and terminalDispatchAttempts; poll for expected marker content instead of first successful read in both exit and fallback paths (60 s budget with a reported exit, 180 s fallback); after 10 s without the expected marker submit any queued line with sendText('', true), after 30 s re-dispatch once via executeCommand. Primary dispatch stays executeCommand because it is validated on Unkernel, QEMU ARM64 and Dec-08 x86_64; a whole-probe retry was rejected because it would repeat edit/hover work and need window lifecycle changes, while duplicate dispatch of this read-only check is harmless. tests/vscode_smoke.py: failure message now appends terminalOutput (last 500 chars) and dispatchAttempts, and prints the last 50 lines of editor-launch.log on failure. .github/workflows/ci.yml: the *-vscode-report upload now also carries editor-launch.log, qemu-*.log, serial-*.log, launcher-*.log, and editor-data/logs/** for editor and setup phases, by explicit name only - SSH configs/keys, Unkernel instance data, disks, and editor-data/User are never uploaded. testing.md artifact paragraphs updated to match (keys stay in the trial directory).
+
+Validation on this tree 2026-12-10: stub-vscode harness .scratch/probe-stub/run-stub.cjs (scratch only, not committed) passes five scenarios - normal fallback poll, queued line submitted by sendText-enter at ~10 s, lost first dispatch recovered by re-dispatch at ~30 s, exit-event-then-late-marker at ~12 s, non-zero exit still fails the probe. node --check passes on all tests/editor-probe/*.cjs; py_compile passes on tests/vscode_smoke.py; ci.yml parses as YAML; python3 tests/check_docs.py passes; nix fmt with workspace XDG cache reports 0 changed. Exit-path retry was enabled after diff review because a reported exit can be spurious (Dec-07 empty-execution case). NOT run: no real guest and no hosted rerun - pushing needs new authorization, so TASK-3.1/TASK-3.2 hosted gates remain pending and no acceptance criterion is checked by this note. No installed probe copy exists outside the checkout (all current runs load it via --extensionDevelopmentPath); historical .scratch trial copies were left untouched because they are cited evidence.
 <!-- SECTION:NOTES:END -->

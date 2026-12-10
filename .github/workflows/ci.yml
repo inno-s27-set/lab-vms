@@ -222,12 +222,24 @@ jobs:
           esac
           printf '\nPassed desktop Remote-SSH, language features, and HTTP through VS Code forwards for the app and OpenObserve.\n' >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload VS Code probe report
+      # Diagnostics for editor failures, kept beside the probe report the
+      # acceptance checks read. Explicit names only: trial SSH configs and
+      # keys, Unkernel instance data, and editor-data/User stay local.
+      - name: Upload VS Code probe report and logs
         if: ${{ !cancelled() && steps.vscode-preload.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.artifact }}-vscode-report
-          path: .scratch/${{ matrix.format == 'qcow2' && 'qemu' || 'unkernel' }}-vscode-${{ matrix.architecture }}.*/editor-report.json
+          path: |
+            .scratch/${{ matrix.format == 'qcow2' && 'qemu' || 'unkernel' }}-vscode-${{ matrix.architecture }}.*/editor-report.json
+            .scratch/${{ matrix.format == 'qcow2' && 'qemu' || 'unkernel' }}-vscode-${{ matrix.architecture }}.*/editor-launch.log
+            .scratch/${{ matrix.format == 'qcow2' && 'qemu' || 'unkernel' }}-vscode-${{ matrix.architecture }}.*/qemu-editor.log
+            .scratch/${{ matrix.format == 'qcow2' && 'qemu' || 'unkernel' }}-vscode-${{ matrix.architecture }}.*/qemu-setup.log
+            .scratch/${{ matrix.format == 'qcow2' && 'qemu' || 'unkernel' }}-vscode-${{ matrix.architecture }}.*/serial-editor.log
+            .scratch/${{ matrix.format == 'qcow2' && 'qemu' || 'unkernel' }}-vscode-${{ matrix.architecture }}.*/serial-setup.log
+            .scratch/${{ matrix.format == 'qcow2' && 'qemu' || 'unkernel' }}-vscode-${{ matrix.architecture }}.*/launcher-editor.log
+            .scratch/${{ matrix.format == 'qcow2' && 'qemu' || 'unkernel' }}-vscode-${{ matrix.architecture }}.*/launcher-setup.log
+            .scratch/${{ matrix.format == 'qcow2' && 'qemu' || 'unkernel' }}-vscode-${{ matrix.architecture }}.*/editor-data/logs/**
           include-hidden-files: true
           if-no-files-found: ignore
 

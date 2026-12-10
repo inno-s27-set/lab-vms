@@ -1,5 +1,6 @@
 """Check a guest's VS Code preload and exercise it through the desktop client."""
 
+from collections import deque
 import hashlib
 import json
 import os
@@ -7,6 +8,7 @@ from pathlib import Path
 import re
 import signal
 import subprocess
+import sys
 import time
 
 
@@ -178,10 +180,14 @@ def check_editor(cli, trial, arch, destination):
                 time.sleep(2)
             if report.get("passed") is not True:
                 stage = report.get("failedStage", report.get("stage", "startup"))
-                raise RuntimeError(
-                    f"VS Code probe failed at {stage}: "
-                    f"{report.get('error', 'no passing report before the deadline')}"
-                )
+                detail = report.get("error", "no passing report before the deadline")
+                output = (report.get("terminalOutput") or "").strip()
+                if output:
+                    detail += f" terminalOutput={output[-500:]!r}"
+                attempts = report.get("terminalDispatchAttempts") or []
+                if attempts:
+                    detail += f" dispatchAttempts={attempts!r}"
+                raise RuntimeError(f"VS Code probe failed at {stage}: {detail}")
             hover = report.get("hover", {}).get("results", [])
             forwards = report.get("forwards", {})
             if not (
@@ -204,6 +210,13 @@ def check_editor(cli, trial, arch, destination):
                 raise RuntimeError(
                     "Remote-SSH did not report finding the existing server installation"
                 )
+        except RuntimeError:
+            launch_log = trial / "editor-launch.log"
+            if launch_log.exists():
+                print("Last lines from editor-launch.log", file=sys.stderr)
+                with launch_log.open(encoding="utf-8", errors="replace") as lines:
+                    sys.stderr.writelines(deque(lines, maxlen=50))
+            raise
         finally:
             # The --wait CLI and Electron share a dedicated process group.
             try:

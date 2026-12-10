@@ -142,7 +142,8 @@ After a reboot it checks that both persisted, then starts the pinned VS Code des
 The probe verifies the existing server installation, a remote edit, the four running services in the integrated terminal, and the course language checks.
 It requests `/health` from the app and `/healthz` from OpenObserve through VS Code's forwarded ports 8080 and 5080.
 On GitHub, inspect the `qemu-x86_64-vscode-report` and `qemu-aarch64-vscode-report` artifacts for `passed: true` and both successful forwards.
-The runner keeps the SSH keys and raw logs in its disposable trial directory.
+For a failed editor step, the same artifact carries `editor-launch.log`, the QEMU and serial logs, and the Remote-SSH output under `editor-data/logs`.
+The runner keeps the SSH keys in its disposable trial directory and never uploads them.
 
 To reproduce from the repository root, set `image` to a current, checksum-verified image and `code` to the pinned desktop's `bin/code` for the Linux host.
 Use `arch=aarch64 config=qemu-aarch64 accel=tcg` for the ARM64 image and `accel=tcg` for x86-64 without KVM.
@@ -240,7 +241,7 @@ Use a separate disposable instance to check fallback when the system profile is 
 The Unkernel job uses the pinned Unkernel npm package on Node.js 24, four guest vCPUs, 3072 MiB of guest RAM and a dedicated 16 GiB sparse data disk.
 It reaches the guest through pinned loopback SSH on port 2222, starts the checked-in observability workload, and checks that its PostgreSQL record and OpenObserve event survive a clean relaunch.
 The same desktop probe as QEMU then checks server preload reuse, editing, the integrated terminal, Python language features and both VS Code port forwards.
-Inspect the `unkernel-aarch64-vscode-report` artifact for `passed: true` and both forwards.
+Inspect the `unkernel-aarch64-vscode-report` artifact for `passed: true` and both forwards, or its launch, launcher, and Remote-SSH logs when the editor step fails.
 Image upload requires the probe and a clean shutdown.
 
 From the repository root, set `image` to the checksum-verified root image and `code` to the matching Linux desktop's `bin/code`.
