@@ -4,7 +4,7 @@ title: Run shared acceptance test on fresh clone-first guests
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-10 12:13'
+updated_date: '2026-12-11 06:49'
 labels:
   - acceptance
 milestone: m-1
@@ -42,7 +42,7 @@ Zsh saves 10,000 history entries in `~/.zsh_history`.
 Before the first-login fix, the all-systems flake check passed, the department sample evaluated, and the packaged rebuild source reproduced all three guest configurations.
 The pinned x86-64 binaries and generated startup files passed an isolated prompt and history check across two sessions.
 The pinned ARM64 binaries passed architecture checks.
-[Student shell module](../../vms/student-shell.nix)
+[Student shell module](../../vms/student/shell.nix)
 
 ### Migrated evidence: Shell plugin additions and cross-target status 2026-12-08 (progress.md) — supports parent context for AC #2; QEMU boot checks and Unkernel/pilot runtime checks pending at the time
 
@@ -54,4 +54,6 @@ The same module was built and activated temporarily on the department pilot; an 
 The original generation was restored and the temporary checkout removed.
 The QEMU boot checks and the ARM64 and Unkernel runtime checks remain pending.
 Pilot evidence · [Shell checks](../../tests/qemu-smoke.py)
+
+2026-12-11 (TASK-15.2): the Student shell module link target above was retargeted from ../../vms/student-shell.nix to ../../vms/student/shell.nix because the module moved under vms/student/. Wording preserved verbatim apart from the link target, following the migration convention recorded in the notes above; check_docs.py scans backlog/ and would otherwise fail on the dead link.
 <!-- SECTION:NOTES:END -->

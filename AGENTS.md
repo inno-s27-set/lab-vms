@@ -10,7 +10,7 @@ Read the objective in Backlog milestone m-1, the [shared acceptance checklist](t
 Inspect the source before claiming behavior.
 
 Use the [QEMU/KVM instructions](vms/qemu/README.md) for the QEMU image.
-It imports `vms/student.nix` and shares the VM flake's nixpkgs input with Unkernel.
+It imports `vms/student/default.nix` and shares the VM flake's nixpkgs input with Unkernel.
 Use dedicated test disks for the [four-vCPU Unkernel instructions](vms/unkernel/README.md), an official ARM64 path equal to QEMU ARM64.
 Preserve retained runtime pins, disks and GC roots.
 Keep host file sharing disabled on course VMs.
@@ -110,7 +110,7 @@ Forward SSH on host loopback, clone each exercise inside the VM, and open its ch
   Keep the installed VS Code probe extension copy in sync after editing `tests/editor-probe/`.
 - **Living docs mirror the config; dated docs do not.**
   When a change alters packages, extensions, pins or versions, ports, shell settings, `stateVersion`, or guest counts, search the living docs (`README.md`, `vms/README.md`, `vms/department.md`, `vms/qemu/README.md`, `vms/qemu/MAINTAINER.md`, `vms/unkernel/README.md`, `testing.md`) for the old name or value and update or link it in the same change.
-  Verify values against the source module (for example `vms/student.nix`, `vms/student-shell.nix`, `vms/vscode/extensions.nix`, `vms/vscode/preload.nix`), not against another document.
+  Verify values against the source module (for example `vms/student/default.nix`, `vms/student/shell.nix`, `vms/vscode/extensions.nix`, `vms/vscode/preload.nix`), not against another document.
   Dated Backlog implementation notes and final summaries are historical evidence: do not rewrite them to match a newer config; append a new dated note instead.
 - **Inventories are lists, not prose enumerations.**
   At a document's entry point, present three or more shipped tools, extensions or settings as a bulleted list, or as a table when comparing guests or images, rather than as a comma-separated list inside a sentence.

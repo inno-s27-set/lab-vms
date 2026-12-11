@@ -4,7 +4,7 @@
   ...
 }:
 {
-  imports = [ ../student.nix ];
+  imports = [ ../student ];
 
   system.stateVersion = "26.11";
   boot.kernelPackages = pkgs.linuxPackages_latest;
@@ -18,10 +18,6 @@
   };
 
   users = {
-    mutableUsers = false;
-    # SSH authorization arrives from IT at first boot; console passwords stay locked.
-    allowNoPasswordLogin = true;
-    users.student.uid = 1000;
     users.lab-admin = {
       isNormalUser = true;
       hashedPassword = "!";
@@ -53,12 +49,6 @@
         "student"
         "lab-admin"
       ];
-      AuthenticationMethods = "publickey";
-      PasswordAuthentication = false;
-      KbdInteractiveAuthentication = false;
-      PermitRootLogin = "no";
-      AllowAgentForwarding = false;
-      X11Forwarding = false;
     };
   };
   services.fail2ban = {

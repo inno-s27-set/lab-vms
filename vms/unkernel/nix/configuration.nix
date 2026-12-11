@@ -52,7 +52,7 @@ in
     # (locked password, linger), Zsh/Starship shell, VS Code preload,
     # nix-ld libraries, student packages and SSH forwarding policy.
     # Everything below overrides only what the local Unkernel runtime needs.
-    ../../student.nix
+    ../../student
   ];
   nixpkgs.hostPlatform = "aarch64-linux";
   system.stateVersion = "26.11";
@@ -73,19 +73,14 @@ in
     };
   };
   services.resolved.enable = true;
-  # Immutable users, as on QEMU: the launcher provisions only the student's
-  # authorized key, never the account itself. Console passwords stay locked;
-  # login is by public key.
-  users = {
-    mutableUsers = false;
-    allowNoPasswordLogin = true;
-  };
+  # Immutable users and the student uid come from the shared student
+  # profile; the launcher provisions only the student's authorized key,
+  # never the account itself.
   users.users.student = {
-    uid = 1000;
     # Rootful Docker below, unlike rootless Docker on QEMU.
     extraGroups = [ "docker" ];
   };
-  # Shared student packages come from student.nix. These additions are the
+  # Shared student packages come from the student profile. These additions are the
   # diagnostics the launcher-run guest needs (mount, disk and process tools)
   # plus the launcher's provision and readiness commands.
   environment.systemPackages = with pkgs; [
@@ -177,7 +172,7 @@ in
   };
   virtualisation.docker = {
     enable = true;
-    # student.nix enables rootless Docker for QEMU. Unkernel keeps the
+    # The student profile enables rootless Docker for QEMU. Unkernel keeps the
     # rootful daemon: the pinned runtime requires the lab-crun adaptation
     # of the OCI spec (see the daemon settings below), and the student
     # reaches it through the docker group.
@@ -221,12 +216,6 @@ in
       }
     ];
     settings = {
-      PasswordAuthentication = false;
-      KbdInteractiveAuthentication = false;
-      AuthenticationMethods = "publickey";
-      PermitRootLogin = "no";
-      AllowAgentForwarding = false;
-      X11Forwarding = false;
       LogLevel = "VERBOSE";
       AllowUsers = [ "student" ];
       AuthorizedKeysFile = "/data/lab/authorized_keys/%u";

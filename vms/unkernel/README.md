@@ -13,7 +13,7 @@ See the [shared Remote-SSH instructions](../README.md#connect-from-vs-code) and 
 
 ## How this guest differs from QEMU
 
-The guest imports the same shared [student profile](../student.nix) as QEMU, so the student account, shell, packages, VS Code preload and SSH forwarding policy match.
+The guest imports the same shared [student profile](../student/default.nix) as QEMU, so the student account, shell, packages, VS Code preload and SSH forwarding policy match.
 The remaining differences are the local runtime mechanics and the settings a remotely deployed guest needs:
 
 - **Boot and storage:** the pinned launcher supplies the kernel and base initramfs, so there is no bootloader or guest initrd.

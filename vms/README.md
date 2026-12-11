@@ -18,7 +18,7 @@ Guest choices:
 - [Local QEMU/KVM](qemu/README.md) builds and provisions an x86-64 QCOW2.
 - [Local Unkernel](unkernel/README.md) runs the four-vCPU ARM64 image.
 - [Hyper-V guest](hyperv/README.md) installs the course guest on the department's Hyper-V platform with nixos-anywhere.
-- [Department-provided VM](department.md) covers the IT pilot and the shared [NixOS student profile](student.nix).
+- [Department-provided VM](department.md) covers the IT pilot and the shared [NixOS student profile](student/default.nix).
 
 ## Connect from VS Code
 
@@ -146,7 +146,7 @@ On a department VM prepared by the maintainers and hosted by IT, the template is
    | What you want                        | Edit                                                                           |
    | ------------------------------------ | ------------------------------------------------------------------------------ |
    | Packages, services, kernel settings  | [`qemu/configuration.nix`](qemu/configuration.nix)                             |
-   | Student account, SSH, Docker         | [`student.nix`](student.nix)                                                   |
+   | Student account, SSH, Docker         | [`student/default.nix`](student/default.nix)                                   |
    | Extra VS Code extensions             | [`vscode/extensions.nix`](vscode/extensions.nix)                               |
    | A newer NixOS, VS Code or Docker pin | the matching [`flake.lock`](flake.lock) input and the hashes that depend on it |
 

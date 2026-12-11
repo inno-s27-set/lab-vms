@@ -18,7 +18,7 @@ in
 {
   imports = [
     ../configuration.nix
-    ../student-rebuild.nix
+    ../student/rebuild.nix
   ];
 
   _module.args.vscodeCatalog = lib.mkDefault (import ../vscode/catalog.nix);

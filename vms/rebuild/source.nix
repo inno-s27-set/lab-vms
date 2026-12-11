@@ -5,9 +5,7 @@ lib.fileset.toSource {
     ../flake.nix
     ../flake.lock
     ../configuration.nix
-    ../student.nix
-    ../student-shell.nix
-    ../student-rebuild.nix
+    ../student
     ./guest.nix
     ./source.nix
     ../vscode/default.nix

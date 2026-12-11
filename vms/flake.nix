@@ -74,8 +74,8 @@
       };
 
       nixosModules = {
-        student = import ./student.nix;
-        student-rebuild = import ./student-rebuild.nix;
+        student = import ./student;
+        student-rebuild = import ./student/rebuild.nix;
       };
 
       checks.aarch64-linux.unkernel-config = unkernel.system.pkgs.writeText "unkernel-config.json" (

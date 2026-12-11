@@ -19,9 +19,10 @@ let
       !(builtins.hasAttr "emulator-terminal" config.systemd.services)
       && !(builtins.hasAttr "home-manager-om" config.systemd.services)
       && !(builtins.hasAttr "om" config.users.users);
-    # Parity with the QEMU student profile (student.nix +
-    # qemu/configuration.nix). Deployment-only QEMU settings stay out:
-    # no lab-admin account, no NoCloud cloud-init, no firewall/fail2ban.
+    # Parity with the QEMU student profile, now defined once as defaults
+    # in the student profile; these assertions guard the evaluated values.
+    # Deployment-only QEMU settings stay out: no lab-admin account, no
+    # NoCloud cloud-init, no firewall/fail2ban.
     sharedStudentProfile =
       config.users.users.student.hashedPassword == "!"
       && config.users.users.student.linger == true
