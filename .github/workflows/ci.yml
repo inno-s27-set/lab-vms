@@ -145,13 +145,15 @@ jobs:
                 image="$RUNNER_TEMP/lab-image/$image_name"
                 nix shell --no-write-lock-file --inputs-from path:./vms nixpkgs#qemu-utils \
                   --command qemu-img check -f qcow2 "$image"
-                python3 tests/check_gpt.py "$image" qcow2
+                nix shell --no-write-lock-file --inputs-from path:./vms nixpkgs#qemu-utils \
+                  --command sh -c 'python3 tests/check_gpt.py "$1" "$2"' _ "$image" qcow2
                 ;;
               vhdx)
                 image="$RUNNER_TEMP/lab-image/$image_name"
                 nix shell --no-write-lock-file --inputs-from path:./vms nixpkgs#qemu-utils \
                   --command qemu-img check -f vhdx "$image"
-                python3 tests/check_gpt.py "$image" vhdx
+                nix shell --no-write-lock-file --inputs-from path:./vms nixpkgs#qemu-utils \
+                  --command sh -c 'python3 tests/check_gpt.py "$1" "$2"' _ "$image" vhdx
                 ;;
               ext4)
                 image="$RUNNER_TEMP/lab-image"

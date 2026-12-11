@@ -4,7 +4,7 @@ title: Agree department pilot platform and access with IT
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-11 08:09'
+updated_date: '2026-12-11 11:11'
 labels:
   - department
 milestone: m-1
@@ -43,4 +43,6 @@ Hyper-V path: the GPT/ESP layout IT's platform needs already exists as configura
 2026-12-11 Moscow: format-conversion spike on this x86_64 host. The retained CI qemu-x86_64.qcow2 (SHA-256 8f1c0848...58e10e2) converted cleanly with qemu-img: to VHDX in 70 s (file 5.1 GiB, virtual size exactly 20 GiB) and to VHD/vpc in 93 s (file 4.75 GiB, virtual size rounded up to 21475270656 bytes by VHD geometry). Reading the first 34 sectors back from both containers (qemu-img dd) shows the identical GPT: EFI PART header, ESP type C12A7328 249 MiB at LBA 16384-526335, ext4 root 20222 MiB at LBA 526336-41940991. So the GPT/ESP bytes survive both conversions unchanged; the container choice does not affect the partition layout. Caveats: the spike used the QEMU-config image, which still lacks the hv_* initrd modules and would not boot on Hyper-V Gen2 synthetic SCSI — a deliverable VHDX/VHD must be built from the hyperv configuration. The VHD geometry rounding adds trailing sectors after the backup GPT header, which is another reason to prefer VHDX for the IT template. Whether IT's Hyper-V edition attaches legacy VHD to Gen2 guests was not verified here (Microsoft Learn Gen2 page URL now 404s); VHDX support on Gen2 is the safe assumption to confirm in TASK-9.1 AC #1. Spike outputs under .scratch/ were deleted after inspection; no hyperv-image package or CI job was added.
 
 2026-12-11 Moscow: initrd check on the same retained qemu-x86_64.qcow2. Extracted the ESP initrd.efi (zstd cpio, 64 modules): virtio_blk, virtio_scsi, virtio_pci and ATA/SATA drivers are present; Hyper-V modules (hv_*/hyperv) count is 0. Confirms empirically that converting this QEMU image to VHDX/VHD preserves GPT/EFI but the result cannot find its root disk on the Hyper-V Gen2 synthetic SCSI controller. A bootable IT template must be built from the hyperv configuration (hv_vmbus/hv_storvsc/hv_netvsc in initrd), or the QEMU guest must be rebuilt in-guest with those modules before conversion. Extracts under .scratch/ deleted after inspection.
+
+2026-12-11 Moscow: subtask TASK-9.1.1 (produce Hyper-V VHDX in CI) is implemented and pushed as eff6181; first hosted run 48769337692 built the VHDX successfully but failed all three disk-image jobs at the new tests/check_gpt.py step because qemu-img is not on the runner PATH at that step (FileNotFoundError, check_gpt.py:29). Exact fix and rerun procedure are specified in the TASK-9.1.1 handover note (2026-12-11). AC #1 of this task (IT imports VHDX vs provisions NixOS) remains open and undecided; nothing here assumes it.
 <!-- SECTION:NOTES:END -->
