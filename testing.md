@@ -164,10 +164,11 @@ The Ed25519 fingerprint is `SHA256:ygThU9nRefBYt963osuIi77Vhrny6M7F/9M9UNpE7Jc`.
 Both clients connect inbound to that one TCP port, so the cloud edge needs only an inbound TCP `2200` rule for the VM, with no outbound rule and no UDP.
 On 2026-12-11, a tmate 2.4.0 client session against this server passed an end-to-end test through an SSH local forward to the host, with a throwaway key restricting the session and a command typed over the joining SSH connection executing in the pane.
 That test used the same client version and `set-option -g tmate-server-*` wiring as the pinned action, and the server log recorded the joining client.
-External reachability is not proven yet, because the provider edge dropped port `2200` in checks from three external nodes while port `22` answered from the same nodes, and the host firewall itself is inactive.
+External reachability was proven on 2026-12-11 after the inbound TCP `2200` provider rule took effect, where earlier the same external checks still timed out.
+Three check-host.net nodes then connected to `192.144.13.176:2200` in 49-175 ms, a synchronized host tcpdump captured their SYNs and the server SYN-ACKs, and a direct tmate client session joined over SSH from a public source address executed a pane command that wrote its marker.
 Hosting the relay inside a browser Unkernel guest on GitHub Pages does not work.
 Pages serves static files only, and a browser guest accepts no inbound network connections except from tailnet peers (see Unkernel's [known limits](https://github.com/pithings/unkernel#-known-limits)).
-A live session still needs the provider rule opened, the variables set, and a pushed dispatch run against the configured server (TASK-3.3).
+A live GitHub session still needs the repository variables set and a pushed dispatch run against this server (TASK-3.3).
 
 ### Run the QEMU CI checks
 
