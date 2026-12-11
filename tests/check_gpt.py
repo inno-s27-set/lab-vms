@@ -16,7 +16,17 @@ from pathlib import Path
 
 SECTOR = 512
 ESP_TYPE = uuid.UUID("c12a7328-f81f-11d2-ba4b-00a0c93ec93b")
-LINUX_FS_TYPE = uuid.UUID("0fc63daf-8483-4772-8e79-3d69d8477de4")
+# Root partition types accepted: the generic Linux filesystem type
+# written by make-disk-image (qemu-x86_64 qcow2, hyperv vhdx), and the
+# systemd discoverable root types written by systemd-repart Type=root
+# (the qemu-aarch64 offline image in vms/qemu/offline-image.nix), which
+# are architecture-specific. GUIDs verified by generating repart images
+# with --architecture=x86-64/arm64 under the pinned systemd.
+ROOT_TYPES = {
+    uuid.UUID("0fc63daf-8483-4772-8e79-3d69d8477de4"),  # Linux filesystem
+    uuid.UUID("4f68bce3-e8cd-4db1-96e7-fbcaf984b709"),  # root-x86-64
+    uuid.UUID("b921b045-1df0-41c3-af44-4c6f280d3fae"),  # root-arm64
+}
 
 
 def fail(message):
@@ -90,10 +100,12 @@ def main():
 
     if ESP_TYPE not in found:
         fail(f"{args.image}: no EFI system partition (type {ESP_TYPE}) in the GPT")
-    if LINUX_FS_TYPE not in found:
-        fail(f"{args.image}: no Linux filesystem partition (type {LINUX_FS_TYPE})")
+    root_type = next((ptype for ptype in ROOT_TYPES if ptype in found), None)
+    if root_type is None:
+        accepted = ", ".join(str(ptype) for ptype in sorted(ROOT_TYPES))
+        fail(f"{args.image}: no root partition (type one of {accepted})")
 
-    for label, ptype in (("ESP", ESP_TYPE), ("root", LINUX_FS_TYPE)):
+    for label, ptype in (("ESP", ESP_TYPE), ("root", root_type)):
         first, last, name = found[ptype][0]
         print(
             f"{label}: type={ptype} LBA {first}-{last} "
