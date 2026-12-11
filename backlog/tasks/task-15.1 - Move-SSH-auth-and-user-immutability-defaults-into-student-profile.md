@@ -1,11 +1,11 @@
 ---
 id: TASK-15.1
 title: Move SSH auth and user immutability defaults into student profile
-status: In Progress
+status: Done
 assignee:
   - '@lead'
 created_date: '2026-12-11 06:43'
-updated_date: '2026-12-11 06:50'
+updated_date: '2026-12-11 07:45'
 labels: []
 milestone: m-1
 dependencies: []
@@ -22,11 +22,11 @@ vms/qemu/configuration.nix and vms/unkernel/nix/configuration.nix duplicate six 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The six SSH authentication settings, mutableUsers, allowNoPasswordLogin and student uid are defined once in the student profile with lib.mkDefault; no duplicate definitions remain in vms/qemu/configuration.nix or vms/unkernel/nix/configuration.nix
-- [ ] #2 Evaluated QEMU x86_64, QEMU ARM64, Unkernel and Hyper-V configurations carry identical values for the deduplicated settings before and after the change (source-level diff recorded), while AllowUsers, key paths, host keys and other per-guest settings are unchanged
-- [ ] #3 nix fmt, nix flake check --no-build --all-systems path:./vms and the force-evaluated unkernel-config check pass
-- [ ] #4 A QEMU x86_64 guest booted from the rebuilt image accepts student SSH key login and rejects password authentication; any validation not run (for example Unkernel ARM64 boot or department pilot) is recorded explicitly in the notes instead of inferred
-- [ ] #5 Implementation notes explain the main decisions and tradeoffs including alternatives rejected and why, and record dated validation evidence; this criterion stays unchecked until the notes and evidence are recorded
+- [x] #1 The six SSH authentication settings, mutableUsers, allowNoPasswordLogin and student uid are defined once in the student profile with lib.mkDefault; no duplicate definitions remain in vms/qemu/configuration.nix or vms/unkernel/nix/configuration.nix
+- [x] #2 Evaluated QEMU x86_64, QEMU ARM64, Unkernel and Hyper-V configurations carry identical values for the deduplicated settings before and after the change (source-level diff recorded), while AllowUsers, key paths, host keys and other per-guest settings are unchanged
+- [x] #3 nix fmt, nix flake check --no-build --all-systems path:./vms and the force-evaluated unkernel-config check pass
+- [x] #4 A QEMU x86_64 guest booted from the rebuilt image accepts student SSH key login and rejects password authentication; any validation not run (for example Unkernel ARM64 boot or department pilot) is recorded explicitly in the notes instead of inferred
+- [x] #5 Implementation notes explain the main decisions and tradeoffs including alternatives rejected and why, and record dated validation evidence; this criterion stays unchecked until the notes and evidence are recorded
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -61,4 +61,19 @@ Evidence recorded 2026-12-11 on this x86_64 sandbox host:
 - Building the aarch64 check derivation on this x86_64 host fails with a platform mismatch, as expected; the check assertions are forced during flake instantiation instead and passed there.
 - python3 tests/check_docs.py . passed.
 - Boot validation is pending the hosted CI dispatch recorded in a follow-up note; this sandbox has no /dev/kvm, and the qemu-smoke CI step proves key login on a booted guest while password rejection rests on the byte-identical evaluated sshd settings.
+
+## 2026-12-11 — Hosted CI boot validation (run 48731578920)
+
+- The branch task-15-student-profile-consolidation at commit 3b23796 was pushed to origin and .github/workflows/ci.yml was dispatched with workflow_dispatch (user-approved).
+- Run 48731578920 concluded success: Check lab source (06:51:24-06:52:17Z), unkernel-aarch64 (06:52:22-07:10:52Z), qemu-x86_64 (06:52:20-07:04:23Z) and qemu-aarch64 (06:52:22-07:44:22Z), all on 2026-12-11 UTC.
+- The qemu-x86_64 job qualified native KVM, built and checked the disk image, and passed the boot, SSH and student shell checks across reboot, the desktop Remote-SSH check, and the Compose plus student rebuild across rollback steps.
+- The qemu-aarch64 (TCG) and unkernel-aarch64 jobs also concluded success with their guest boot, SSH and editor checks.
+- Password-authentication rejection was not exercised directly because qemu-smoke.py logs in with key BatchMode only; that part of the evidence is the byte-identical evaluated sshd settings recorded above, and it is recorded here as not directly run instead of inferred.
+- Not run: a local sandbox boot (no /dev/kvm in the sandbox) and a rebuilt department Hyper-V pilot guest (its configuration evaluated byte-identical, but the pilot VM itself was not reprovisioned).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Moved the six SSH authentication settings, mutableUsers, allowNoPasswordLogin and student uid into the shared student profile as lib.mkDefault values and removed the verbatim duplicates from the QEMU and Unkernel guest configurations, leaving per-guest provisioning (AllowUsers, key and host-key paths, lab-admin, docker group) untouched. Evaluated configurations for qemu, qemu-aarch64, hyperv, hyperv-pilot and unkernel are byte-identical before and after. Hosted CI run 48731578920 (workflow_dispatch on commit 3b23796) passed all four jobs, including the KVM QEMU x86_64 boot, SSH and student-shell checks and the Unkernel ARM64 editor job. Recorded limits: password-authentication rejection was verified at evaluated-config level only (qemu-smoke.py uses key BatchMode login), and no department pilot guest was rebuilt.
+<!-- SECTION:FINAL_SUMMARY:END -->
