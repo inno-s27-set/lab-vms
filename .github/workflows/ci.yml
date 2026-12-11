@@ -109,7 +109,10 @@ jobs:
             package: hyperv-image
             artifact: hyperv-x86_64
             format: vhdx
-            compression: 0
+            # VHDX has no qemu-img compression, so deflate the artifact
+            # itself; compression 0 stored the full ~5.5 GB file in run
+            # 48776137404 while the same guest as qcow2-compressed is 1.75 GB.
+            compression: 9
             kvm: true
             qemu_packages: qemu-system-x86 ovmf
             nixos_config: hyperv

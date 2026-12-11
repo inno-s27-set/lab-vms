@@ -19,13 +19,19 @@ let
     partitionTableType = "efi";
     bootSize = "512M";
     copyChannel = false;
+    # No labVscodePreload contents entry: the preload (~0.9 GiB unpacked)
+    # is already in the system closure via the lab-vscode-preload seed
+    # service, which copies it from the store to the student home on
+    # first boot (the path Unkernel and department installs use). Baking
+    # a second copy into /home/student/.vscode-server duplicated that
+    # data in the ext4 root; in this uncompressed VHDX that cost the
+    # full ~0.9 GiB, unlike the qcow2-compressed QEMU image.
     contents = [
       {
         source = rebuildSource;
         target = "/etc/nixos";
         mode = "Du=rwx,Dgo=rx,Fu=rw,Fgo=r";
       }
-      config.system.build.labVscodePreload
     ];
   };
 in
