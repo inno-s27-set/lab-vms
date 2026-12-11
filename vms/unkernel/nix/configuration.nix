@@ -48,16 +48,20 @@ in
 {
   imports = [
     ./unkernel.nix
-    ../../student-shell.nix
-    ../../vscode
+    # The shared student profile is the QEMU guest profile: student account
+    # (locked password, linger), Zsh/Starship shell, VS Code preload,
+    # nix-ld libraries, student packages and SSH forwarding policy.
+    # Everything below overrides only what the local Unkernel runtime needs.
+    ../../student.nix
   ];
   nixpkgs.hostPlatform = "aarch64-linux";
   system.stateVersion = "26.11";
   networking = {
     hostName = "unkernel-lab";
     useDHCP = false;
-    # Docker manages its bridge and NAT rules. The only host listeners are
-    # the launcher's loopback forwards; this prototype is a local dev guest.
+    # Unkernel runs only as a local guest behind the launcher's loopback
+    # SSH forward, so it carries no department firewall or fail2ban
+    # deployment hardening. Docker manages its bridge and NAT rules.
     firewall.enable = false;
   };
   systemd.network = {
@@ -69,48 +73,34 @@ in
     };
   };
   services.resolved.enable = true;
-  documentation.enable = false;
-  users.users.student = {
-    isNormalUser = true;
-    uid = 1000;
-    group = "students";
-    extraGroups = [ "docker" ];
-    initialHashedPassword = "!";
+  # Immutable users, as on QEMU: the launcher provisions only the student's
+  # authorized key, never the account itself. Console passwords stay locked;
+  # login is by public key.
+  users = {
+    mutableUsers = false;
+    allowNoPasswordLogin = true;
   };
-  users.groups.students.gid = 1000;
+  users.users.student = {
+    uid = 1000;
+    # Rootful Docker below, unlike rootless Docker on QEMU.
+    extraGroups = [ "docker" ];
+  };
+  # Shared student packages come from student.nix. These additions are the
+  # diagnostics the launcher-run guest needs (mount, disk and process tools)
+  # plus the launcher's provision and readiness commands.
   environment.systemPackages = with pkgs; [
     bashInteractive
-    git
-    curl
-    wget
-    gnutar
-    gzip
-    unzip
     xz
-    jq
     procps
     iproute2
     util-linux
     e2fsprogs
-    docker-compose
-    python3
-    uv
     provision
     readiness
   ];
-  # ARM64 VS Code Server and native extensions use the ordinary ELF loader.
-  # This is a compatibility setup; a real Remote-SSH session is an acceptance gate.
-  programs.nix-ld = {
-    enable = true;
-    libraries = with pkgs; [
-      stdenv.cc.cc.lib
-      zlib
-      openssl
-      icu
-      libuuid
-    ];
-  };
-  environment.variables.LD_LIBRARY_PATH = lib.makeLibraryPath config.programs.nix-ld.libraries;
+  # No global LD_LIBRARY_PATH, unlike the earlier prototype: the pinned
+  # VS Code preload and the shared nix-ld shim resolve libraries the same
+  # way they do on the QEMU ARM64 guest.
 
   # The matching base initramfs mounts kwdata before NixOS stage 2. Verify
   # that exact mount, rather than letting a missing disk become root storage.
@@ -187,6 +177,12 @@ in
   };
   virtualisation.docker = {
     enable = true;
+    # student.nix enables rootless Docker for QEMU. Unkernel keeps the
+    # rootful daemon: the pinned runtime requires the lab-crun adaptation
+    # of the OCI spec (see the daemon settings below), and the student
+    # reaches it through the docker group.
+    rootless.enable = lib.mkForce false;
+    rootless.setSocketVariable = lib.mkForce false;
     storageDriver = "overlay2";
     daemon.settings = {
       data-root = "/data/lab/docker";
@@ -227,7 +223,11 @@ in
     settings = {
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;
+      AuthenticationMethods = "publickey";
       PermitRootLogin = "no";
+      AllowAgentForwarding = false;
+      X11Forwarding = false;
+      LogLevel = "VERBOSE";
       AllowUsers = [ "student" ];
       AuthorizedKeysFile = "/data/lab/authorized_keys/%u";
     };

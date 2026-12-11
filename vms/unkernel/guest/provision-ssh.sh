@@ -5,7 +5,7 @@ systemctl is-active --quiet lab-storage.service
 key=$(jq -er '.publicKey | select(test("^ssh-ed25519 [A-Za-z0-9+/=]+$"))')
 
 if [ ! -d /home/student ]; then
-  install -d -o student -g students -m 0750 /home/student
+  install -d -o student -g users -m 0750 /home/student
 fi
 umask 077
 printf '%s\n' "$key" >/data/lab/authorized_keys/student.tmp

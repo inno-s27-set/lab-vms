@@ -19,6 +19,51 @@ let
       !(builtins.hasAttr "emulator-terminal" config.systemd.services)
       && !(builtins.hasAttr "home-manager-om" config.systemd.services)
       && !(builtins.hasAttr "om" config.users.users);
+    # Parity with the QEMU student profile (student.nix +
+    # qemu/configuration.nix). Deployment-only QEMU settings stay out:
+    # no lab-admin account, no NoCloud cloud-init, no firewall/fail2ban.
+    sharedStudentProfile =
+      config.users.users.student.hashedPassword == "!"
+      && config.users.users.student.linger == true
+      && config.users.users.student.group == "users"
+      && config.users.mutableUsers == false
+      && config.users.allowNoPasswordLogin == true
+      && builtins.elem "docker" config.users.users.student.extraGroups
+      && config.documentation.enable
+      && !(config.environment.variables ? LD_LIBRARY_PATH);
+    opensshPolicy =
+      let
+        settings = config.services.openssh.settings;
+      in
+      (settings.AuthenticationMethods or null) == "publickey"
+      && (settings.AllowAgentForwarding or null) == false
+      && (settings.X11Forwarding or null) == false
+      && (settings.AllowTcpForwarding or null) == "local"
+      && (settings.AllowStreamLocalForwarding or null) == "local"
+      && settings.PasswordAuthentication == false
+      && settings.KbdInteractiveAuthentication == false
+      && settings.PermitRootLogin == "no"
+      && settings.AllowUsers == [ "student" ];
+    studentPackages =
+      let
+        names = map (package: package.pname or package.name) config.environment.systemPackages;
+      in
+      builtins.all (name: builtins.elem name names) [
+        "curl"
+        "docker-compose"
+        "git"
+        "gnutar"
+        "gzip"
+        "jq"
+        "python3"
+        "unzip"
+        "uv"
+        "wget"
+      ];
+    dockerMode =
+      config.virtualisation.docker.enable
+      && !config.virtualisation.docker.rootless.enable
+      && config.virtualisation.docker.daemon.settings.default-runtime == "lab-crun";
     persistentRegistration =
       builtins.length (lib.splitString "nix-store --load-db" registration) == 2
       && lib.hasInfix "if ! " registration

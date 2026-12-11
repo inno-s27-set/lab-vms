@@ -11,6 +11,19 @@ Use a host with at least four available CPU threads, Node.js 24 or newer and an 
 Run from the repository root and use a dedicated test disk.
 See the [shared Remote-SSH instructions](../README.md#connect-from-vs-code) and the validation evidence in TASK-3.2, TASK-5.3 and TASK-5.6 implementation notes in Backlog.
 
+## How this guest differs from QEMU
+
+The guest imports the same shared [student profile](../student.nix) as QEMU, so the student account, shell, packages, VS Code preload and SSH forwarding policy match.
+The remaining differences are the local runtime mechanics and the settings a remotely deployed guest needs:
+
+- **Boot and storage:** the pinned launcher supplies the kernel and base initramfs, so there is no bootloader or guest initrd.
+- **Boot and storage:** the root image is immutable and the persistent 16 GiB data disk at `/data` holds the home directory, Docker data, the Nix store database and the SSH keys.
+- **Docker:** a rootful daemon with the `lab-crun` default runtime, because the pinned runtime needs the OCI adaptation for Docker Engine and embedded BuildKit.
+- **Docker:** the student reaches that daemon through the `docker` group instead of a rootless socket.
+- **Network:** `systemd-networkd` with DHCP on `eth0` and `systemd-resolved` replace QEMU's DHCP client and resolver.
+- **Local only:** there is no NoCloud seed, `lab-admin` account, classroom authorized-key file, firewall or fail2ban, because the launcher on the student's own host provisions the single student key.
+- **Platform:** udev, LVM, timesyncd, audit, power management and the console stay disabled for the pinned runtime (see [unkernel.nix](nix/unkernel.nix)).
+
 ## Build the clone-first Unkernel image
 
 Use a Nix builder that can run `aarch64-linux` derivations.
