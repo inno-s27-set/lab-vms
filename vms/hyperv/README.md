@@ -11,7 +11,7 @@ It adds the Hyper-V synthetic SCSI and network modules to the initrd and enables
 
 ## Prerequisites
 
-- A Gen2 (UEFI) VM with Secure Boot disabled and 4 vCPUs, 4 GiB RAM.
+- A Gen2 (UEFI) x86_64 VM with Secure Boot disabled and 4 vCPUs, 4 GiB RAM.
 - Root SSH key access.
   Ubuntu images allow `root` with `prohibit-password`; confirm with `ssh -o PreferredAuthentications=publickey root@HOST true`.
 - `cat /sys/kernel/security/lockdown` reports `none`.

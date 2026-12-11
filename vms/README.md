@@ -220,7 +220,7 @@ For an older guest, check the installed `/etc/nixos/flake.nix` for its configura
 
 ### Department-provided VMs
 
-Maintainers hand IT a prepared guest or image, not a task list.
+Maintainers hand IT a prepared x86_64 guest or image, not a task list.
 What IT receives — and, if IT inspects or provisions a guest itself, the reference material for importing `nixosModules.student` and `nixosModules.student-rebuild`, or using the QEMU image if it fits the department platform — is summarized in the [department handover and reference](department.md).
 
 ## Verify guest rebuilds

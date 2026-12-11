@@ -15,6 +15,9 @@ The student account provides:
 
 ## Platform
 
+IT receives the x86_64 guest only.
+The ARM64 images (local QEMU and Unkernel) stay with maintainers and students for local use and are not handed to IT.
+
 Observed pilot evidence on 2026-12-08 Moscow (the pilot guest runs Ubuntu; this records what was measured, not a requirement):
 
 | Property       | Value                                                        | Consequence                                                |
@@ -44,7 +47,7 @@ Reference for a guest provisioned from the department's own configuration:
 - It provides Compose, Git, Python 3.13, uv and the runtime libraries used by VS Code Remote-SSH.
 - It imports the pinned [VS Code preload](vscode/preload.nix), which seeds the matching server, Remote-SSH bootstrap and four extensions into the student home on first boot.
 
-x86-64 and ARM64 guests are supported.
+The student profile itself is architecture-independent, but the department guest is x86_64 only (see [Platform](#platform)).
 The VM keeps the student's checkouts, editor state and Docker data under the persistent home directory.
 Import [student/rebuild.nix](student/rebuild.nix) to give that account guest administrator access through sudo.
 Isolate student VMs at the hypervisor or network layer and make SSH available through the campus network, VPN or bastion.

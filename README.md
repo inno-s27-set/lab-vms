@@ -65,6 +65,7 @@ Optional lab readings: [observability example lab](fixtures/lab-observability/RE
 ## I'm from IT or the department
 
 Maintainers hand IT the prepared image or guest; there is nothing IT must do in this repository to receive it.
+IT receives x86_64 guests only (see the [platform notes](vms/department.md#platform)); the ARM64 images are for students and maintainers on local hardware.
 If you need to inspect what you received, or to provision a guest yourself:
 
 - [Department handover and reference](vms/department.md) summarizes what is handed over, the assumed platform, and the shared NixOS student profile as reference.
