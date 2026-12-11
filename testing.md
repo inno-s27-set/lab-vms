@@ -168,7 +168,9 @@ External reachability was proven on 2026-12-11 after the inbound TCP `2200` prov
 Three check-host.net nodes then connected to `192.144.13.176:2200` in 49-175 ms, a synchronized host tcpdump captured their SYNs and the server SYN-ACKs, and a direct tmate client session joined over SSH from a public source address executed a pane command that wrote its marker.
 Hosting the relay inside a browser Unkernel guest on GitHub Pages does not work.
 Pages serves static files only, and a browser guest accepts no inbound network connections except from tailnet peers (see Unkernel's [known limits](https://github.com/pithings/unkernel#-known-limits)).
-A live GitHub session still needs the repository variables set and a pushed dispatch run against this server (TASK-3.3).
+A live GitHub session was proven on 2026-12-11 in the [dispatch run 48790820156](https://github.com/inno-s27-set/lab-vms/actions/runs/48790820156) against this server.
+The maintainer joined the source job session over SSH and left it cleanly, after which the run was cancelled during the build legs to avoid builder-time and idle tmate waits in each leg.
+The session was unrestricted because the dispatching actor has no GitHub-registered public SSH keys, so anyone who copied the connection string from the log could have joined during that window.
 
 ### Run the QEMU CI checks
 
