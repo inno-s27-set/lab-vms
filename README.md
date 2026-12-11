@@ -50,11 +50,11 @@ Optional lab readings: [observability example lab](fixtures/lab-observability/RE
 
 ## I'm course staff: maintain this repository
 
-| Document                    | Purpose                                                   |
-| --------------------------- | --------------------------------------------------------- |
-| [Course VMs](vms/README.md) | Guest images, SSH access, configuration and rebuild       |
-| [Checks](testing.md)        | How to reproduce every automated and by-hand check        |
-| Backlog board               | Milestone m-1 objective and tasks; evidence in task notes |
+| Document                    | Purpose                                                                                                                        |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| [Course VMs](vms/README.md) | Guest images, SSH access, configuration and rebuild                                                                            |
+| [Checks](testing.md)        | How to reproduce every automated and by-hand check, including [tmate debug sessions](testing.md#debug-a-manual-run-with-tmate) |
+| Backlog board               | Milestone m-1 objective and tasks; evidence in task notes                                                                      |
 
 - The examples under [fixtures/](fixtures/) are maintainer copies.
   Students clone the published exercise repositories instead.

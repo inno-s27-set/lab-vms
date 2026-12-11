@@ -137,8 +137,38 @@ The step is last in both the `source` job and each build matrix leg.
 It runs even when an earlier step failed.
 Each job that starts opens its own session, so a full manual run can expose up to five sessions.
 The session ends when the maintainer creates a `continue` file in the session, disconnects and ends it, or reaches the 30 minute step timeout.
-The action restricts the session to the triggering actor's GitHub public SSH keys when the profile has any.
-Without a registered public key, anyone who can read the run log and copy the connection string can connect, so treat the log output as sensitive.
+
+#### Restrict who can join
+
+The `No public SSH keys found for <actor>` warning is about the account that dispatched the run, not about the tmate server.
+The workflow does not set `limit-access-to-actor`, so the action default `auto` applies.
+With `auto`, the action fetches every public SSH key registered on the triggering actor's GitHub profile and authorizes only the matching private keys to join.
+With no registered key, the action warns and creates the session without that restriction.
+Anyone who can then read the run log and copy the connection string can join, so treat the log output as sensitive until the dispatching actor registers a key.
+
+| Credential                | Where it lives                                                                                                                     | Role                                                                          |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Actor SSH keypair         | Public half on the dispatching actor's GitHub profile, private half only on the machine used to join                               | Authorizes joining when `auto` finds the public half                          |
+| tmate server host keys    | Private RSA and Ed25519 halves in `~/tmate/ssh_keys/` on the tmate host, fingerprints in the `TMATE_SERVER_*` repository variables | Proves the server identity to the tmate client on the runner                  |
+| Session connection string | Printed in the tmate step log                                                                                                      | Names the session and is enough to join when no actor-key restriction applies |
+
+Every public key on the dispatching actor's profile is authorized equally, so that profile should carry only personal keys belonging to people who may join.
+A registered key also authenticates to GitHub as that actor over SSH.
+Use a dedicated personal keypair for that account rather than reusing a service, autochecker, or server-admin key.
+Only the `.pub` half ever goes to GitHub, and the private half stays on the joining machine.
+
+To enable the restriction for the account that dispatches manual runs, register that public half and confirm the profile now lists at least one key.
+If a suitable personal keypair already exists on the joining machine, register its `.pub` half instead of generating a new one:
+
+```sh
+ssh-keygen -t ed25519 -a 100 -f ~/.ssh/github-tmate -C github-tmate
+gh ssh-key add ~/.ssh/github-tmate.pub --title github-tmate
+gh api users/deemp/keys --jq 'length' # dispatching actor; expect at least 1
+```
+
+The `gh ssh-key add` command needs the `admin:public_key` scope, and GitHub's [adding a new SSH key to your account](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account) page gives the equivalent browser steps under **Settings → SSH and GPG keys**.
+Join with an explicit identity when the joining machine holds several keys, since the restricted step prints an `ssh -i <path-to-private-SSH-key> ...` variant of the connection string for exactly that case.
+A later manual dispatch shows the restriction is active when the `No public SSH keys found` warning is gone and the tmate server log records the joining client as restricted to the registered keys.
 
 The upstream hosted tmate servers (`ssh.tmate.io`) were shut down in July 2025, so the default endpoint does not connect today.
 Point the step at a self-hosted [tmate-ssh-server](https://github.com/tmate-io/tmate-ssh-server) through repository variables.
