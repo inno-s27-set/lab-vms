@@ -1,4 +1,5 @@
 {
+  lib,
   modulesPath,
   ...
 }:
@@ -7,6 +8,16 @@
     ./system.nix
     (modulesPath + "/virtualisation/disk-image.nix")
   ];
+
+  # Let NoCloud own the hostname, as in the QEMU image
+  # (vms/qemu/configuration.nix): system.nix forces hyperv-001 for the
+  # nixos-anywhere install, which boots without a seed, but the prebuilt
+  # template is provisioned through a seed like the QEMU image. With
+  # /etc/hostname set to hyperv-001, cloud-init treats the seed hostname
+  # as user-overridden after the first boot ("previous-hostname differs
+  # from /etc/hostname"), so it would flap back on reboot. Priority 10
+  # beats system.nix's mkForce (50); a second mkForce would conflict.
+  networking.hostName = lib.mkOverride 10 "";
 
   # The prebuilt template mirrors the QEMU image size. The installed
   # (nixos-anywhere) Hyper-V guest keeps whatever disk IT provisioned.
