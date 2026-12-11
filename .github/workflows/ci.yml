@@ -3,6 +3,12 @@ name: Test VM images
 on:
   pull_request:
   workflow_dispatch:
+    inputs:
+      debug_tmate:
+        type: boolean
+        description: Open a tmate debug session on the runner at the end of each job (see testing.md)
+        required: false
+        default: false
   release:
     types: [published]
 
@@ -59,6 +65,22 @@ jobs:
       # formats a copy of the source in the sandbox and fails on drift.
       - name: Check formatting (treefmt)
         run: nix build --no-link --no-write-lock-file .#checks.x86_64-linux.treefmt
+
+      # Opt-in interactive debugging for manually dispatched runs. Runs even
+      # after a failed step so the runner can be inspected. The server
+      # endpoint comes from repository variables: unset variables keep the
+      # upstream default (ssh.tmate.io), whose hosted servers were shut down
+      # in July 2025, so point TMATE_SERVER_* at a tmate server reachable
+      # from the runner (public host, tunnel endpoint, or tailnet name).
+      - name: Setup tmate session
+        if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.debug_tmate }}
+        uses: mxschmitt/action-tmate@35b54afac29c97fb54faba5b513f8fbd1882f113 # v3.24
+        timeout-minutes: 30
+        with:
+          tmate-server-host: ${{ vars.TMATE_SERVER_HOST }}
+          tmate-server-port: ${{ vars.TMATE_SERVER_PORT }}
+          tmate-server-rsa-fingerprint: ${{ vars.TMATE_SERVER_RSA_FINGERPRINT }}
+          tmate-server-ed25519-fingerprint: ${{ vars.TMATE_SERVER_ED25519_FINGERPRINT }}
 
   build:
     name: ${{ matrix.artifact }} on ${{ matrix.runner }}
@@ -302,3 +324,14 @@ jobs:
       - name: Record remaining disk space
         if: always()
         run: df -h / /nix
+
+      # Same opt-in tmate session as the source job (see the comment there).
+      - name: Setup tmate session
+        if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.debug_tmate }}
+        uses: mxschmitt/action-tmate@35b54afac29c97fb54faba5b513f8fbd1882f113 # v3.24
+        timeout-minutes: 30
+        with:
+          tmate-server-host: ${{ vars.TMATE_SERVER_HOST }}
+          tmate-server-port: ${{ vars.TMATE_SERVER_PORT }}
+          tmate-server-rsa-fingerprint: ${{ vars.TMATE_SERVER_RSA_FINGERPRINT }}
+          tmate-server-ed25519-fingerprint: ${{ vars.TMATE_SERVER_ED25519_FINGERPRINT }}

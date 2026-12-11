@@ -129,6 +129,35 @@ Runner evidence is recorded in TASK-8.4 implementation notes in Backlog.
   Keep the runner label and image version, Nix version and build log for each result.
   Each successful job uploads its unbooted image and `SHA256SUMS`.
 
+### Debug a manual run with tmate
+
+Maintainers can open an interactive tmate session on the runner when a manually dispatched run needs inspection.
+Tick the `debug_tmate` input in **Run workflow** to enable it.
+The step is last in both the `source` job and each build matrix leg.
+It runs even when an earlier step failed.
+Each job that starts opens its own session, so a full manual run can expose up to five sessions.
+The session ends when the maintainer creates a `continue` file in the session, disconnects and ends it, or reaches the 30 minute step timeout.
+The action restricts the session to the triggering actor's GitHub public SSH keys when the profile has any.
+Without a registered public key, anyone who can read the run log and copy the connection string can connect, so treat the log output as sensitive.
+
+The upstream hosted tmate servers (`ssh.tmate.io`) were shut down in July 2025, so the default endpoint does not connect today.
+Point the step at a self-hosted [tmate-ssh-server](https://github.com/tmate-io/tmate-ssh-server) through repository variables.
+The server must be reachable from the GitHub-hosted runner and from the maintainer's machine.
+A public IP or hostname, a tunnel endpoint, or a tailnet address all qualify, provided the runner can route to it.
+The workflow does not join the runner to a tailnet, so a tailnet-only server also needs such a step added first.
+
+| Repository variable                | Meaning                                                         |
+| ---------------------------------- | --------------------------------------------------------------- |
+| `TMATE_SERVER_HOST`                | Hostname or IP address of the tmate server                      |
+| `TMATE_SERVER_PORT`                | SSH port of the tmate server                                    |
+| `TMATE_SERVER_RSA_FINGERPRINT`     | RSA host-key fingerprint (`SHA256:...`) of the tmate server     |
+| `TMATE_SERVER_ED25519_FINGERPRINT` | Ed25519 host-key fingerprint (`SHA256:...`) of the tmate server |
+
+Unset variables keep the upstream default endpoint and fingerprints.
+Hosting the relay inside a browser Unkernel guest on GitHub Pages does not work.
+Pages serves static files only, and a browser guest accepts no inbound network connections except from tailnet peers (see Unkernel's [known limits](https://github.com/pithings/unkernel#-known-limits)).
+A live session still needs a pushed dispatch run against a configured server (TASK-3.3).
+
 ### Run the QEMU CI checks
 
 Use **Test VM images → Run workflow** to run the full suite on x86-64 KVM and ARM64 TCG.
