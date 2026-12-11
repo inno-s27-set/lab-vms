@@ -82,6 +82,16 @@ jobs:
             qemu_packages: qemu-system-x86 ovmf
             nixos_config: qemu
             vscode_platform: linux-x64
+          - runner: ubuntu-24.04
+            architecture: x86_64
+            package: hyperv-image
+            artifact: hyperv-x86_64
+            format: vhdx
+            compression: 0
+            kvm: true
+            qemu_packages: qemu-system-x86 ovmf
+            nixos_config: hyperv
+            vscode_platform: linux-x64
           - runner: ubuntu-24.04-arm
             architecture: aarch64
             package: qemu-image-offline
@@ -130,19 +140,26 @@ jobs:
             --out-link "$RUNNER_TEMP/lab-image"
           elapsed=$((SECONDS - started))
           image_name="$ARTIFACT_NAME.$IMAGE_FORMAT"
-          case "$IMAGE_FORMAT" in
-            qcow2)
-              image="$RUNNER_TEMP/lab-image/$image_name"
-              nix shell --no-write-lock-file --inputs-from path:./vms nixpkgs#qemu-utils \
-                --command qemu-img check -f qcow2 "$image"
-              ;;
-            ext4)
-              image="$RUNNER_TEMP/lab-image"
-              nix shell --no-write-lock-file --inputs-from path:./vms nixpkgs#e2fsprogs \
-                --command e2fsck -fn "$image"
-              ;;
-            *) printf 'Unsupported image format: %s\n' "$IMAGE_FORMAT" >&2; exit 1 ;;
-          esac
+            case "$IMAGE_FORMAT" in
+              qcow2)
+                image="$RUNNER_TEMP/lab-image/$image_name"
+                nix shell --no-write-lock-file --inputs-from path:./vms nixpkgs#qemu-utils \
+                  --command qemu-img check -f qcow2 "$image"
+                python3 tests/check_gpt.py "$image" qcow2
+                ;;
+              vhdx)
+                image="$RUNNER_TEMP/lab-image/$image_name"
+                nix shell --no-write-lock-file --inputs-from path:./vms nixpkgs#qemu-utils \
+                  --command qemu-img check -f vhdx "$image"
+                python3 tests/check_gpt.py "$image" vhdx
+                ;;
+              ext4)
+                image="$RUNNER_TEMP/lab-image"
+                nix shell --no-write-lock-file --inputs-from path:./vms nixpkgs#e2fsprogs \
+                  --command e2fsck -fn "$image"
+                ;;
+              *) printf 'Unsupported image format: %s\n' "$IMAGE_FORMAT" >&2; exit 1 ;;
+            esac
 
           artifact_dir="$RUNNER_TEMP/image-artifact"
           mkdir -p "$artifact_dir"
@@ -161,7 +178,7 @@ jobs:
 
       - name: Install QEMU smoke test dependencies
         id: qemu-dependencies
-        if: matrix.format == 'qcow2'
+        if: matrix.format == 'qcow2' || matrix.format == 'vhdx'
         env:
           QEMU_PACKAGES: ${{ matrix.qemu_packages }}
         run: |
@@ -188,8 +205,24 @@ jobs:
           printf '\nPassed QEMU (%s) boot, SSH, Git persistence, student shell, and VS Code preload checks across reboot.\n' \
             "$QEMU_ACCEL" >> "$GITHUB_STEP_SUMMARY"
 
+      # The vhdx itself is checked above (integrity + GPT). Boot it under
+      # QEMU/OVMF via a QCOW2 conversion: the guest bytes are identical,
+      # only the container differs, and the smoke harness overlays QCOW2.
+      # Real Hyper-V boot remains a pilot test (TASK-9.1).
+      - name: Check Hyper-V image boots under QEMU/OVMF
+        if: matrix.format == 'vhdx'
+        timeout-minutes: 18
+        run: |
+          converted="$RUNNER_TEMP/hyperv-smoke.qcow2"
+          qemu-img convert -f vhdx -O qcow2 \
+            "$RUNNER_TEMP/image-artifact/$ARTIFACT_NAME.$IMAGE_FORMAT" "$converted"
+          python3 -Bu tests/qemu-smoke.py --arch "$BUILD_ARCH" --accel "$QEMU_ACCEL" \
+            --image "$converted"
+          printf '\nPassed Hyper-V image boot, SSH, and persistence checks across reboot under QEMU/OVMF (%s).\n' \
+            "$QEMU_ACCEL" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Check desktop Remote-SSH against the guest
-        if: ${{ !cancelled() && steps.vscode-preload.outcome == 'success' }}
+        if: ${{ !cancelled() && matrix.format != 'vhdx' && steps.vscode-preload.outcome == 'success' }}
         timeout-minutes: 45
         env:
           VSCODE_PLATFORM: ${{ matrix.vscode_platform }}
@@ -226,7 +259,7 @@ jobs:
       # acceptance checks read. Explicit names only: trial SSH configs and
       # keys, Unkernel instance data, and editor-data/User stay local.
       - name: Upload VS Code probe report and logs
-        if: ${{ !cancelled() && steps.vscode-preload.outcome == 'success' }}
+        if: ${{ !cancelled() && matrix.format != 'vhdx' && steps.vscode-preload.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.artifact }}-vscode-report
@@ -244,7 +277,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Check Compose data and student rebuild across rollback
-        if: ${{ !cancelled() && steps.qemu-dependencies.outcome == 'success' }}
+        if: ${{ !cancelled() && matrix.format != 'vhdx' && steps.qemu-dependencies.outcome == 'success' }}
         timeout-minutes: 50
         run: |
           python3 -Bu tests/qemu-smoke.py --arch "$BUILD_ARCH" --accel "$QEMU_ACCEL" --integration \

@@ -43,6 +43,18 @@
           ./hyperv/system.nix
         ];
       };
+      # Prebuilt Hyper-V template: the same hyperv system as above (without
+      # disko — make-disk-image writes its own GPT/ESP layout), assembled
+      # into a disk image and converted to VHDX for Gen2 import.
+      hypervImageConfig = import (nixpkgs.outPath + "/nixos/lib/eval-config.nix") {
+        system = "x86_64-linux";
+        inherit (guestArgs) specialArgs;
+        modules = [ ./hyperv/system-image.nix ];
+      };
+      hypervImage = import ./hyperv/make-vhdx.nix {
+        inherit (hypervImageConfig) config pkgs;
+        rebuildSource = import ./rebuild/source.nix nixpkgs.lib;
+      };
       unkernelConfig = import ./unkernel/nix/check-config.nix {
         lab = unkernel;
         cloneFirst = true;
@@ -53,6 +65,7 @@
         x86_64-linux = {
           qemu-image = qemu.x86_64-linux.image;
           qemu-image-offline = qemu.x86_64-linux.offlineImage;
+          hyperv-image = hypervImage;
         };
         aarch64-linux = {
           qemu-image = qemu.aarch64-linux.image;

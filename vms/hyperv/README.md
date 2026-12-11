@@ -85,8 +85,27 @@ A switch back to the QEMU name would install a different root filesystem and ini
 Then run the [VM smoke checks](../../testing.md#run-the-vm-smoke-checks) and the shared Compose and editor checks from [the shared acceptance test](../../testing.md#shared-acceptance-test).
 The 2026-12-08 pilot results and the outstanding 4-vCPU baseline are recorded in TASK-9.2 implementation notes in Backlog.
 
+## Prebuilt VHDX image
+
+CI also builds `hyperv-x86_64.vhdx` from the same `hyperv` configuration, assembled as a 20 GiB GPT disk with a 512 MiB ESP and an ext4 root.
+The image is the template to import into a Gen2 VM (UEFI firmware, Secure Boot disabled, 4 vCPUs, 4 GiB RAM) instead of installing in place.
+It uses the DHCP `hyperv` configuration; the static-IP pilot segment still uses the nixos-anywhere path above (`#hyperv-pilot`) or an in-guest rebuild of the imported template.
+Build it locally on an x86_64 host with KVM:
+
+```sh
+nix --extra-experimental-features 'nix-command flakes' build \
+  path:./vms#packages.x86_64-linux.hyperv-image \
+  --out-link .scratch/hyperv-image
+sha256sum .scratch/hyperv-image/hyperv-x86_64.vhdx
+qemu-img check -f vhdx .scratch/hyperv-image/hyperv-x86_64.vhdx
+python3 tests/check_gpt.py .scratch/hyperv-image/hyperv-x86_64.vhdx vhdx
+```
+
+The CI job runs the same integrity and GPT checks and boot-smokes a QCOW2 conversion of the image under QEMU/OVMF.
+Importing the VHDX into Hyper-V itself remains a pilot test with IT (TASK-9.1), because GitHub runners cannot boot Hyper-V.
+
 ## If kexec cannot find the disk
 
 The installer image is generic, but a failure at this point leaves the target untouched.
 Restore the snapshot and retry the install, or provide a kexec image that includes `hv_vmbus`, `hv_storvsc` and `hv_netvsc`.
-There is no Hyper-V disk-image output yet, and the QEMU image's initrd contains virtio and SATA storage only, so converting its QCOW2 to VHDX does not boot on Hyper-V.
+Converting the QEMU image's QCOW2 to VHDX does not boot on Hyper-V either: its initrd contains virtio and SATA storage only, without the `hv_*` modules above.

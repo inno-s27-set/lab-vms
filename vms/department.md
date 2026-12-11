@@ -55,8 +55,10 @@ Apply IT security updates and test new templates before expanding provisioning.
 
 If the department imports images, use an image for its hypervisor and add its provisioning mechanism.
 The [QEMU image](qemu/README.md) is the QEMU/KVM implementation and adds NoCloud access provisioning.
-There is no Hyper-V disk-image output yet: the QEMU image's initrd has virtio and SATA storage only, so converting its QCOW2 to VHDX does not boot on the synthetic SCSI controller.
-Use the in-place nixos-anywhere path in the [Hyper-V instructions](hyperv/README.md).
+For Hyper-V, CI builds `hyperv-x86_64.vhdx` from the flake's `hyperv` configuration: a GPT disk with a 512 MiB ESP and an ext4 root, integrity- and GPT-checked and boot-smoked under QEMU/OVMF in CI.
+Importing that VHDX into a Gen2 VM is the template path; the import itself is pilot-tested with IT (TASK-9.1), since CI cannot boot Hyper-V.
+Converting the QEMU image's QCOW2 to VHDX does not boot on the synthetic SCSI controller: its initrd has virtio and SATA storage only.
+Use the in-place nixos-anywhere path in the [Hyper-V instructions](hyperv/README.md) for the static-IP pilot variant.
 On an existing NixOS VM, keep the host's boot, storage, network, SSH access policy and `system.stateVersion`.
 Add the module to the host's NixOS source and give `student` the public key through the host's provisioning mechanism.
 Here is an example with NixOS-managed keys.

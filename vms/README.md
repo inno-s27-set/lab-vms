@@ -17,7 +17,7 @@ Guest choices:
 
 - [Local QEMU/KVM](qemu/README.md) builds and provisions an x86-64 QCOW2.
 - [Local Unkernel](unkernel/README.md) runs the four-vCPU ARM64 image.
-- [Hyper-V guest](hyperv/README.md) installs the course guest on the department's Hyper-V platform with nixos-anywhere.
+- [Hyper-V guest](hyperv/README.md) installs the course guest on the department's Hyper-V platform with nixos-anywhere, or imports the prebuilt VHDX template.
 - [Department-provided VM](department.md) covers the IT pilot and the shared [NixOS student profile](student/default.nix).
 
 ## Connect from VS Code
@@ -169,6 +169,7 @@ The build jobs:
 | Artifact           | Guest                              | Runner                      |
 | ------------------ | ---------------------------------- | --------------------------- |
 | `qemu-x86_64`      | x86-64 QEMU/KVM image              | `ubuntu-24.04` with KVM     |
+| `hyperv-x86_64`    | x86-64 Hyper-V Gen2 VHDX image     | `ubuntu-24.04` with KVM     |
 | `qemu-aarch64`     | ARM64 QEMU image for Apple Silicon | `ubuntu-24.04-arm` with TCG |
 | `unkernel-aarch64` | ARM64 Unkernel root image          | `ubuntu-24.04-arm`          |
 
@@ -200,6 +201,7 @@ Both guest configurations set `system.stateVersion = "26.11"` for new instances.
 | `qemu-image`         | `x86_64-linux`                    | `qemu`                   | `qemu-x86_64.qcow2` with the pinned VS Code preload   |
 | `qemu-image`         | `aarch64-linux` with KVM          | `qemu-aarch64`           | `qemu-aarch64.qcow2` for the ARM64 pilot              |
 | `qemu-image-offline` | `x86_64-linux` or `aarch64-linux` | `qemu` or `qemu-aarch64` | Experimental QCOW2 assembled with `systemd-repart`    |
+| `hyperv-image`       | `x86_64-linux`                    | `hyperv`                 | `hyperv-x86_64.vhdx` GPT/ESP template                 |
 | `unkernel-image`     | `aarch64-linux`                   | `unkernel`               | Clone-first Unkernel ext4 root image with the preload |
 
 The [testing runbook](../testing.md#qualify-the-github-actions-runners) tracks the offline build and Apple Silicon validation.

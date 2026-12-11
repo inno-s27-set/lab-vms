@@ -168,7 +168,7 @@ Keep the instance and reports private.
 
 ### Download and verify the QEMU images
 
-Open the [Test VM images runs](https://github.com/inno-s27-set/lab-vms/actions/workflows/ci.yml), select the successful run for the desired tag or branch, and choose `qemu-x86_64` or `qemu-aarch64` under **Artifacts**.
+Open the [Test VM images runs](https://github.com/inno-s27-set/lab-vms/actions/workflows/ci.yml), select the successful run for the desired tag or branch, and choose `qemu-x86_64`, `qemu-aarch64` or `hyperv-x86_64` under **Artifacts**.
 Sign in with an account that has read access to the repository.
 The upload requests 90 days, the maximum retention for public repositories.
 A maintainer with write access can delete an artifact from the run page before it expires.
