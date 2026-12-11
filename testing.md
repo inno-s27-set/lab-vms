@@ -154,9 +154,20 @@ The workflow does not join the runner to a tailnet, so a tailnet-only server als
 | `TMATE_SERVER_ED25519_FINGERPRINT` | Ed25519 host-key fingerprint (`SHA256:...`) of the tmate server |
 
 Unset variables keep the upstream default endpoint and fingerprints.
+The current maintainer server runs on `timeful-cloud-ru` at `192.144.13.176:2200`.
+It is the `tmate/tmate-ssh-server:latest` Docker image, pulled as digest `sha256:e1ad116990649bd9185326ecf0eba649146b60d71d270cc32fab8086733a3945`.
+On that host, `~/tmate/docker-compose.yml` publishes port `2200` with the `SYS_ADMIN` capability the server needs for session namespaces, restarts the container unless stopped, and advertises `192.144.13.176` to tmate clients.
+The RSA and Ed25519 host keys persist in `~/tmate/ssh_keys/` on the host, mounted read-only, so the fingerprints below stay stable across container restarts.
+Set the repository variables to `TMATE_SERVER_HOST=192.144.13.176` and `TMATE_SERVER_PORT=2200` on that server.
+The RSA fingerprint is `SHA256:0jW9b2KvBzRTI3OBUbzfPycfHphRgB8QB6lp9JjdxJc`.
+The Ed25519 fingerprint is `SHA256:ygThU9nRefBYt963osuIi77Vhrny6M7F/9M9UNpE7Jc`.
+Both clients connect inbound to that one TCP port, so the cloud edge needs only an inbound TCP `2200` rule for the VM, with no outbound rule and no UDP.
+On 2026-12-11, a tmate 2.4.0 client session against this server passed an end-to-end test through an SSH local forward to the host, with a throwaway key restricting the session and a command typed over the joining SSH connection executing in the pane.
+That test used the same client version and `set-option -g tmate-server-*` wiring as the pinned action, and the server log recorded the joining client.
+External reachability is not proven yet, because the provider edge dropped port `2200` in checks from three external nodes while port `22` answered from the same nodes, and the host firewall itself is inactive.
 Hosting the relay inside a browser Unkernel guest on GitHub Pages does not work.
 Pages serves static files only, and a browser guest accepts no inbound network connections except from tailnet peers (see Unkernel's [known limits](https://github.com/pithings/unkernel#-known-limits)).
-A live session still needs a pushed dispatch run against a configured server (TASK-3.3).
+A live session still needs the provider rule opened, the variables set, and a pushed dispatch run against the configured server (TASK-3.3).
 
 ### Run the QEMU CI checks
 
