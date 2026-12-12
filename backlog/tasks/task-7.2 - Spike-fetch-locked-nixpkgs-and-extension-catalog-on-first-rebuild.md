@@ -4,13 +4,14 @@ title: 'Spike: fetch locked nixpkgs and extension catalog on first rebuild'
 status: To Do
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-10 12:13'
+updated_date: '2026-12-12 09:41'
 labels:
   - qemu
 milestone: m-1
 dependencies:
   - TASK-6
   - TASK-7.1
+  - TASK-7.3
 references:
   - vms/README.md#verify-guest-rebuilds
 parent_task_id: TASK-7
@@ -21,7 +22,7 @@ ordinal: 14000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Second candidate saving, only if further savings are needed after outbound access is verified on supported networks. Both sources stay bundled in the image until this spike passes.
+Later candidate saving, only if further savings are needed after the QEMU preload dedup (TASK-7.1), the documentation spike (TASK-7.3), and outbound access verification on supported networks. Both sources stay bundled in the image until this spike passes.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
