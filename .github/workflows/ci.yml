@@ -58,13 +58,7 @@ jobs:
       - name: Check markdown links and anchors
         run: python3 tests/check_docs.py .
 
-      # Lychee (lychee.toml, TASK-3.5) checks the living docs including
-      # external links and heading anchors. It runs alongside
-      # check_docs.py until TASK-3.6 retires the older checker after
-      # hosted parity is proven. The devShell binary is the pinned
-      # nixpkgs lychee; GITHUB_TOKEN only raises the GitHub API rate
-      # limit for github.com links and stays read-only (permissions
-      # above), it grants no write access.
+      # GITHUB_TOKEN only raises lychee's GitHub API rate limit.
       - name: Check links with lychee
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -244,10 +238,8 @@ jobs:
           printf '\nPassed QEMU (%s) boot, SSH, Git persistence, student shell, and VS Code preload checks across reboot.\n' \
             "$QEMU_ACCEL" >> "$GITHUB_STEP_SUMMARY"
 
-      # The vhdx itself is checked above (integrity + GPT). Boot it under
-      # QEMU/OVMF via a QCOW2 conversion: the guest bytes are identical,
-      # only the container differs, and the smoke harness overlays QCOW2.
-      # Real Hyper-V boot remains a pilot test (TASK-9.1).
+      # Convert to QCOW2 for the smoke harness overlay; the guest bytes
+      # are identical. This is not a real Hyper-V boot test.
       - name: Check Hyper-V image boots under QEMU/OVMF
         if: matrix.format == 'vhdx'
         timeout-minutes: 18
