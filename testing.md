@@ -112,6 +112,12 @@ Use **Run workflow** to build downloadable candidates from a branch or tag befor
 The `source` job runs on every event, and the image build matrix needs it.
 Manual and release builds therefore fail before building any image when the source checks fail.
 Pull requests run only the source job.
+The source job runs two documentation link checks.
+`tests/check_docs.py` verifies relative Markdown links and heading anchors without network access.
+Lychee (see [lychee.toml](lychee.toml)) also checks external links and heading anchors in the living docs.
+Lychee excludes generated trees such as `.direnv` and `.scratch`, the CLI-managed `backlog/` notes, and the untracked `TODO.md`.
+Run `nix develop --command lychee .` locally, or add `--offline` for a fast local-only pass.
+`check_docs.py` stays until TASK-3.6 retires it after hosted lychee parity is proven.
 The workflow selects a native package on each runner.
 Runner evidence is recorded in TASK-8.4 implementation notes in Backlog.
 

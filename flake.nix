@@ -116,6 +116,11 @@
               # .vscode/eslint symlink created in shellHook.
               mdTools
               pkgs.nodejs_26
+              # Link checker for the docs tree (lychee.toml, TASK-3.5).
+              # From the same pinned nixpkgs input as the guests, so
+              # `nix develop --command lychee .` and the CI source job
+              # run the identical binary.
+              pkgs.lychee
             ];
             # Identical in every consumer repo; the script itself is
             # the md-shell-hook package from the shared md-format

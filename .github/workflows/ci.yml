@@ -58,6 +58,18 @@ jobs:
       - name: Check markdown links and anchors
         run: python3 tests/check_docs.py .
 
+      # Lychee (lychee.toml, TASK-3.5) checks the living docs including
+      # external links and heading anchors. It runs alongside
+      # check_docs.py until TASK-3.6 retires the older checker after
+      # hosted parity is proven. The devShell binary is the pinned
+      # nixpkgs lychee; GITHUB_TOKEN only raises the GitHub API rate
+      # limit for github.com links and stays read-only (permissions
+      # above), it grants no write access.
+      - name: Check links with lychee
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: nix develop --no-write-lock-file path:. --command lychee .
+
       # Maintainer-host formatting only (see flake.nix); the guest image
       # does not ship these tools. The shared course flake builds the
       # pinned ESLint/Prettier/sentences-per-line tools hermetically, so

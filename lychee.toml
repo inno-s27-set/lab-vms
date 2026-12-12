@@ -1,0 +1,62 @@
+# Lychee link checking for the maintainer documentation tree (TASK-3.5).
+#
+# Run it from the repository root with the pinned binary from the
+# devShell:
+#
+#     nix develop --command lychee .
+#
+# External links are checked by default, so a plain run needs network
+# access. Use `lychee --offline .` for a fast local-only pass.
+# Heading anchors (#fragments) are checked in both modes.
+
+# Group errors by source file in the report.
+format = "detailed"
+
+# No progress bar, so output stays usable in CI logs.
+no_progress = true
+
+# Check local file targets and their heading anchors.
+# "anchor-only" checks heading anchors without requiring
+# text-fragment support in every renderer.
+include_fragments = "anchor-only"
+
+# The documentation tree is Markdown, so other file types are out of
+# scope for the docs gate.
+extensions = ["md"]
+
+# Check external (http/https) links, not only local files.
+# This is explicit so the CI gate does not silently become offline if
+# a future lychee release changes the default.
+offline = false
+
+# Never fetch private, loopback or link-local addresses (for example
+# lab URLs such as http://localhost:8000 in student instructions).
+# Those are not reachable from CI and are not public links.
+exclude_all_private = true
+
+# Paths that must never be scanned, even with --hidden --no-ignore.
+# The bare-name patterns match at any depth, so nested copies (for
+# example fixtures/lab-observability/app/.venv) are covered too.
+#
+# - .direnv, .git, .scratch, .venv, node_modules, __pycache__,
+#   .ruff_cache, .vscode: generated, vendored or editor state.
+# - backlog: CLI-managed task files are dated historical evidence.
+#   Their notes contain GitHub Actions artifact URLs that return 404
+#   unauthenticated, and dated notes must not be rewritten to chase
+#   link rot (see AGENTS.md evidence discipline).
+# - result: the local nix build symlink, when present.
+# - TODO.md: untracked local scratch notes, also excluded from
+#   Markdown formatting in flake.nix.
+exclude_path = [
+  "(^|/)\\.direnv(/|$)",
+  "(^|/)\\.git(/|$)",
+  "(^|/)\\.scratch(/|$)",
+  "(^|/)\\.venv(/|$)",
+  "(^|/)node_modules(/|$)",
+  "(^|/)__pycache__(/|$)",
+  "(^|/)\\.ruff_cache(/|$)",
+  "(^|/)\\.vscode(/|$)",
+  "(^|/)backlog(/|$)",
+  "(^|/)result(/|$)",
+  "(^|/)TODO\\.md$",
+]
