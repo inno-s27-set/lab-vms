@@ -128,7 +128,7 @@ Forward SSH on host loopback, clone each exercise inside the VM, and open its ch
   For Markdown the pipeline order is ESLint sentences-per-line fix, then Prettier, then ESLint check.
   Editor format-on-save runs the same treefmt pipeline through the treefmt VS Code extension (`.vscode/settings.json`).
   CI gates on the treefmt flake check instead of a separate changed-Markdown lint step.
-  Run `python3 tests/check_docs.py .` after any Markdown edit.
+  Run `nix develop --command lychee --offline .` after any Markdown edit.
   Prose is one sentence per line; Prettier with `proseWrap: "preserve"` owns tables, lists and emphasis (see `prettier.config.mjs`).
 
 ## Git

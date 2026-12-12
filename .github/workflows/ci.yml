@@ -55,9 +55,6 @@ jobs:
             node --check "$source"
           done
 
-      - name: Check markdown links and anchors
-        run: python3 tests/check_docs.py .
-
       # GITHUB_TOKEN only raises lychee's GitHub API rate limit.
       - name: Check links with lychee
         env:
