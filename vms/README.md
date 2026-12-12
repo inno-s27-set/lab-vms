@@ -44,6 +44,7 @@ If `ssh` prints a host key warning, ask course staff or IT whether the VM was re
 Connect to the same alias in desktop VS Code with **Remote-SSH: Connect to Host**.
 If the Remote-SSH window stays on "Setting up SSH host", open the **Output** panel and select **Remote-SSH** for the connection log, then recheck `ssh qemu-local` in a terminal.
 The guest profile already contains the pinned Python, Pylance, Debugpy and Python Environments extensions, so there is no install step.
+You can freely update the preloaded extensions in VS Code if necessary.
 Press **Developer: Reload Window** if the window shows no extensions after connecting.
 
 The supported desktop is the pinned VS Code Stable release, currently 1.148.0 with Remote-SSH 0.128.0 ([preload pin](vscode/preload.nix)).
