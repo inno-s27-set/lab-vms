@@ -36,6 +36,10 @@
       inputs.flake-parts.follows = "flake-parts";
       inputs.treefmt-nix.follows = "treefmt-nix";
     };
+    backlog = {
+      url = "github:MrLesk/Backlog.md/efc810f5d85a3159e15cd3949448e466cc57b944"; # 1.57.4 (post-BACK-895 main; the v1.57.4 tag predates the MCP removal)
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -66,6 +70,7 @@
           "**/.scratch/**"
           "**/.venv/**"
           ".direnv/**"
+          "**/.local/**"
           "fixtures/**"
           "backlog/**"
           "TODO.md"
@@ -75,7 +80,12 @@
       };
 
       perSystem =
-        { config, pkgs, ... }:
+        {
+          system,
+          config,
+          pkgs,
+          ...
+        }:
         let
           mdTools = inputs.md-format.packages.${pkgs.stdenv.hostPlatform.system}.md-tools;
         in
@@ -121,6 +131,8 @@
               # `nix develop --command lychee .` and the CI source job
               # run the identical binary.
               pkgs.lychee
+              # Backlog.md CLI
+              inputs.backlog.packages.${system}.backlog-md
             ];
             # Identical in every consumer repo; the script itself is
             # the md-shell-hook package from the shared md-format
