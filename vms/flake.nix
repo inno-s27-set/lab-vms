@@ -66,6 +66,15 @@
           qemu-image = qemu.x86_64-linux.image;
           qemu-image-offline = qemu.x86_64-linux.offlineImage;
           hyperv-image = hypervImage;
+          gym-bundle = import ./gym { inherit (qemu.x86_64-linux.system) pkgs; };
+          qemu-image-gym =
+            (import ./qemu (
+              guestArgs
+              // {
+                system = "x86_64-linux";
+                extraModules = [ ./gym/service.nix ];
+              }
+            )).image;
         };
         aarch64-linux = {
           qemu-image = qemu.aarch64-linux.image;

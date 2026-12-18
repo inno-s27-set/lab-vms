@@ -2,11 +2,12 @@
   nixpkgsPath,
   system,
   specialArgs ? { },
+  extraModules ? [ ],
 }:
 let
   guest = import (nixpkgsPath + "/nixos/lib/eval-config.nix") {
     inherit specialArgs system;
-    modules = [ ./system.nix ];
+    modules = [ ./system.nix ] ++ extraModules;
   };
   inherit (guest) config pkgs;
   inherit (pkgs) lib;

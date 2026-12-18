@@ -366,6 +366,31 @@ Compare with the timeout timeline recorded in TASK-11 implementation notes in Ba
 These helpers are not CI gates.
 They run against a live guest or host session and produce a report or a measurement, so record the date, conditions and units with each result.
 
+### Measure offline Gym image loading on x86-64
+
+Run from the repository root on a Linux KVM host with the [QEMU prerequisites](vms/qemu/README.md#what-you-need).
+The [bundle](vms/gym/default.nix) builds independently of either disk.
+Only the experimental image starts the [student user service](vms/gym/service.nix).
+The [staged checkout](tools/gym/checkout/compose.yaml) uses a small FastAPI endpoint, an esbuild TypeScript build and a Python standard-library check in place of the unreleased Gym.
+
+```sh
+mkdir -p .scratch/gym
+nix build path:./vms#gym-bundle -o .scratch/gym/bundle
+wc -c .scratch/gym/bundle/*.tar.gz
+nix build path:./vms#qemu-image -o .scratch/gym/control
+nix build path:./vms#qemu-image-gym -o .scratch/gym/preloaded
+python3 tests/gym-spike.py .scratch/gym/control/*.qcow2 .scratch/gym/bundle
+python3 tests/gym-spike.py .scratch/gym/preloaded/*.qcow2 .scratch/gym/bundle --bundled
+```
+
+The [measurement script](tests/gym-spike.py) creates a fresh overlay and seed for each run, allows only loopback SSH forwarding and leaves the trial under `.scratch/`.
+The control streams the same archives over SSH without saving them on the guest.
+Its loading time depends on host throughput and does not predict Harbor latency.
+Both runs check image IDs, rebuild changed API and frontend sources, verify a persistent PostgreSQL row after container recreation and boot the same disk again.
+Compare boot-to-SSH and boot-to-ready seconds separately.
+Record allocated overlay bytes, Docker data directory bytes and guest free bytes at each stage.
+These measurements overlap and should not be added together.
+
 ### Run the desktop editor probe by hand
 
 The probe edits the project and writes a terminal marker.
