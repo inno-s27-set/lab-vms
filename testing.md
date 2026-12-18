@@ -212,6 +212,9 @@ Use **Test VM images → Run workflow** to run the full suite on x86-64 KVM and 
 The desktop Remote-SSH and Compose persistence, student rebuild, and rollback checks run before image upload on every manual or release build.
 Each suite uses a fresh overlay with four vCPUs and loopback-only SSH.
 The checked-in example lab under `fixtures/lab-observability` is the reference stack.
+The `hyperv-gym-x86_64` job builds the Gym-bundled Hyper-V template for IT on the same runner.
+Its Gym step converts the VHDX to QCOW2 for the spike harness and runs the same bundled measurement.
+Converting the container does not change the guest bytes and is not a real Hyper-V boot test.
 
 The desktop test starts the workload with `docker compose up --build` inside the VM.
 It creates a record and searches for its matching OpenObserve event.
@@ -245,7 +248,7 @@ Keep the instance and reports private.
 
 ### Download and verify the QEMU images
 
-Open the [Test VM images runs](https://github.com/inno-s27-set/lab-vms/actions/workflows/ci.yml), select the successful run for the desired tag or branch, and choose `qemu-x86_64`, `qemu-aarch64` or `hyperv-x86_64` under **Artifacts**.
+Open the [Test VM images runs](https://github.com/inno-s27-set/lab-vms/actions/workflows/ci.yml), select the successful run for the desired tag or branch, and choose `qemu-x86_64`, `qemu-aarch64`, `hyperv-x86_64` or `hyperv-gym-x86_64` under **Artifacts**.
 Sign in with an account that has read access to the repository.
 The upload requests 90 days, the maximum retention for public repositories.
 A maintainer with write access can delete an artifact from the run page before it expires.
@@ -390,6 +393,17 @@ Both runs check image IDs, rebuild changed API and frontend sources, verify a pe
 Compare boot-to-SSH and boot-to-ready seconds separately.
 Record allocated overlay bytes, Docker data directory bytes and guest free bytes at each stage.
 These measurements overlap and should not be added together.
+
+To measure the bundled Hyper-V template, build `hyperv-image-gym` and convert its VHDX to QCOW2 for the harness.
+The converted guest runs the same student profile and gym service as the bundled QEMU guest.
+
+```sh
+nix build path:./vms#packages.x86_64-linux.hyperv-image-gym -o .scratch/gym/hyperv-preloaded
+qemu-img convert -f vhdx -O qcow2 \
+  .scratch/gym/hyperv-preloaded/hyperv-gym-x86_64.vhdx \
+  .scratch/gym/hyperv-preloaded.qcow2
+python3 tests/gym-spike.py .scratch/gym/hyperv-preloaded.qcow2 .scratch/gym/bundle --bundled
+```
 
 ### Run the desktop editor probe by hand
 

@@ -35,13 +35,16 @@ let
     ];
   };
 in
-pkgs.runCommand "hyperv-x86_64-vhdx"
+# The wrapper and file names follow config.image.baseName, so a variant
+# configuration (system-image-gym.nix) produces its own .vhdx instead of
+# colliding with the plain hyperv-x86_64 template.
+pkgs.runCommand "${config.image.baseName}-vhdx"
   {
     nativeBuildInputs = [ pkgs.qemu-utils ];
   }
   ''
     mkdir -p "$out"
     qemu-img convert -f raw -O vhdx \
-      ${raw}/${config.image.baseName}.img "$out/hyperv-x86_64.vhdx"
-    qemu-img info "$out/hyperv-x86_64.vhdx"
+      ${raw}/${config.image.baseName}.img "$out/${config.image.baseName}.vhdx"
+    qemu-img info "$out/${config.image.baseName}.vhdx"
   ''

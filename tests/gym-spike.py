@@ -34,7 +34,7 @@ def measure(args):
     for phase in ("initial", "reboot"):
         start = time.monotonic()
         with qemu.launch(command, trial, phase) as (vm, serial):
-            qemu.wait_for_ssh(vm, serial, trial, args.port, 180)
+            qemu.wait_for_ssh(vm, serial, trial, args.port, args.boot_timeout)
             remote(
                 "systemctl --user start docker && docker info -f '{{.SecurityOptions}}' | grep rootless"
             )
@@ -112,6 +112,10 @@ if __name__ == "__main__":
     parser.add_argument("bundle", type=Path)
     parser.add_argument("--bundled", action="store_true")
     parser.add_argument("--port", type=int, default=22917)
+    # Match qemu-smoke.py's default: a first boot that seeds the VS Code
+    # preload from the store (the Hyper-V template) needs well over the
+    # old hardcoded 180 s on this host (149.6 s measured 2026-12-18).
+    parser.add_argument("--boot-timeout", type=int, default=360)
     parser.set_defaults(arch="x86_64", accel="kvm")
     args = parser.parse_args()
     args.image = args.image.resolve(strict=True)

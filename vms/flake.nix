@@ -55,6 +55,18 @@
         inherit (hypervImageConfig) config pkgs;
         rebuildSource = import ./rebuild/source.nix nixpkgs.lib;
       };
+      # Gym-bundled Hyper-V template for IT: the same system-image
+      # configuration plus the offline Gym image service, mirroring
+      # qemu-image-gym below. The plain hyperv-image above is unchanged.
+      hypervGymImageConfig = import (nixpkgs.outPath + "/nixos/lib/eval-config.nix") {
+        system = "x86_64-linux";
+        inherit (guestArgs) specialArgs;
+        modules = [ ./hyperv/system-image-gym.nix ];
+      };
+      hypervGymImage = import ./hyperv/make-vhdx.nix {
+        inherit (hypervGymImageConfig) config pkgs;
+        rebuildSource = import ./rebuild/source.nix nixpkgs.lib;
+      };
       unkernelConfig = import ./unkernel/nix/check-config.nix {
         lab = unkernel;
         cloneFirst = true;
@@ -66,6 +78,7 @@
           qemu-image = qemu.x86_64-linux.image;
           qemu-image-offline = qemu.x86_64-linux.offlineImage;
           hyperv-image = hypervImage;
+          hyperv-image-gym = hypervGymImage;
           gym-bundle = import ./gym { inherit (qemu.x86_64-linux.system) pkgs; };
           qemu-image-gym =
             (import ./qemu (
