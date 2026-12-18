@@ -16,7 +16,7 @@ def image_id(archive, image):
     if (config["os"], config["architecture"]) != ("linux", "amd64"):
         raise ValueError(f"unexpected platform for {image['RepoTags']}")
     # Docker reconstructs a schema 2 manifest on import. Field order and
-    # whitespace affect its digest. The outer gzip stream is not a layer.
+    # whitespace affect its digest. The outer zstd stream is not a layer.
     manifest = {
         "schemaVersion": 2,
         "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
@@ -39,8 +39,8 @@ def image_id(archive, image):
     return digest(json.dumps(manifest, separators=(",", ":")).encode())
 
 
-for path in sorted(Path.cwd().glob("*.tar.gz")):
+for path in sorted(Path.cwd().glob("*.tar")):
     with tarfile.open(path) as archive:
         (image,) = json.load(archive.extractfile("manifest.json"))
         (tag,) = image["RepoTags"]
-        print(tag, image_id(archive, image), path.name)
+        print(tag, image_id(archive, image), path.name + ".zst")

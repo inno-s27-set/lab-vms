@@ -42,18 +42,29 @@ let
     verify = layer "verify" [ pkgs.python313 ];
   };
 in
-pkgs.runCommand "gym-bundle" { nativeBuildInputs = [ pkgs.python3 ]; } ''
-  mkdir "$out"
-  cd "$out"
-  ${lib.concatStringsSep "\n" (
-    lib.mapAttrsToList (key: archive: ''
-      gzip -n -1 < ${archive} > ${key}.tar.gz
-    '') images
-  )}
-  ${lib.concatStringsSep "\n" (
-    lib.mapAttrsToList (key: archive: ''
-      cp ${archive} ${key}.tar.gz
-    '') bases
-  )}
-  python ${./manifest.py} > manifest
-''
+pkgs.runCommand "gym-bundle"
+  {
+    nativeBuildInputs = [
+      pkgs.python3
+      pkgs.zstd
+    ];
+  }
+  ''
+    mkdir "$out"
+    cd "$out"
+    ${lib.concatStringsSep "\n" (
+      lib.mapAttrsToList (key: archive: ''
+        cp ${archive} ${key}.tar
+      '') images
+    )}
+    ${lib.concatStringsSep "\n" (
+      lib.mapAttrsToList (key: archive: ''
+        gzip -dc ${archive} > ${key}.tar
+      '') bases
+    )}
+    python ${./manifest.py} > manifest
+    for archive in *.tar; do
+      zstd -10 -q -f "$archive" -o "$archive.zst"
+      rm "$archive"
+    done
+  ''

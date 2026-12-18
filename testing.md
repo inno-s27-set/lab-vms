@@ -376,7 +376,7 @@ The [staged checkout](tools/gym/checkout/compose.yaml) uses a small FastAPI endp
 ```sh
 mkdir -p .scratch/gym
 nix build path:./vms#gym-bundle -o .scratch/gym/bundle
-wc -c .scratch/gym/bundle/*.tar.gz
+wc -c .scratch/gym/bundle/*.tar.zst
 nix build path:./vms#qemu-image -o .scratch/gym/control
 nix build path:./vms#qemu-image-gym -o .scratch/gym/preloaded
 python3 tests/gym-spike.py .scratch/gym/control/*.qcow2 .scratch/gym/bundle
