@@ -212,6 +212,9 @@ Use **Test VM images → Run workflow** to run the full suite on x86-64 KVM and 
 The desktop Remote-SSH and Compose persistence, student rebuild, and rollback checks run before image upload on every manual or release build.
 Each suite uses a fresh overlay with four vCPUs and loopback-only SSH.
 The checked-in example lab under `fixtures/lab-observability` is the reference stack.
+The `qemu-x86_64-gym` job builds the experimental Gym image on the same runner.
+After the integration check and before upload, its step runs the [bundled measurement](tests/gym-spike.py) against the built image and the separately built `gym-bundle`.
+That step verifies the preloaded archives load into rootless Docker with matching image IDs, are skipped unchanged on reboot, and serve both offline deployments with the PostgreSQL row retained.
 The `hyperv-gym-x86_64` job builds the Gym-bundled Hyper-V template for IT on the same runner.
 Its Gym step converts the VHDX to QCOW2 for the spike harness and runs the same bundled measurement.
 Converting the container does not change the guest bytes and is not a real Hyper-V boot test.
@@ -248,7 +251,7 @@ Keep the instance and reports private.
 
 ### Download and verify the QEMU images
 
-Open the [Test VM images runs](https://github.com/inno-s27-set/lab-vms/actions/workflows/ci.yml), select the successful run for the desired tag or branch, and choose `qemu-x86_64`, `qemu-aarch64`, `hyperv-x86_64` or `hyperv-gym-x86_64` under **Artifacts**.
+Open the [Test VM images runs](https://github.com/inno-s27-set/lab-vms/actions/workflows/ci.yml), select the successful run for the desired tag or branch, and choose `qemu-x86_64`, `qemu-x86_64-gym`, `qemu-aarch64`, `hyperv-x86_64` or `hyperv-gym-x86_64` under **Artifacts**.
 Sign in with an account that has read access to the repository.
 The upload requests 90 days, the maximum retention for public repositories.
 A maintainer with write access can delete an artifact from the run page before it expires.

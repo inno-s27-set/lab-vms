@@ -109,6 +109,16 @@ jobs:
             vscode_platform: linux-x64
           - runner: ubuntu-24.04
             architecture: x86_64
+            package: qemu-image-gym
+            artifact: qemu-x86_64-gym
+            format: qcow2
+            compression: 0
+            kvm: true
+            qemu_packages: qemu-system-x86 ovmf
+            nixos_config: qemu
+            vscode_platform: linux-x64
+          - runner: ubuntu-24.04
+            architecture: x86_64
             package: hyperv-image
             artifact: hyperv-x86_64
             format: vhdx
@@ -322,6 +332,21 @@ jobs:
           python3 -Bu tests/qemu-smoke.py --arch "$BUILD_ARCH" --accel "$QEMU_ACCEL" --integration \
             --image "$RUNNER_TEMP/image-artifact/$ARTIFACT_NAME.$IMAGE_FORMAT"
           printf '\nPassed Compose record and event persistence, student rebuild, and rollback.\n' >> "$GITHUB_STEP_SUMMARY"
+
+      # The generic steps above prove the base guest; this step proves
+      # the Gym-specific behaviour: the bundled archives load and verify
+      # offline into rootless Docker across reboots and recreation.
+      - name: Check offline Gym preload in the bundled guest
+        if: ${{ !cancelled() && matrix.artifact == 'qemu-x86_64-gym' && steps.qemu-dependencies.outcome == 'success' }}
+        timeout-minutes: 45
+        run: |
+          nix build --no-write-lock-file --builders '' \
+            -o "$RUNNER_TEMP/gym-bundle" path:./vms#gym-bundle
+          python3 -Bu tests/gym-spike.py \
+            "$RUNNER_TEMP/image-artifact/$ARTIFACT_NAME.$IMAGE_FORMAT" \
+            "$RUNNER_TEMP/gym-bundle" --bundled
+          printf '\nPassed offline Gym preload, reboot skip, redeployment, and PostgreSQL persistence.\n' \
+            >> "$GITHUB_STEP_SUMMARY"
 
       # Same Gym proof for the IT template: convert the VHDX to QCOW2
       # for the spike harness, as the Hyper-V boot smoke above does.
