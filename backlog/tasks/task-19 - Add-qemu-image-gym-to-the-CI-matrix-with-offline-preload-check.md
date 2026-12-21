@@ -4,7 +4,7 @@ title: Add qemu-image-gym to the CI matrix with offline preload check
 status: In Progress
 assignee: []
 created_date: '2026-12-18T16:28:35Z'
-updated_date: '2026-12-18T16:28:44Z'
+updated_date: '2026-12-21T09:44:42Z'
 labels:
   - ci
   - nix
@@ -46,3 +46,9 @@ The opt-in Gym image (qemu-image-gym, TASK-17) and its zstd bundle (TASK-18) are
 5. Validate locally: YAML parse of ci.yml, nix fmt, lychee offline, flake check --no-build for ./vms, and confirm the gym-bundle build command links the same store path the image was built from. Record that the hosted workflow run itself was not dispatched (needs push/dispatch authorization) rather than inferring it.
 6. Record dated notes, check acceptance criteria, complete the task and commit locally.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-21 supersession note (dated, historical notes above unchanged): the gym naming this task wires into CI is being replaced by TASK-20 (generic Python lab preload for lecture-polls). CI matrix entries, steps and artifacts are renamed there to qemu-x86_64-preload, hyperv-preload-x86_64, lab-bundle and tests/preload-spike.py, and a latent filename bug is fixed: qemu-image-gym never set image.baseName, so its output would be qemu-x86_64.qcow2 while CI expects file = artifact.format (qemu-x86_64-gym.qcow2); TASK-20 adds vms/preload/qemu.nix setting baseName qemu-x86_64-preload. TASK-19 acceptance criteria should be re-evaluated against the renamed wiring under TASK-20 rather than edited here.
+<!-- SECTION:NOTES:END -->

@@ -112,7 +112,7 @@ def prepare_clone(args, trial):
         "-cpu",
         "host" if args.accel == "kvm" else cpu,
         "-smp",
-        "4",
+        str(getattr(args, "cpus", 4)),
         "-m",
         "4096",
         "-display",
@@ -507,6 +507,9 @@ def main():
     )
     parser.add_argument("--boot-timeout", type=int, default=360, metavar="SECONDS")
     parser.add_argument(
+        "--cpus", type=int, default=4, metavar="N", help="guest vCPUs (default 4)"
+    )
+    parser.add_argument(
         "--student-shell",
         action="store_true",
         help="verify Zsh, Starship, plugin and history settings on a fresh student home",
@@ -535,6 +538,8 @@ def main():
         parser.error("--port must be between 1 and 65535")
     if args.boot_timeout <= 0:
         parser.error("--boot-timeout must be positive")
+    if args.cpus < 1:
+        parser.error("--cpus must be positive")
     if args.code and not args.vscode_preload:
         parser.error("--code requires --vscode-preload")
     if (args.code or args.integration) and args.student_shell:

@@ -17,7 +17,7 @@ Guest choices:
 
 - [Local QEMU/KVM](qemu/README.md) builds and provisions an x86-64 QCOW2.
 - [Local Unkernel](unkernel/README.md) runs the four-vCPU ARM64 image.
-- [Hyper-V guest](hyperv/README.md) installs the course guest on the department's Hyper-V platform with nixos-anywhere, or imports the prebuilt VHDX template, including the Gym-bundled variant for offline labs.
+- [Hyper-V guest](hyperv/README.md) installs the course guest on the department's Hyper-V platform with nixos-anywhere, or imports the prebuilt VHDX template, including the preload variant for offline labs.
 - [Department-provided VM](department.md) covers the IT pilot and the shared [NixOS student profile](student/default.nix).
 
 ## Connect from VS Code
@@ -167,13 +167,14 @@ On a department VM prepared by the maintainers and hosted by IT, the template is
 
 The build jobs:
 
-| Artifact            | Guest                                                  | Runner                      |
-| ------------------- | ------------------------------------------------------ | --------------------------- |
-| `qemu-x86_64`       | x86-64 QEMU/KVM image                                  | `ubuntu-24.04` with KVM     |
-| `hyperv-x86_64`     | x86-64 Hyper-V Gen2 VHDX image                         | `ubuntu-24.04` with KVM     |
-| `hyperv-gym-x86_64` | x86-64 Hyper-V Gen2 VHDX image with bundled Gym images | `ubuntu-24.04` with KVM     |
-| `qemu-aarch64`      | ARM64 QEMU image for Apple Silicon                     | `ubuntu-24.04-arm` with TCG |
-| `unkernel-aarch64`  | ARM64 Unkernel root image                              | `ubuntu-24.04-arm`          |
+| Artifact                | Guest                                                          | Runner                      |
+| ----------------------- | -------------------------------------------------------------- | --------------------------- |
+| `qemu-x86_64`           | x86-64 QEMU/KVM image                                          | `ubuntu-24.04` with KVM     |
+| `qemu-x86_64-preload`   | x86-64 QEMU/KVM image with bundled offline lab images          | `ubuntu-24.04` with KVM     |
+| `hyperv-x86_64`         | x86-64 Hyper-V Gen2 VHDX image                                 | `ubuntu-24.04` with KVM     |
+| `hyperv-preload-x86_64` | x86-64 Hyper-V Gen2 VHDX image with bundled offline lab images | `ubuntu-24.04` with KVM     |
+| `qemu-aarch64`          | ARM64 QEMU image for Apple Silicon                             | `ubuntu-24.04-arm` with TCG |
+| `unkernel-aarch64`      | ARM64 Unkernel root image                                      | `ubuntu-24.04-arm`          |
 
 Limits:
 
@@ -198,14 +199,16 @@ The [lock file](flake.lock) pins nixpkgs and the `nix-vscode-extensions` catalog
 The shared [preload module](vscode/preload.nix) pins the x86-64 and ARM64 VS Code Server and Remote-SSH bootstrap archives.
 Both guest configurations set `system.stateVersion = "26.11"` for new instances.
 
-| Image package        | Build system                      | NixOS configuration      | Output                                                            |
-| -------------------- | --------------------------------- | ------------------------ | ----------------------------------------------------------------- |
-| `qemu-image`         | `x86_64-linux`                    | `qemu`                   | `qemu-x86_64.qcow2` with the pinned VS Code preload               |
-| `qemu-image`         | `aarch64-linux` with KVM          | `qemu-aarch64`           | `qemu-aarch64.qcow2` for the ARM64 pilot                          |
-| `qemu-image-offline` | `x86_64-linux` or `aarch64-linux` | `qemu` or `qemu-aarch64` | Experimental QCOW2 assembled with `systemd-repart`                |
-| `hyperv-image`       | `x86_64-linux`                    | `hyperv`                 | `hyperv-x86_64.vhdx` GPT/ESP template                             |
-| `hyperv-image-gym`   | `x86_64-linux`                    | `hyperv`                 | `hyperv-gym-x86_64.vhdx` GPT/ESP template with bundled Gym images |
-| `unkernel-image`     | `aarch64-linux`                   | `unkernel`               | Clone-first Unkernel ext4 root image with the preload             |
+| Image package          | Build system                      | NixOS configuration      | Output                                                                |
+| ---------------------- | --------------------------------- | ------------------------ | --------------------------------------------------------------------- |
+| `qemu-image`           | `x86_64-linux`                    | `qemu`                   | `qemu-x86_64.qcow2` with the pinned VS Code preload                   |
+| `qemu-image`           | `aarch64-linux` with KVM          | `qemu-aarch64`           | `qemu-aarch64.qcow2` for the ARM64 pilot                              |
+| `qemu-image-offline`   | `x86_64-linux` or `aarch64-linux` | `qemu` or `qemu-aarch64` | Experimental QCOW2 assembled with `systemd-repart`                    |
+| `hyperv-image`         | `x86_64-linux`                    | `hyperv`                 | `hyperv-x86_64.vhdx` GPT/ESP template                                 |
+| `hyperv-image-preload` | `x86_64-linux`                    | `hyperv`                 | `hyperv-preload-x86_64.vhdx` GPT/ESP template with bundled lab images |
+| `qemu-image-preload`   | `x86_64-linux`                    | `qemu`                   | `qemu-x86_64-preload.qcow2` with bundled lab images                   |
+| `lab-bundle`           | `x86_64-linux`                    | (none)                   | Pinned offline lab image archives and manifest                        |
+| `unkernel-image`       | `aarch64-linux`                   | `unkernel`               | Clone-first Unkernel ext4 root image with the preload                 |
 
 The [testing runbook](../testing.md#qualify-the-github-actions-runners) tracks the offline build and Apple Silicon validation.
 

@@ -101,26 +101,26 @@ qemu-img check -f vhdx .scratch/hyperv-image/hyperv-x86_64.vhdx
 python3 tests/check_gpt.py .scratch/hyperv-image/hyperv-x86_64.vhdx vhdx
 ```
 
-The Gym-bundled variant, `hyperv-image-gym`, adds the offline Debugging Gym images to the same template.
-It produces `hyperv-gym-x86_64.vhdx` for department guests that run the Gym lab without registry access.
-The guest carries the seven pinned linux/amd64 archives from [the Gym bundle](../gym/default.nix) in its store.
-On first student login the `gym-images` user service loads and verifies them into rootless Docker.
+The preload variant, `hyperv-image-preload`, adds the offline generic lab images to the same template.
+It produces `hyperv-preload-x86_64.vhdx` for department guests that run course labs without registry access.
+The guest carries the six pinned linux/amd64 archives from [the lab bundle](../preload/default.nix) in its store.
+On first student login the `lab-images` user service loads and verifies them into rootless Docker.
 It skips unchanged images on later boots.
-Like `qemu-image-gym`, the bundle is a package variant only.
-An in-guest rebuild with `#hyperv` does not include the gym service.
-Sizes and the matched control comparison are recorded under [Measure offline Gym image loading](../../testing.md#measure-offline-gym-image-loading-on-x86-64).
+Like `qemu-image-preload`, the bundle is a package variant only.
+An in-guest rebuild with `#hyperv` does not include the lab images service.
+Sizes and the matched control comparison are recorded under [Measure offline lab image loading](../../testing.md#measure-offline-lab-image-loading-on-x86-64).
 
 ```sh
 nix --extra-experimental-features 'nix-command flakes' build \
-  path:./vms#packages.x86_64-linux.hyperv-image-gym \
-  --out-link .scratch/hyperv-gym-image
-sha256sum .scratch/hyperv-gym-image/hyperv-gym-x86_64.vhdx
-qemu-img check -f vhdx .scratch/hyperv-gym-image/hyperv-gym-x86_64.vhdx
-python3 tests/check_gpt.py .scratch/hyperv-gym-image/hyperv-gym-x86_64.vhdx vhdx
+  path:./vms#packages.x86_64-linux.hyperv-image-preload \
+  --out-link .scratch/hyperv-preload-image
+sha256sum .scratch/hyperv-preload-image/hyperv-preload-x86_64.vhdx
+qemu-img check -f vhdx .scratch/hyperv-preload-image/hyperv-preload-x86_64.vhdx
+python3 tests/check_gpt.py .scratch/hyperv-preload-image/hyperv-preload-x86_64.vhdx vhdx
 ```
 
 The CI job runs the same integrity and GPT checks and boot-smokes a QCOW2 conversion of the image under QEMU/OVMF.
-The `hyperv-gym-x86_64` job additionally runs the bundled Gym measurement against a QCOW2 conversion of its VHDX.
+The `hyperv-preload-x86_64` job additionally runs the bundled preload measurement against a QCOW2 conversion of its VHDX.
 Importing the VHDX into Hyper-V itself remains a pilot test with IT (TASK-9.1), because GitHub runners cannot boot Hyper-V.
 
 ## If kexec cannot find the disk
