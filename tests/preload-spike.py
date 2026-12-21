@@ -8,16 +8,27 @@ import time
 from pathlib import Path
 
 qemu = importlib.import_module("qemu-smoke")
-gym = qemu.REPO / "tools/gym"
+preload = qemu.REPO / "tools/preload"
+EXPECTED_TAGS = {
+    "docker.io/dpage/pgadmin4:9.10",
+    "docker.io/library/caddy:2.10.2",
+    "docker.io/library/postgres:17.6",
+    "docker.io/library/python:3.13.9-slim-bookworm",
+    "lab-app:1",
+    "public.ecr.aws/zinclabs/openobserve:v1.2.0",
+}
 
 
 def measure(args):
-    trial = Path(tempfile.mkdtemp(prefix="gym-", dir=qemu.REPO / ".scratch"))
+    trial = Path(tempfile.mkdtemp(prefix="preload-", dir=qemu.REPO / ".scratch"))
     print(trial, "compressed bytes", args.image.stat().st_size)
     command = qemu.prepare_clone(args, trial) + qemu.guest_network(args.port)
     manifest = (args.bundle / "manifest").read_text().splitlines()
-    if len(manifest) != 7:
-        raise ValueError("expected seven images")
+    tags = {line.split()[0] for line in manifest}
+    if tags != EXPECTED_TAGS:
+        raise ValueError(
+            f"expected generic lab tags {sorted(EXPECTED_TAGS)}, got {sorted(tags)}"
+        )
 
     def remote(command, **kwargs):
         return qemu.ssh(trial, command, check=True, timeout=600, **kwargs)
@@ -40,13 +51,13 @@ def measure(args):
             )
             if args.bundled:
                 remote("""timeout 540 bash -c '
-                    until systemctl --user is-active --quiet gym-images; do
-                      systemctl --user is-failed --quiet gym-images && exit 1
+                    until systemctl --user is-active --quiet lab-images; do
+                      systemctl --user is-failed --quiet lab-images && exit 1
                       sleep 1
                     done'
                 """)
                 log = remote(
-                    "sudo -n journalctl -b _SYSTEMD_USER_UNIT=gym-images.service -o cat",
+                    "sudo -n journalctl -b _SYSTEMD_USER_UNIT=lab-images.service -o cat",
                     stdout=subprocess.PIPE,
                 ).stdout
                 print(log)
@@ -76,21 +87,23 @@ def measure(args):
                         "cf",
                         "-",
                         "-C",
-                        gym / "checkout",
+                        preload / "checkout",
                         "compose.yaml",
                         "Caddyfile",
                         "Dockerfile",
-                        "web.Dockerfile",
-                        "main.ts",
                         "main.py",
+                        "check_event.py",
                         ".dockerignore",
                     ]
                 )
-                remote("mkdir gym && tar xf - -C gym", input=checkout, text=False)
+                remote(
+                    "mkdir project && tar xf - -C project", input=checkout, text=False
+                )
                 for revision in ("first", "second"):
                     before = time.monotonic()
                     remote(
-                        f"bash -s -- {revision}", input=(gym / "deploy.sh").read_text()
+                        f"bash -s -- {revision}",
+                        input=(preload / "deploy.sh").read_text(),
                     )
                     print(
                         revision,
@@ -116,6 +129,7 @@ if __name__ == "__main__":
     # preload from the store (the Hyper-V template) needs well over the
     # old hardcoded 180 s on this host (149.6 s measured 2026-12-18).
     parser.add_argument("--boot-timeout", type=int, default=360)
+    parser.add_argument("--cpus", type=int, default=4)
     parser.set_defaults(arch="x86_64", accel="kvm")
     args = parser.parse_args()
     args.image = args.image.resolve(strict=True)

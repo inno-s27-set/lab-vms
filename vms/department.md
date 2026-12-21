@@ -57,9 +57,9 @@ If the department imports images, use an image for its hypervisor and add its pr
 The [QEMU image](qemu/README.md) is the QEMU/KVM implementation and adds NoCloud access provisioning.
 For Hyper-V, CI builds `hyperv-x86_64.vhdx` from the flake's `hyperv` configuration: a GPT disk with a 512 MiB ESP and an ext4 root, integrity- and GPT-checked and boot-smoked under QEMU/OVMF in CI.
 Importing that VHDX into a Gen2 VM is the template path; the import itself is pilot-tested with IT (TASK-9.1), since CI cannot boot Hyper-V.
-CI also builds `hyperv-gym-x86_64.vhdx` from the same configuration plus the [Gym image service](gym/service.nix).
-Its guest carries the seven pinned Gym images in the store and loads them into rootless Docker on first student login.
-Use that variant for department guests that run the Gym lab offline.
+CI also builds `hyperv-preload-x86_64.vhdx` from the same configuration plus the [lab image service](preload/service.nix).
+Its guest carries the six pinned generic lab images in the store and loads them into rootless Docker on first student login.
+Use that variant for department guests that run course labs offline.
 Converting the QEMU image's QCOW2 to VHDX does not boot on the synthetic SCSI controller: its initrd has virtio and SATA storage only.
 Use the in-place nixos-anywhere path in the [Hyper-V instructions](hyperv/README.md) for the static-IP pilot variant.
 On an existing NixOS VM, keep the host's boot, storage, network, SSH access policy and `system.stateVersion`.

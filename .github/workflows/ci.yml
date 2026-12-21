@@ -109,8 +109,8 @@ jobs:
             vscode_platform: linux-x64
           - runner: ubuntu-24.04
             architecture: x86_64
-            package: qemu-image-gym
-            artifact: qemu-x86_64-gym
+            package: qemu-image-preload
+            artifact: qemu-x86_64-preload
             format: qcow2
             compression: 0
             kvm: true
@@ -132,8 +132,8 @@ jobs:
             vscode_platform: linux-x64
           - runner: ubuntu-24.04
             architecture: x86_64
-            package: hyperv-image-gym
-            artifact: hyperv-gym-x86_64
+            package: hyperv-image-preload
+            artifact: hyperv-preload-x86_64
             format: vhdx
             # Same deflate rationale as hyperv-x86_64 above.
             compression: 9
@@ -334,36 +334,36 @@ jobs:
           printf '\nPassed Compose record and event persistence, student rebuild, and rollback.\n' >> "$GITHUB_STEP_SUMMARY"
 
       # The generic steps above prove the base guest; this step proves
-      # the Gym-specific behaviour: the bundled archives load and verify
+      # the preload behaviour: the bundled archives load and verify
       # offline into rootless Docker across reboots and recreation.
-      - name: Check offline Gym preload in the bundled guest
-        if: ${{ !cancelled() && matrix.artifact == 'qemu-x86_64-gym' && steps.qemu-dependencies.outcome == 'success' }}
+      - name: Check offline lab preload in the bundled guest
+        if: ${{ !cancelled() && matrix.artifact == 'qemu-x86_64-preload' && steps.qemu-dependencies.outcome == 'success' }}
         timeout-minutes: 45
         run: |
           nix build --no-write-lock-file --builders '' \
-            -o "$RUNNER_TEMP/gym-bundle" path:./vms#gym-bundle
-          python3 -Bu tests/gym-spike.py \
+            -o "$RUNNER_TEMP/lab-bundle" path:./vms#lab-bundle
+          python3 -Bu tests/preload-spike.py \
             "$RUNNER_TEMP/image-artifact/$ARTIFACT_NAME.$IMAGE_FORMAT" \
-            "$RUNNER_TEMP/gym-bundle" --bundled
-          printf '\nPassed offline Gym preload, reboot skip, redeployment, and PostgreSQL persistence.\n' \
+            "$RUNNER_TEMP/lab-bundle" --bundled
+          printf '\nPassed offline lab preload, reboot skip, redeployment, and PostgreSQL persistence.\n' \
             >> "$GITHUB_STEP_SUMMARY"
 
-      # Same Gym proof for the IT template: convert the VHDX to QCOW2
+      # Same preload proof for the IT template: convert the VHDX to QCOW2
       # for the spike harness, as the Hyper-V boot smoke above does.
       # The guest bytes are identical; this is not a Hyper-V boot test.
-      - name: Check offline Gym preload in the bundled Hyper-V guest
-        if: ${{ !cancelled() && matrix.artifact == 'hyperv-gym-x86_64' && steps.qemu-dependencies.outcome == 'success' }}
+      - name: Check offline lab preload in the bundled Hyper-V guest
+        if: ${{ !cancelled() && matrix.artifact == 'hyperv-preload-x86_64' && steps.qemu-dependencies.outcome == 'success' }}
         timeout-minutes: 45
         run: |
           nix build --no-write-lock-file --builders '' \
-            -o "$RUNNER_TEMP/gym-bundle" path:./vms#gym-bundle
-          converted="$RUNNER_TEMP/hyperv-gym-spike.qcow2"
+            -o "$RUNNER_TEMP/lab-bundle" path:./vms#lab-bundle
+          converted="$RUNNER_TEMP/hyperv-preload-spike.qcow2"
           qemu-img convert -f vhdx -O qcow2 \
             "$RUNNER_TEMP/image-artifact/$ARTIFACT_NAME.$IMAGE_FORMAT" "$converted"
-          python3 -Bu tests/gym-spike.py \
+          python3 -Bu tests/preload-spike.py \
             "$converted" \
-            "$RUNNER_TEMP/gym-bundle" --bundled
-          printf '\nPassed offline Gym preload in the converted Hyper-V image, reboot skip, redeployment, and PostgreSQL persistence.\n' \
+            "$RUNNER_TEMP/lab-bundle" --bundled
+          printf '\nPassed offline lab preload in the converted Hyper-V image, reboot skip, redeployment, and PostgreSQL persistence.\n' \
             >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload checked image and checksum

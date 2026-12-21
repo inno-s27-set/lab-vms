@@ -55,16 +55,16 @@
         inherit (hypervImageConfig) config pkgs;
         rebuildSource = import ./rebuild/source.nix nixpkgs.lib;
       };
-      # Gym-bundled Hyper-V template for IT: the same system-image
-      # configuration plus the offline Gym image service, mirroring
-      # qemu-image-gym below. The plain hyperv-image above is unchanged.
-      hypervGymImageConfig = import (nixpkgs.outPath + "/nixos/lib/eval-config.nix") {
+      # Preload-bundled Hyper-V template for IT: the same system-image
+      # configuration plus the offline lab image service, mirroring
+      # qemu-image-preload below. The plain hyperv-image above is unchanged.
+      hypervPreloadImageConfig = import (nixpkgs.outPath + "/nixos/lib/eval-config.nix") {
         system = "x86_64-linux";
         inherit (guestArgs) specialArgs;
-        modules = [ ./hyperv/system-image-gym.nix ];
+        modules = [ ./hyperv/system-image-preload.nix ];
       };
-      hypervGymImage = import ./hyperv/make-vhdx.nix {
-        inherit (hypervGymImageConfig) config pkgs;
+      hypervPreloadImage = import ./hyperv/make-vhdx.nix {
+        inherit (hypervPreloadImageConfig) config pkgs;
         rebuildSource = import ./rebuild/source.nix nixpkgs.lib;
       };
       unkernelConfig = import ./unkernel/nix/check-config.nix {
@@ -78,14 +78,14 @@
           qemu-image = qemu.x86_64-linux.image;
           qemu-image-offline = qemu.x86_64-linux.offlineImage;
           hyperv-image = hypervImage;
-          hyperv-image-gym = hypervGymImage;
-          gym-bundle = import ./gym { inherit (qemu.x86_64-linux.system) pkgs; };
-          qemu-image-gym =
+          hyperv-image-preload = hypervPreloadImage;
+          lab-bundle = import ./preload { inherit (qemu.x86_64-linux.system) pkgs; };
+          qemu-image-preload =
             (import ./qemu (
               guestArgs
               // {
                 system = "x86_64-linux";
-                extraModules = [ ./gym/service.nix ];
+                extraModules = [ ./preload/qemu.nix ];
               }
             )).image;
         };

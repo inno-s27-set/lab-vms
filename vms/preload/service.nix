@@ -3,8 +3,8 @@ let
   bundle = import ./. { inherit pkgs; };
 in
 {
-  systemd.user.services.gym-images = {
-    description = "Load the offline Gym images into student Docker";
+  systemd.user.services.lab-images = {
+    description = "Load the offline lab images into student Docker";
     wantedBy = [ "default.target" ];
     requires = [ "docker.service" ];
     after = [ "docker.service" ];

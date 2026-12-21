@@ -36,7 +36,7 @@ let
   };
 in
 # The wrapper and file names follow config.image.baseName, so a variant
-# configuration (system-image-gym.nix) produces its own .vhdx instead of
+# configuration (system-image-preload.nix) produces its own .vhdx instead of
 # colliding with the plain hyperv-x86_64 template.
 pkgs.runCommand "${config.image.baseName}-vhdx"
   {

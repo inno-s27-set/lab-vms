@@ -212,11 +212,11 @@ Use **Test VM images → Run workflow** to run the full suite on x86-64 KVM and 
 The desktop Remote-SSH and Compose persistence, student rebuild, and rollback checks run before image upload on every manual or release build.
 Each suite uses a fresh overlay with four vCPUs and loopback-only SSH.
 The checked-in example lab under `fixtures/lab-observability` is the reference stack.
-The `qemu-x86_64-gym` job builds the experimental Gym image on the same runner.
-After the integration check and before upload, its step runs the [bundled measurement](tests/gym-spike.py) against the built image and the separately built `gym-bundle`.
+The `qemu-x86_64-preload` job builds the preload image on the same runner.
+After the integration check and before upload, its step runs the [bundled measurement](tests/preload-spike.py) against the built image and the separately built `lab-bundle`.
 That step verifies the preloaded archives load into rootless Docker with matching image IDs, are skipped unchanged on reboot, and serve both offline deployments with the PostgreSQL row retained.
-The `hyperv-gym-x86_64` job builds the Gym-bundled Hyper-V template for IT on the same runner.
-Its Gym step converts the VHDX to QCOW2 for the spike harness and runs the same bundled measurement.
+The `hyperv-preload-x86_64` job builds the preload Hyper-V template for IT on the same runner.
+Its preload step converts the VHDX to QCOW2 for the spike harness and runs the same bundled measurement.
 Converting the container does not change the guest bytes and is not a real Hyper-V boot test.
 
 The desktop test starts the workload with `docker compose up --build` inside the VM.
@@ -251,7 +251,7 @@ Keep the instance and reports private.
 
 ### Download and verify the QEMU images
 
-Open the [Test VM images runs](https://github.com/inno-s27-set/lab-vms/actions/workflows/ci.yml), select the successful run for the desired tag or branch, and choose `qemu-x86_64`, `qemu-x86_64-gym`, `qemu-aarch64`, `hyperv-x86_64` or `hyperv-gym-x86_64` under **Artifacts**.
+Open the [Test VM images runs](https://github.com/inno-s27-set/lab-vms/actions/workflows/ci.yml), select the successful run for the desired tag or branch, and choose `qemu-x86_64`, `qemu-x86_64-preload`, `qemu-aarch64`, `hyperv-x86_64` or `hyperv-preload-x86_64` under **Artifacts**.
 Sign in with an account that has read access to the repository.
 The upload requests 90 days, the maximum retention for public repositories.
 A maintainer with write access can delete an artifact from the run page before it expires.
@@ -372,40 +372,50 @@ Compare with the timeout timeline recorded in TASK-11 implementation notes in Ba
 These helpers are not CI gates.
 They run against a live guest or host session and produce a report or a measurement, so record the date, conditions and units with each result.
 
-### Measure offline Gym image loading on x86-64
+### Measure offline lab image loading on x86-64
 
 Run from the repository root on a Linux KVM host with the [QEMU prerequisites](vms/qemu/README.md#what-you-need).
-The [bundle](vms/gym/default.nix) builds independently of either disk.
-Only the experimental image starts the [student user service](vms/gym/service.nix).
-The [staged checkout](tools/gym/checkout/compose.yaml) uses a small FastAPI endpoint, an esbuild TypeScript build and a Python standard-library check in place of the unreleased Gym.
+The [bundle](vms/preload/default.nix) builds independently of either disk.
+Only the preload image starts the [student user service](vms/preload/service.nix).
+The bundle carries six pinned linux/amd64 images for a generic course Python project:
+
+- `postgres:17.6` for SQL storage
+- `caddy:2.10.2` as the reverse proxy in front of the app
+- `public.ecr.aws/zinclabs/openobserve:v1.2.0` for event search
+- `dpage/pgadmin4:9.10` for SQL inspection
+- `python:3.13.9-slim-bookworm` as the base for uv-locked project builds
+- `lab-app:1`, a Nix-built Python 3.13 base with FastAPI, Uvicorn, Psycopg and Httpx for offline app builds
+
+The [staged checkout](tools/preload/checkout/compose.yaml) is a generic Python project stack adapted from the [observability fixture](fixtures/lab-observability/compose.yaml): it records a message in PostgreSQL and delivers a `record.created` event to OpenObserve.
 
 ```sh
-mkdir -p .scratch/gym
-nix build path:./vms#gym-bundle -o .scratch/gym/bundle
-wc -c .scratch/gym/bundle/*.tar.zst
-nix build path:./vms#qemu-image -o .scratch/gym/control
-nix build path:./vms#qemu-image-gym -o .scratch/gym/preloaded
-python3 tests/gym-spike.py .scratch/gym/control/*.qcow2 .scratch/gym/bundle
-python3 tests/gym-spike.py .scratch/gym/preloaded/*.qcow2 .scratch/gym/bundle --bundled
+mkdir -p .scratch/preload
+nix build path:./vms#lab-bundle -o .scratch/preload/bundle
+wc -c .scratch/preload/bundle/*.tar.zst
+nix build path:./vms#qemu-image -o .scratch/preload/control
+nix build path:./vms#qemu-image-preload -o .scratch/preload/preloaded
+python3 tests/preload-spike.py .scratch/preload/control/*.qcow2 .scratch/preload/bundle
+python3 tests/preload-spike.py .scratch/preload/preloaded/*.qcow2 .scratch/preload/bundle --bundled
 ```
 
-The [measurement script](tests/gym-spike.py) creates a fresh overlay and seed for each run, allows only loopback SSH forwarding and leaves the trial under `.scratch/`.
+The [measurement script](tests/preload-spike.py) creates a fresh overlay and seed for each run, allows only loopback SSH forwarding and leaves the trial under `.scratch/`.
 The control streams the same archives over SSH without saving them on the guest.
 Its loading time depends on host throughput and does not predict Harbor latency.
-Both runs check image IDs, rebuild changed API and frontend sources, verify a persistent PostgreSQL row after container recreation and boot the same disk again.
+Both runs check image IDs, rebuild the changed app source, verify a persistent PostgreSQL row after container recreation and boot the same disk again.
+Both runs also find the record's `record.created` event in OpenObserve and check pgAdmin responds.
 Compare boot-to-SSH and boot-to-ready seconds separately.
 Record allocated overlay bytes, Docker data directory bytes and guest free bytes at each stage.
 These measurements overlap and should not be added together.
 
-To measure the bundled Hyper-V template, build `hyperv-image-gym` and convert its VHDX to QCOW2 for the harness.
-The converted guest runs the same student profile and gym service as the bundled QEMU guest.
+To measure the bundled Hyper-V template, build `hyperv-image-preload` and convert its VHDX to QCOW2 for the harness.
+The converted guest runs the same student profile and lab images service as the bundled QEMU guest.
 
 ```sh
-nix build path:./vms#packages.x86_64-linux.hyperv-image-gym -o .scratch/gym/hyperv-preloaded
+nix build path:./vms#packages.x86_64-linux.hyperv-image-preload -o .scratch/preload/hyperv-preloaded
 qemu-img convert -f vhdx -O qcow2 \
-  .scratch/gym/hyperv-preloaded/hyperv-gym-x86_64.vhdx \
-  .scratch/gym/hyperv-preloaded.qcow2
-python3 tests/gym-spike.py .scratch/gym/hyperv-preloaded.qcow2 .scratch/gym/bundle --bundled
+  .scratch/preload/hyperv-preloaded/hyperv-preload-x86_64.vhdx \
+  .scratch/preload/hyperv-preloaded.qcow2
+python3 tests/preload-spike.py .scratch/preload/hyperv-preloaded.qcow2 .scratch/preload/bundle --bundled
 ```
 
 ### Run the desktop editor probe by hand

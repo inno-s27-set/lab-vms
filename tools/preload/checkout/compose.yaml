@@ -1,0 +1,102 @@
+name: lab-preload
+x-logs: &logs
+  driver: json-file
+  options: { max-size: "5m", max-file: "2" }
+services:
+  caddy:
+    image: caddy:2.10.2
+    ports: ["127.0.0.1:8080:80"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro"]
+    depends_on:
+      app: { condition: service_healthy }
+    restart: unless-stopped
+    logging: *logs
+  app:
+    build:
+      context: .
+      network: none
+    environment:
+      PGHOST: postgres
+      PGDATABASE: lab
+      PGUSER: student
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Run deploy.sh first}
+      OPENOBSERVE_URL: http://openobserve:5080/api/default/lab/_json
+      OPENOBSERVE_EMAIL: ${ZO_ROOT_USER_EMAIL:?Run deploy.sh first}
+      OPENOBSERVE_PASSWORD: ${ZO_ROOT_USER_PASSWORD:?Run deploy.sh first}
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import socket;
+          s=socket.create_connection(('127.0.0.1',8000),timeout=5);
+          s.sendall(b'GET /health HTTP/1.0\r\nHost: localhost\r\n\r\n');
+          assert s.makefile('rb').readline().split()[1] == b'200'
+      interval: 10s
+      timeout: 30s
+      retries: 30
+      start_period: 60s
+    restart: unless-stopped
+    logging: *logs
+  postgres:
+    image: postgres:17.6
+    environment:
+      POSTGRES_DB: lab
+      POSTGRES_USER: student
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run deploy.sh first}
+    command:
+      [
+        "postgres",
+        "-c",
+        "shared_buffers=64MB",
+        "-c",
+        "work_mem=2MB",
+        "-c",
+        "max_connections=20",
+      ]
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U student -d lab"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+    logging: *logs
+  admin:
+    image: dpage/pgadmin4:9.10
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${ZO_ROOT_USER_EMAIL:?Run deploy.sh first}
+      PGADMIN_DEFAULT_PASSWORD: ${POSTGRES_PASSWORD:?Run deploy.sh first}
+    ports: ["127.0.0.1:8081:80"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: unless-stopped
+    logging: *logs
+  openobserve:
+    image: public.ecr.aws/zinclabs/openobserve:v1.2.0
+    environment:
+      ZO_ROOT_USER_EMAIL: ${ZO_ROOT_USER_EMAIL:?Run deploy.sh first}
+      ZO_ROOT_USER_PASSWORD: ${ZO_ROOT_USER_PASSWORD:?Run deploy.sh first}
+      ZO_DATA_DIR: /data
+      ZO_LOCAL_MODE: "true"
+      ZO_TELEMETRY: "false"
+      ZO_MEM_TABLE_MAX_SIZE: "64"
+      ZO_MAX_FILE_SIZE_IN_MEMORY: "16"
+      ZO_MEM_TABLE_BUCKET_NUM: "1"
+      ZO_MEMORY_CACHE_ENABLED: "false"
+      ZO_MEMORY_CACHE_MAX_SIZE: "32"
+      ZO_MEMORY_CACHE_DATAFUSION_MAX_SIZE: "128"
+      ZO_DISK_CACHE_ENABLED: "false"
+      ZO_QUERY_THREAD_NUM: "1"
+      ZO_FILE_MOVE_THREAD_NUM: "1"
+      ZO_FILE_MERGE_THREAD_NUM: "1"
+    ports: ["127.0.0.1:5080:5080"]
+    volumes: ["openobserve:/data"]
+    restart: unless-stopped
+    logging: *logs
+volumes:
+  postgres:
+  openobserve:

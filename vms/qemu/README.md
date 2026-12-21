@@ -136,6 +136,8 @@ To change existing images, see [customize and rebuild your own image](../README.
    sha256sum .scratch/shared-nixpkgs/qemu-image/qemu-x86_64.qcow2
    ```
 
+   Build `path:./vms#qemu-image-preload` instead for the `qemu-x86_64-preload` variant, which bundles the [offline lab images](../../testing.md#measure-offline-lab-image-loading-on-x86-64) for guests without registry access.
+
 2. Run `qemu-img check` on the QCOW2 before using it as an unbooted template.
    Give each clone its own writable disk, unique instance ID and hostname, and its own NoCloud seed.
    The guest firewall permits inbound TCP 22.
